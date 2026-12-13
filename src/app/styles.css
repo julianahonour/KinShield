@@ -58,7 +58,7 @@ section[id] { scroll-margin-top: 2rem; }
 .site-header nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); font-weight: 620; }
 .site-header nav a:hover, .site-footer a:hover { text-decoration: underline; text-underline-offset: .26em; }
 .button, .text-button, .source-link, .icon-button, .outline-chip { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; font-weight: 700; }
-.button { padding: .7rem 1.12rem; background: var(--forest); border: 1px solid var(--forest); color: var(--sheet); border-radius: 8px; text-decoration: none; line-height: 1.26; transition: background-color 180ms, color 180ms, transform 280ms var(--ease); }
+.button { padding: .7rem 1.12rem; background: var(--forest); border: 1px solid var(--forest); color: var(--sheet); border-radius: 8px; text-decoration: none; line-height: 1.26; transition: transform 280ms var(--ease); }
 .button:hover:not(:disabled) { background: var(--deepest); transform: translateY(-2px); }
 .button:active:not(:disabled) { transform: translateY(0); }
 .button-quiet { background: transparent; color: var(--forest); border-color: var(--line); }
