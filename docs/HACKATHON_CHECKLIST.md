@@ -1,0 +1,9 @@
+# Long Tail Consumer Apps
+
+Reviewed 10 December 2026. The build window is 1–15 December, with results announced 22 December. [Official hackathon](https://superteam.fun/earn/hackathon/long-tail/)
+
+- Consumer Apps is the selected track. The track accepts worldwide individuals and teams subject to platform and regional terms. Use one track for this project. Existing projects need a distinct feature developed from 1 December and described in the README. [Official listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/)
+- A working product must use CoinGecko API data at its core and meaningfully use Solana. The listing accepts on-chain data, wallet interaction, payments and programs. It specifies no mainnet deployment requirement. Judges assess practical usefulness, sponsor data, execution, Solana and clear design and demo. [Official listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/)
+- Submit a working link, public GitHub repository and publicly viewable video up to three minutes. Add setup, an example environment file, both sponsor-integration sections and two to four genuine screenshots or GIFs. Attribute data beside its presentation. [Official listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/)
+- Claim the complimentary Analyst key by **12 December at 23:59 UTC**. The listing states 500,000 calls, 500 requests per minute and access through 31 December. Webhooks require separate access. Keep the key server-side. [Builder Kit](https://faint-thicket-5vqq.here.now/) · [Claim form](https://tally.so/r/4arjxO) · [Attribution guide](https://brand.coingecko.com/resources/attribution-guide)
+- The official listing embeds a submission deadline of **15 December 2026 at 23:59:59 UTC** (18:59:59 EST). [Official listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/)

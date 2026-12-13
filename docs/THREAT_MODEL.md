@@ -1,0 +1,15 @@
+# Threat model
+
+| Threat | Safeguard | Residual risk |
+| --- | --- | --- |
+| Direct vault movement or authority change | Vault program owns lamports. Only settlement and delayed exit debit it. The program exposes no general instruction executor. | A program flaw or a malicious upgrade could break this boundary. Verify program identity and deployment authority before use. |
+| Malicious trusted contact | Distinct signer, request-specific approval or decline, owner signature remains mandatory for settlement. The contact cannot change recipient, amount or settings. | Contact can decline or withhold review. Owner can use delayed change or exit. |
+| Owner wallet compromise, coercion or collusion | Routine restrictions, additional authorization, delay and visible requests create intervention points. | The owner key can use routine allowances or wait for a policy change or exit. A coerced or colluding contact can approve. Loss of owner access prevents exit. |
+| Approval reuse, recipient or amount substitution, replay | Monotonic IDs, canonical PDAs, fixed request data, version check, explicit signer checks and terminal statuses. Fee payer cannot substitute another destination at execution. | UI and wallet verification still matter before signing a new request. |
+| Policy downgrade | Delayed owner schedule/apply and cancellation. Payment execution rechecks policy version and routine allowance. | An owner can deliberately leave after the delay. |
+| Splitting, races and double execution | The program rechecks the daily routine balance atomically when settling. Solana serializes conflicting writes. | UTC day boundaries reset the allowance. A request can become unfundable or require a fresh review after other settlements. |
+| Stale price and manipulated market | Market provider is labeled and cached with freshness states. Price has no authorization role and unknown identity stays explicit. | The market estimate can be wrong or unavailable. An address match provides no endorsement. |
+| RPC mismatch | Use the intended test network, verified PDA owner and program ID, signed transaction message equality and confirmation status. | RPC can lag or omit recent states. A malicious frontend or wallet can misrepresent intent. |
+| Malicious token | Native SOL-only custody and fixed transfer. Read-only inspection identifies the token program and mint authorities. | Unsupported SPL transfers made directly by users are outside the vault workflow and may be unrecoverable. |
+| Privacy | Public addresses and values are inherent to chain state. Use wallet-signed permissions. Add no personal names, messages, phone numbers or labels to blockchain accounts. | Observers can correlate wallets. An invitation link only locates a wallet-bound nomination. |
+| Availability and rent | A vault PDA can initialize even if prefunded. Exact timed exits do not require a contact or API service. | Request account rent is retained for history. Outages can delay payments. Mainnet suitability requires review of closure and recovery design. |

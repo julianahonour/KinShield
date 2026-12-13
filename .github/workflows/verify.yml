@@ -1,0 +1,64 @@
+name: Verify KinShield
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- tests/browser/public.spec.ts
+      - run: npm audit --audit-level=high
+
+  program:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: rustup toolchain install 1.89.0 --profile minimal --component rustfmt,clippy
+      - run: cargo +1.89.0 fmt --manifest-path program/Cargo.toml --check
+      - run: cargo +1.89.0 clippy --manifest-path program/Cargo.toml --locked -- -D warnings
+      - name: Install the pinned Agave CLI
+        run: |
+          curl --fail --location --silent --show-error -o "$RUNNER_TEMP/agave.tar.bz2" https://github.com/anza-xyz/agave/releases/download/v2.3.13/solana-release-x86_64-unknown-linux-gnu.tar.bz2
+          tar -xjf "$RUNNER_TEMP/agave.tar.bz2" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/solana-release/bin" >> "$GITHUB_PATH"
+      - run: cargo build-sbf --manifest-path program/Cargo.toml -- --locked
+      - run: npm run test:program
+      - run: npx playwright install --with-deps chromium
+      - name: Build the local validator workspace
+        run: npm run build
+        env:
+          NEXT_PUBLIC_KINSHIELD_NETWORK: local
+          NEXT_PUBLIC_KINSHIELD_PROGRAM_ID: 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ
+      - name: Start the validator and run both signed wallet roles
+        run: |
+          mkdir -p .local
+          bash scripts/local-validator.sh > .local/validator.log 2>&1 &
+          for attempt in {1..30}; do
+            if solana --url http://127.0.0.1:8899 cluster-version; then break; fi
+            sleep 2
+          done
+          npm run test:browser -- tests/browser/wallet.spec.ts
+        env:
+          NEXT_PUBLIC_KINSHIELD_NETWORK: local
+          NEXT_PUBLIC_KINSHIELD_PROGRAM_ID: 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ
+          KINSHIELD_BROWSER_WALLETS: '1'

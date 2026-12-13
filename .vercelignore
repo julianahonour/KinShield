@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.git
+.local
+node_modules
+.next
+program/target
+**/*.keypair.json
+**/*-keypair.json
+playwright-report
+test-results

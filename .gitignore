@@ -155,3 +155,14 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# KinShield toolchain, local ledgers and signing material
+.env*
+!.env.example
+program/target/
+.local/
+*.keypair.json
+playwright-report/
+test-results/
+.vercel
+next-env.d.ts

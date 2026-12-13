@@ -1,0 +1,497 @@
+{
+  "network": "local",
+  "genesis": "4v5zgpLJwFRctRbkvh8pNXetRCz7965SJeW2y37ai6Rs",
+  "program": "6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ",
+  "vault": "4KNMH2n9Rsvhjd9EV2hnyjCaXxA2Q8zM79LSXyGX5Dtt",
+  "accounts": {
+    "owner": "9qLnWq8cR7n5wQR7RqiG15nbPq6atLcKeJb2E8paKaKA",
+    "contact": "HVqMmCptGk74DN41etLo6UWSyFyaUdetYTb2y6SYQfBn"
+  },
+  "policy": {
+    "paymentLimitLamports": "1000000",
+    "dailyLimitLamports": "2000000",
+    "cooldownSeconds": 45
+  },
+  "requests": [
+    "Df8UPKMw96NAFfCwurHHFf8ZRgb3yuKu47VsXv1Ceatf",
+    "BSmrK5PvLMwFHwzZCwBgdYjNK4zw5F5E7zVe4BJbsqxn",
+    "CCZqM9txDgnE52Y3882NEiSSpso17KSVqFSs2igFxWtg",
+    "B2u8J7G8DJaQy1iFWcfDuyEuD29yqrKmgymjcehxZKCw"
+  ],
+  "reports": [
+    {
+      "label": "Fund dedicated contact and recipient",
+      "signature": "4bnVAiKjfAHgLa3N2KPq2MXfqgJQv9wXCW2paB5ZafphE3eM4AkJXK7bQpHNDkxoKEhZTXPvr621GbXmFDPXdaK9",
+      "slot": 7175,
+      "blockTime": 1796966863,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 0,
+      "vaultAfter": 0,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ]
+    },
+    {
+      "label": "Initialize destination balance for small transfers",
+      "signature": "5S3g4Ybu37tgaqbDLaF9WSDYqKwGJYpgdqdno8trMHKWx8YohAiUA4L89fhMFkfaedrRT3Y4iAxgMTD2jKAXF6cy",
+      "slot": 7176,
+      "blockTime": 1796966863,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 0,
+      "vaultAfter": 0,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ]
+    },
+    {
+      "label": "Initialize second destination balance",
+      "signature": "53Af2ayTc5gR7hvWbDjdkBCgPAbGGoSTcZNjW6yPPNLi1FAsuXzkE6q5Wg53PbtVPmNf3icWVxTwkZnmJbUgZ7T2",
+      "slot": 7177,
+      "blockTime": 1796966864,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 0,
+      "vaultAfter": 0,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ]
+    },
+    {
+      "label": "Create protected account",
+      "signature": "2y1TWn1JJ2sh6SPFeE7S7wqRE2UoxTWer6Jg5Ezwg6rj3PSBYoiu2LCyAfpbbkKENbT3RRPWChVoE8Nt5QpDWShF",
+      "slot": 7178,
+      "blockTime": 1796966865,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 0,
+      "vaultAfter": 2790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 14773 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Accept trusted role",
+      "signature": "2vs3iBetjRD9kLW37uNodktD2zP5a1uf4yaF2fGdwvzKP7aG3nPvW94XDX1ziTvtXzSBM16zSA45Q17H4NU4Errz",
+      "slot": 7179,
+      "blockTime": 1796966866,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 2790960,
+      "vaultAfter": 2790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8284 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Deposit test SOL",
+      "signature": "2k9FNdStuMCZ2keWwuaUi6ENqjEN47xsva1LPLi5WW8m6yVXcSEUTZoyZyfwLpCsWNdaTW7dz7ftzmMoQfkeLaYo",
+      "slot": 7180,
+      "blockTime": 1796966868,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 2790960,
+      "vaultAfter": 10790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ]
+    },
+    {
+      "label": "Create a routine request",
+      "signature": "425HK7EhAmoy223aCUraV4PF5mA2CqiWX2aLeLxh6P4bCKKrMKfmMFHKtjMVXnzDK2PFzom1cEDCjbz9vQHhDouj",
+      "slot": 7181,
+      "blockTime": 1796966868,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 10790960,
+      "vaultAfter": 10790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 23874 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Settle routine payment",
+      "signature": "3LTmSNmsvmAs7YxXBBVkQq9LwC9MLCoeP5evZ6rG4FJoeo4Fy3JNisFyPbAyxsiNAasUY1fp7PjLcjkeQ4iKJrix",
+      "slot": 7182,
+      "blockTime": 1796966869,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 10790960,
+      "vaultAfter": 9790960,
+      "destination": "4r1ih4pPfM8Jz7WaH43ZEUTzmC8ZFmpnAeN4pTfjHVRs",
+      "destinationBefore": 1000000,
+      "destinationAfter": 2000000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 17613 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject double execution",
+      "signature": "5za4QdGuRACMQUPVWvJMaqCvrfw5aVstvyR8WsZogUCETTSWXfyncunwZr32jDwAbCvqhsevnGqFyPkyKeYKSDMc",
+      "slot": 7183,
+      "blockTime": 1796966870,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6007
+          }
+        ]
+      },
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "destination": "4r1ih4pPfM8Jz7WaH43ZEUTzmC8ZFmpnAeN4pTfjHVRs",
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 15856 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    },
+    {
+      "label": "Create a reviewed payment",
+      "signature": "39DN1dXB5DYMW8Pd74jEhPHLxjLo8NbVXhaGLYvdeDoFQEz66Vk3AXx1zNyuoLHaQFBomyxLZwDYaKZiS8NkG9ea",
+      "slot": 7184,
+      "blockTime": 1796966871,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 17862 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject execution without trusted approval",
+      "signature": "S1MURwDdgKKLjq5wG199T6bmCbaabQcqa8zgfSHuqPYSPmGFfrajnecfMn9XiT7dRir6eN5z7Taodgj5G4Nh4Fy",
+      "slot": 7185,
+      "blockTime": 1796966873,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6004
+          }
+        ]
+      },
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "destination": "DWg1F5gv9iqvpCnQj9qo4cyPriUR6rugfh4we3YjQndp",
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9899 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1774"
+      ]
+    },
+    {
+      "label": "Approve exact payment request",
+      "signature": "5MpgvknogE9R5svseLC3pcvh3QycRQZDZcT7VEjXLvVvCTPUBsP2LbGrBnh3RmsVLHfq8R6ka6DD9diqVKSzDFRJ",
+      "slot": 7186,
+      "blockTime": 1796966873,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 10044 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject reuse of approval",
+      "signature": "677bmKbHqWaUVM6ZT8pofFpKYw4dF3DS7bbBN55YXFoQuyRFc9nLAuGKAWtnGs2W4pJxWhgF2kXiZziQbfokz5H6",
+      "slot": 7187,
+      "blockTime": 1796966874,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6003
+          }
+        ]
+      },
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9734 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1773"
+      ]
+    },
+    {
+      "label": "Reject settlement signed by contact",
+      "signature": "49wk2CaQpiyXPuLMBjfrByygMfqxdqtMhZF9aq3ANSce9Hk7vPmcotCgczstyQFoCvcThjaQ4wfkbdy9xLZyTHup",
+      "slot": 7188,
+      "blockTime": 1796966875,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6001
+          }
+        ]
+      },
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "destination": "DWg1F5gv9iqvpCnQj9qo4cyPriUR6rugfh4we3YjQndp",
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9896 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Reject contact withdrawal",
+      "signature": "4nXKJXqJ6fYBKNqz7y8s6QWnWXjymHLKqiDTXiekycNoGqnkBBemycztiebFGYn1661K2PVDf6DnkZD1Q6nZJkoE",
+      "slot": 7189,
+      "blockTime": 1796966876,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6001
+          }
+        ]
+      },
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 7654 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Reject settlement before cooling-off",
+      "signature": "K6QFc6Cmxw62K98hSCkp13RFFxM7x3qmFkCVXGzYY8d7mZ3gNZrwdcurg2VFiB7PsJmTJHje4ezvMGrJYP5cEGV",
+      "slot": 7190,
+      "blockTime": 1796966878,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6005
+          }
+        ]
+      },
+      "vaultBefore": 9790960,
+      "vaultAfter": 9790960,
+      "destination": "DWg1F5gv9iqvpCnQj9qo4cyPriUR6rugfh4we3YjQndp",
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9899 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1775"
+      ]
+    },
+    {
+      "label": "Settle after approval and cooling-off",
+      "signature": "hTf8q8C4jceWmovBc6oUEzxBUL8ax92heueRYMsbC6iaZXVmUxaGnKt4GHpebX7VQyxNCgRZHrgB2FBk1GiUZgH",
+      "slot": 7232,
+      "blockTime": 1796966919,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 9790960,
+      "vaultAfter": 8290960,
+      "destination": "DWg1F5gv9iqvpCnQj9qo4cyPriUR6rugfh4we3YjQndp",
+      "destinationBefore": 1000000,
+      "destinationAfter": 2500000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 10870 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Create payment to unfamiliar recipient below the limit",
+      "signature": "2NCTAGXbD9WEVNwptN7n3T4NHcNTzXjDFWZHXXABT63hG6ye2Xudby652m1FAnPQzeVKLaDBV5L7QoZn5pfLgZMx",
+      "slot": 7233,
+      "blockTime": 1796966920,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 8290960,
+      "vaultAfter": 8290960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 19362 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Decline the unfamiliar recipient payment",
+      "signature": "5QE48bb6TYncDeDNDQAMN7MH3vPpCVPkv9xYdzMNnqQkLuA61ee6enpLf3FhYLXsiLZDPcDmbr1TxDD5NT7f9S1X",
+      "slot": 7234,
+      "blockTime": 1796966921,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 8290960,
+      "vaultAfter": 8290960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 11548 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject settlement after decline",
+      "signature": "2S3VfdRG5tSz3ZetAT6c4B95yMbFkhRwQDFPd2AAr76jU75CxZvtame2XGXbGrXB5G6fCuN4W79XbYWsAGXQmKUF",
+      "slot": 7235,
+      "blockTime": 1796966923,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6007
+          }
+        ]
+      },
+      "vaultBefore": 8290960,
+      "vaultAfter": 8290960,
+      "destination": "DWg1F5gv9iqvpCnQj9qo4cyPriUR6rugfh4we3YjQndp",
+      "destinationBefore": 2500000,
+      "destinationAfter": 2500000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 11357 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    },
+    {
+      "label": "Create a second reviewed request",
+      "signature": "4Qas5mqV59siZ2Chz4SwuV8reNpwgJ3FEe6TT2mcNsjSihsqMyhYQLCzZ8AQsKnqk9tTRsMdcUxjwXa1reUvzy6o",
+      "slot": 7236,
+      "blockTime": 1796966923,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 8290960,
+      "vaultAfter": 8290960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 17862 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Cancel request as owner",
+      "signature": "3bEw6HgASwPaN7u1EnoGqrMbCXVJVee8JMeGWG4MzesTF4yWenh5z1AafTUAwc2Sba6oyoffrssY1ZzFmzHw3wGZ",
+      "slot": 7237,
+      "blockTime": 1796966924,
+      "confirmation": "confirmed",
+      "error": null,
+      "vaultBefore": 8290960,
+      "vaultAfter": 8290960,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 10032 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject settlement after cancellation",
+      "signature": "4nRBbpYRaCbYZ7FehU7nF9NY8zQVzmmmii7EMg1t89nut6sbMyjs7cpWAWNMe2KiefBxCgQPqBMpoEwmenQ7Eqk1",
+      "slot": 7238,
+      "blockTime": 1796966925,
+      "confirmation": "confirmed",
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6007
+          }
+        ]
+      },
+      "vaultBefore": 8290960,
+      "vaultAfter": 8290960,
+      "destination": "DWg1F5gv9iqvpCnQj9qo4cyPriUR6rugfh4we3YjQndp",
+      "destinationBefore": 2500000,
+      "destinationAfter": 2500000,
+      "feeLamports": 5000,
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9857 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    }
+  ]
+}

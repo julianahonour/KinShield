@@ -1,0 +1,40 @@
+# Deployment
+
+## Local
+
+Use Node 22.18+ and the Agave 2.3.13 CLI. Install dependencies with `npm ci`, build with `cargo build-sbf --manifest-path program/Cargo.toml -- --locked` and start the validator with `bash scripts/local-validator.sh`. The local proof script and validator derive the same fixed program address; run the proof before opening the wallet workspace.
+
+Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_KINSHIELD_NETWORK=local` and set the program address printed by the proof. Use a wallet that explicitly supports the local chain and fund only a test signer. Run `npm run dev`. The public walkthrough and market inspector work without browser-wallet setup.
+
+## Hosted
+
+Use a Node.js host that supports Next.js, including Vercel. Set the program address and network environment before building. Keep the CoinGecko key server-side and verify the configured mode through `/api/health`. The deployed web app should point to a separately deployed devnet program. A missing program address disables signing controls. A reverse proxy, if used, should preserve the page nonce and security headers.
+
+Verify from a new browser session on the published URL. Confirm homepage, walkthrough, market status, signed-out proof, versioned program and network, wallet detection, mobile, reduced motion, and failure states. Use test accounts to verify settling and reviewing. Confirm that no browser request contains the CoinGecko key. Record dates and specific receipts in `evidence/`.
+
+## Mainnet gate
+
+A public web deployment can point to test infrastructure. The Consumer Apps rules specify several valid forms of Solana integration and do not prescribe mainnet. A future mainnet proposal needs an explicit signer, program address, purpose, expected state changes, simulation, cost ceiling, asset expenditure limit and discussion of program upgrade authority and recovery. Production deposits require a separate security review.
+
+## Recovering the original devnet deploy
+
+Devnet activated the SBF v3 deployment requirement on 2 December 2026. Agave 2.3.13 with platform tools v1.48 remains suitable for the local SBF v0 proof. Its experimental v3 output uses an incompatible ELF and triggered a loader rejection. Build the same source separately with Anza cargo-build-sbf 4.2.0 or later and platform-tools v1.56. Check the ELF flags and use the dedicated devnet deployer. [Solana upgrade](https://solana.com/es/upgrades/sbpfv3-programs) · [Anza compiler and migration](https://github.com/anza-xyz/cargo-build-sbf#sbfpv3-migration)
+
+The first failed deployment buffer was closed. A subsequent named buffer held 0.283695475 test SOL, with 0.715239525 test SOL remaining in the dedicated wallet at devnet slot 531859599. The program account was absent. Both buffer records were checked against the dedicated deployer before any recovery. Use an explicit named test buffer on future attempts and direct CLI diagnostics into a restricted temporary file. The first CLI error printed the recovery material for a temporary buffer. That buffer was closed and the temporary signer is retired. Deployment and owner keypairs use separate files outside the repository.
+
+## Test both roles
+
+1. Open the app and choose a supported test-network wallet. Use two different wallet addresses for the owner and contact. Fund both with test SOL for network fees.
+2. In the owner workspace use the other wallet as the trusted contact and choose a known recipient. Try a 0.02 SOL per-payment limit, 0.04 SOL daily allowance and a two-minute wait. Review the vault reserve and fee before creating the account.
+3. Use **Copy nomination link**. Open it in a separate browser profile with the trusted wallet and sign acceptance. Refresh the owner workspace. Use **Add test SOL** to deposit 0.08 test SOL after reviewing the funding transaction.
+4. Request 0.01 SOL to the known wallet. Inspect the source, quote, amount and simulation. Sign the request and the separate settlement.
+5. Request 0.03 SOL to an unfamiliar wallet. Check settlement conditions while awaiting approval. Open the review link as the contact, check the exact amount and recipient and approve. The owner can run a simulation during the wait and refresh once eligible. Review settlement and sign separately.
+6. Repeat with a new request and use Decline or Cancel. Inspect the on-chain history and the public evidence. Use **Inspect an asset** to check USDC or HNT by exact address, explore pools and load recent prices.
+
+Use the official [devnet faucet](https://faucet.solana.com/) when available. Use the local validator instructions if the faucet is rate-limited. The asset inspector's mainnet RPC is read-only.
+
+For the corrected public binary, run `cargo build-sbf --manifest-path program/Cargo.toml --tools-version v1.56 --arch v3 --sbf-out-dir <devnet-build-dir> -- --locked` using Anza cargo-build-sbf 4.2.0 or later. Inspect the ELF with `readelf -h`. The compatible build uses Linux BPF, flags 0x3 and three program headers.
+
+The recovery check found the rebuilt binary in both the compiler output and the previous devnet staging folder. Both copies have SHA-256 `2e8ab7b1f4a3c497a3ff15670c6d7648d5c985f556dc690e5be13c415a5d85d2` and ELF flags `0x3`. The previous retry reported an invalid ELF header. The local Agave 2.3.13 CLI predates the documented v3 deployment CLI minimum of 4.0.0. Use a current v3-capable CLI and validator to confirm the recovered binary loads and executes locally before submitting a new devnet deployment. [Anza migration toolchain requirements](https://github.com/anza-xyz/cargo-build-sbf/blob/master/README.md)
+
+At finalized devnet slot `532461533`, program `C9nBhqezbcGNpyvuatn81NJGDVnYPYsKW5M5edFFDSzx` and both named deployment buffers were absent. The dedicated deployer had 0.99893 devnet SOL and no open buffers. The first named buffer has a finalized closure receipt at slot `531861152`. The later named buffer had no transaction history. The local proof still uses its separate program ID and sBPFv0 artifact. [Named buffer closure receipt](https://explorer.solana.com/tx/4MGb2QHELtMmsaXk22rX712G3am9X6jRYnsA4vzEvkb7hQgtgZ6ngKSoxxvfoZhWXtJCBJHA6Lep6rmhDKEUU9LB?cluster=devnet)

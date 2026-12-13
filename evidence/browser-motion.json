@@ -1,0 +1,89 @@
+{
+  "baseURL": "http://127.0.0.1:3100",
+  "motion": [
+    {
+      "width": 1920,
+      "height": 900,
+      "matrices": [
+        "matrix(0.000646252, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "matrices": [
+        "matrix(0.000347982, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "matrices": [
+        "matrix(0, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "matrices": [
+        "matrix(0.000599852, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "matrices": [
+        "matrix(0, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "matrices": [
+        "matrix(1, 0, 0, 0, 0, 0)",
+        "matrix(1, 0, 0, 0.799392, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 375,
+      "height": 844,
+      "matrices": [
+        "matrix(1, 0, 0, 0, 0, 0)",
+        "matrix(1, 0, 0, 0.765874, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "matrices": [
+        "matrix(1, 0, 0, 0, 0, 0)",
+        "matrix(1, 0, 0, 0.7659, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "reducedMotion": {
+    "hero": "none",
+    "paymentFlow": "none"
+  }
+}

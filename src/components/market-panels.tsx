@@ -1,0 +1,216 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { MarketChart } from "./history";
+import { ArrowUpRight, Search, RefreshCw } from "lucide-react";
+import { formatUsd, stablecoinDeviation } from "../lib/assessment";
+import { HNT_MINT, TOKEN_2022, USDC_MINT, marketTime, type Asset, type AssetHistory, type Discovery, type Quote } from "../lib/market-types";
+
+export function useQuote() {
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [loading, setLoading] = useState(true);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await fetch("/api/market", { signal: AbortSignal.timeout(13_000) });
+      if (!response.ok) throw new Error();
+      const data = await response.json() as Quote;
+      setQuote(data);
+    } catch {
+      setQuote(prev => prev ? { ...prev, availability: "stale" } : null);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    const timer = setInterval(() => { if (!document.hidden) void refresh(); }, 120_000);
+    return () => clearInterval(timer);
+  }, [refresh]);
+  return { quote, loading, refresh };
+}
+
+export function Attribution({ quote }: { quote: Quote }) {
+  return <a className="source-link" href={quote.link} target="_blank" rel="noreferrer">
+    Data provided by {quote.source} <ArrowUpRight size={14} aria-hidden="true" />
+  </a>;
+}
+
+export function QuoteDetail({ quote, amount }: { quote: Quote | null; amount?: bigint }) {
+  return <div className="quote-detail">
+    {quote?.price && quote.availability !== "unavailable" ? <>
+      <strong>{formatUsd(quote.price, amount)} <span>{amount === undefined ? "per SOL" : "USD reference"}</span></strong>
+      {amount !== undefined && <small>{formatUsd(quote.price)} per SOL. Test SOL has no cash value.</small>}
+      <small>{quote.availability === "stale" ? "Stale reference. " : ""}Price updated {marketTime(quote.updatedAt === null ? null : quote.updatedAt * 1000)}</small>
+      {quote.change24h !== null && Math.abs(Number(quote.change24h)) >= 10 && <small>CoinGecko reports a {quote.change24h}% move over 24 hours. The reference value can change.</small>}
+      <Attribution quote={quote} />
+    </> : <small>CoinGecko reference value is currently unavailable.</small>}
+  </div>;
+}
+
+export function SolMarketPanel() {
+  const { quote, loading, refresh } = useQuote();
+  return <div className="market-sheet">
+    <div className="market-sheet-heading"><span className="asset-icon">SOL</span><div><strong>Solana</strong><small>Native asset</small></div>
+      <button type="button" className="icon-button" onClick={() => void refresh()} disabled={loading} aria-label="Refresh SOL quote">
+        <RefreshCw size={18} aria-hidden="true" />
+      </button>
+    </div>
+    <QuoteDetail quote={quote} />
+    <div className="market-facts">
+      <div><span>24-hour change</span><strong>{quote?.change24h ? `${quote.change24h}%` : "Unavailable"}</strong></div>
+      <div><span>24-hour volume</span><strong>{quote?.volume ? formatUsd(quote.volume) : "Unavailable"}</strong></div>
+    </div>
+    <MarketChart />
+  </div>;
+}
+
+function TokenHistory({ address }: { address: string }) {
+  const [data, setData] = useState<AssetHistory | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function load() {
+    setLoading(true);
+    try {
+      const response = await fetch(`/api/market?view=history&mint=${encodeURIComponent(address)}`, { signal: AbortSignal.timeout(18_000) });
+      if (!response.ok) throw new Error();
+      setData(await response.json());
+    } catch {
+      setData({ pool: null, points: [], fetchedAt: null, source: "CoinGecko" });
+    } finally { setLoading(false); }
+  }
+
+  const price = (value: string) => formatUsd(value) === "$0.00" && value !== "0" ? "$" + value : formatUsd(value);
+  const first = data?.points[0];
+  const last = data?.points.at(-1);
+  return <details>
+    <summary>Recent price history from the top pool</summary>
+    <button type="button" className="button button-quiet" disabled={loading} onClick={() => void load()}>{loading ? "Loading price history…" : "Load hourly history"}</button>
+    {data && (!first || !last ? <p role="status">Hourly history is currently unavailable.</p> : <>
+      <p>{data.points.length} hourly closing observations from one pool. Recorded prices moved from {price(first.usd)} to {price(last.usd)}.</p>
+      <p><small>{marketTime(first.time)} to {marketTime(last.time)}. Source {data.source}. Retrieved {marketTime(data.fetchedAt)}.</small></p>
+      <p className="address"><small>Pool {data.pool}</small></p>
+    </>)}
+  </details>;
+}
+
+export function AssetInspector() {
+  const [mint, setMint] = useState("");
+  const [data, setData] = useState<Asset | null>(null);
+  const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
+  const [discovery, setDiscovery] = useState<Discovery | null>(null);
+  const [discovering, setDiscovering] = useState(false);
+  const [discoveryNotice, setDiscoveryNotice] = useState("");
+
+  async function inspect(address: string) {
+    setMint(address);
+    setData(null);
+    setNotice("");
+    setPending(true);
+    try {
+      const response = await fetch(`/api/market?mint=${encodeURIComponent(address.trim())}`, {
+        signal: AbortSignal.timeout(13_000),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Asset data is unavailable. Try again shortly.");
+      setData(payload);
+    } catch (error) {
+      setNotice(error instanceof Error && !/fetch|signal/i.test(error.message)
+        ? error.message : "Asset data is unavailable. Try again shortly.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function discover() {
+    setDiscovering(true);
+    setDiscoveryNotice("");
+    try {
+      const response = await fetch("/api/market?view=discovery", { signal: AbortSignal.timeout(13_000) });
+      if (!response.ok) throw new Error();
+      const result = await response.json() as Discovery;
+      setDiscovery(result);
+      if (!result.pools.length) setDiscoveryNotice("New pool information is unavailable.");
+    } catch {
+      setDiscoveryNotice("New pool information is unavailable.");
+    } finally { setDiscovering(false); }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void inspect(mint);
+  }
+
+  const stable = data?.address === USDC_MINT ? stablecoinDeviation(data.quote.price) : null;
+  return <>
+    <form className="paper-panel asset-form" onSubmit={submit}>
+      <label htmlFor="mint">Solana mint address</label>
+      <div className="input-row">
+        <input id="mint" value={mint} onChange={event => setMint(event.target.value)} maxLength={50} required spellCheck={false} autoComplete="off" placeholder="Paste the complete mint address" />
+        <button className="button" disabled={pending}><Search size={18} aria-hidden="true" />Inspect mint</button>
+      </div>
+      <div className="actions">
+        <button className="outline-chip" type="button" disabled={pending} onClick={() => void inspect(USDC_MINT)}>Inspect USDC</button>
+        <button className="outline-chip" type="button" disabled={pending} onClick={() => void inspect(HNT_MINT)}>Inspect Helium</button>
+      </div>
+      <p className="feedback" role="status">{pending ? "Checking Solana and market sources…" : ""}</p>
+      {notice && <p className="feedback feedback-error" role="alert">{notice}</p>}
+    </form>
+    <details className="discovery-panel">
+      <summary>Discover recently tracked Solana pools</summary>
+      <p>New listings can have limited liquidity. Select a mint to inspect its available information.</p>
+      <button className="button button-quiet" onClick={() => void discover()} disabled={discovering}>{discovering ? "Loading pools…" : "Load recently added pools"}</button>
+      {discoveryNotice && <p role="status">{discoveryNotice}</p>}
+      {!!discovery?.pools.length && <>
+        <ul className="lined-list">{discovery.pools.map(pool => <li key={pool.address}>
+          <div><strong>{pool.name}</strong><small>{pool.reserve ? formatUsd(pool.reserve) : "Unavailable"} tracked reserves</small></div>
+          <button className="text-button" disabled={pending} onClick={() => void inspect(pool.mint)}>Inspect mint</button>
+        </li>)}</ul>
+        <p>Retrieved {marketTime(discovery.fetchedAt)}. <a href={discovery.source === "CoinGecko" ? "https://www.coingecko.com/en/api" : "https://www.geckoterminal.com/"}>Data provided by {discovery.source}</a></p>
+      </>}
+    </details>
+    {data && <div className="asset-result">
+      <section className="paper-panel">
+        <span className="tag">{data.identity}</span>
+        <h2>{data.name ?? "Unidentified asset"}{data.symbol && ` (${data.symbol})`}</h2>
+        <p className="address">{data.address}</p>
+        <p>Read-only inspection. The protected account currently supports native SOL.</p>
+        <dl className="data-grid">
+          <div><dt>USD reference per token</dt><dd>{data.quote.price ? (formatUsd(data.quote.price) === "$0.00" && data.quote.price !== "0" ? "$" + data.quote.price : formatUsd(data.quote.price)) : "Unavailable"}</dd></div>
+          <div><dt>Tracked reserves</dt><dd>{data.reserve ? formatUsd(data.reserve) : "Unavailable"}</dd></div>
+          <div><dt>Trading volume, 24 hours</dt><dd>{data.quote.volume ? formatUsd(data.quote.volume) : "Unavailable"}</dd></div>
+          <div><dt>Reported market cap</dt><dd>{data.cap ? formatUsd(data.cap) : "Unavailable"}</dd></div>
+        </dl>
+        <p>{data.quote.availability === "stale" ? "Stale cache. " : ""}Retrieved {marketTime(data.quote.fetchedAt)}. The token endpoint does not report an individual price timestamp.</p>
+        {stable && <p>Stablecoin reference {stable.direction === "at" ? "at $1" : `${stable.percent} ${stable.direction} $1`}.{stable.material && " The observed difference is at least 1%."}</p>}
+        <Attribution quote={data.quote} />
+        {data.concerns.length > 0 && <div className="assessment"><h3>What to check</h3><ul>{data.concerns.map(concern => <li key={concern}>{concern}</li>)}</ul></div>}
+      </section>
+      <section className="paper-panel">
+        <h2>On-chain mint</h2>
+        <p>{data.mint.status === "confirmed" ? `Confirmed on Solana mainnet at slot ${data.mint.slot}.` :
+          data.mint.status === "not-found" ? "No account exists at this address." :
+          data.mint.status === "unsupported" ? "This is not an initialized SPL token mint." : "Solana mint data is temporarily unavailable."}</p>
+        {data.mint.status === "confirmed" && <dl className="data-grid">
+          <div><dt>Token program</dt><dd className="address">{data.mint.program === TOKEN_2022 ? "Token-2022" : "SPL Token"}<br />{data.mint.program}</dd></div>
+          <div><dt>Decimals</dt><dd>{data.mint.decimals ?? "Unavailable"}</dd></div>
+          <div><dt>Mint authority</dt><dd className="address">{data.mint.mintAuthority ?? "None"}</dd></div>
+          <div><dt>Freeze authority</dt><dd className="address">{data.mint.freezeAuthority ?? "None"}</dd></div>
+          {data.mint.extensions.length > 0 && <div><dt>Reported extensions</dt><dd>{data.mint.extensions.join(", ")}</dd></div>}
+        </dl>}
+        <a className="source-link" href={`https://explorer.solana.com/address/${data.address}`} target="_blank" rel="noreferrer">View mainnet mint <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </section>
+      <section className="paper-panel asset-pools">
+        <h2>Tracked pools</h2>
+        {data.pools.length ? <ul className="lined-list">{data.pools.map(pool => <li key={pool.address}>
+          <div><strong>{pool.name}</strong><small className="address">{pool.address}</small></div>
+          <div><strong>{pool.reserve ? formatUsd(pool.reserve) : "Unavailable"}</strong><small>Pool reserves</small>{pool.volume && <small>{formatUsd(pool.volume)} volume, 24 hours</small>}</div>
+        </li>)}</ul> : <p>Pool information is unavailable for this mint.</p>}
+        <Attribution quote={data.quote} />
+        <TokenHistory address={data.address} key={data.address} />
+      </section>
+    </div>}
+  </>;
+}
