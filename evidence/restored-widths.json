@@ -1,0 +1,43 @@
+[
+  {
+    "width": 1920,
+    "overflow": false,
+    "progress": "0.3999"
+  },
+  {
+    "width": 1440,
+    "overflow": false,
+    "progress": "0.4005"
+  },
+  {
+    "width": 1280,
+    "overflow": false,
+    "progress": "0.3999"
+  },
+  {
+    "width": 1024,
+    "overflow": false,
+    "progress": "0.3999"
+  },
+  {
+    "width": 768,
+    "overflow": false,
+    "progress": "0.3999"
+  },
+  {
+    "width": 390,
+    "overflow": false
+  },
+  {
+    "width": 375,
+    "overflow": false
+  },
+  {
+    "width": 360,
+    "overflow": false
+  },
+  {
+    "width": 320,
+    "overflow": false
+  }
+]

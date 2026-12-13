@@ -1,15 +1,16 @@
 # Pre-demo product review
 
-KinShield is available for devnet test funds. The original and adaptive Solana mechanisms have signed public evidence. The final hosted two-wallet run remains incomplete. Promotional production requires explicit product acceptance.
+KinShield is available for devnet test funds. The original and adaptive Solana mechanisms have signed public evidence. The restored release has a completed hosted adaptive settlement, decline and cancellation using separate devnet wallets. Promotional production requires explicit product acceptance.
 
 ## Product access
 
 | Item | Value |
 | --- | --- |
 | Public application | [kinshield-khaki.vercel.app](https://kinshield-khaki.vercel.app) |
-| Vercel deployment | `dpl_DtcC3AXMwWZNaYFpRV6eFaFzJ3FV` |
-| Deployed source | `08b2913d0e638ed468efc2a4533408f2130ed9d1` |
-| Source | [julianahonour/KinShield](https://github.com/julianahonour/KinShield/tree/development/adaptive-protection) |
+| Vercel deployment | `dpl_FdU9UsQwA2KXT7b9usajeqTfvQCA` |
+| Deployed source | `c5463da01a26b002d9039411af62d5878deddd04` |
+| Source | [julianahonour/KinShield](https://github.com/julianahonour/KinShield) |
+| Staged URL | [Vercel candidate](https://kinshield-jg1k2pr3n-sopskistars-projects.vercel.app) (Vercel access required) |
 | Local browser | [http://127.0.0.1:3000](http://127.0.0.1:3000) after local startup |
 | Local startup | Configure the test environment and start the validator, then run `npm run dev -- --hostname 127.0.0.1 --port 3000` |
 | Public network | Solana devnet |
@@ -65,11 +66,11 @@ The latest production deployment is linked in the release record. The [previous 
 
 Ten unit tests, 47 original runtime checks and 50 adaptive runtime checks passed. Seven public Chromium cases passed before the contrast-only refinement. The WCAG smoke suite then passed on the exact published release with the contrast correction. [GitHub verification run](https://github.com/julianahonour/KinShield/actions/runs/49125317774).
 
-The local browser completed owner setup, an assessment outage, contact consent, a USD escalation, unchanged refresh and exact settlement. Hosted signed browser attempts reached protected account setup and contact approval. Public RPC timeouts and rate limits interrupted completion. The application retries the same signed bytes and can use a bounded same-origin devnet RPC fallback. The payer balance is below a fresh hosted test allocation and a devnet airdrop request returned HTTP 410. The [signed devnet evidence](../evidence/devnet-adaptive.json) independently covers the on-chain market, approval, cooling-off and settlement cases. The hosted workflow remains an open acceptance item.
+The local browser completed owner setup, an assessment outage, contact consent, a USD escalation, unchanged refresh and exact settlement. Hosted signed browser attempts reached protected account setup and contact approval. Public RPC timeouts and rate limits interrupted completion. The application retries the same signed bytes and can use a bounded same-origin devnet RPC fallback. The payer balance is below a fresh hosted test allocation and a devnet airdrop request returned HTTP 410. The [signed devnet evidence](../evidence/devnet-adaptive.json) independently covers the on-chain market, approval, cooling-off and settlement cases. That earlier hosted workflow stopped before settlement. The resumed hosted result is documented in the restored release section.
 
 Additional work includes manual audible playback and evaluation with target households. The optional observer needs a persistent host and alert delivery configuration to support hosted background monitoring. Mainnet and SPL custody are outside this devnet release. No final product approval has been requested.
 
-## Reference-driven reconstruction checkpoint
+## Historical reconstruction checkpoint
 
 [Design reference analysis](DESIGN_REFERENCE_ANALYSIS.md) records the observed Chromium reference frames, layout measurements and component mappings. The landing page now shows a public devnet receipt replay and a read-only threshold check using CoinGecko SOL prices. Devnet receipt links and actual pre-sign transaction simulation remain available. The review and owner interfaces share the new visual system and their signing paths are unchanged.
 
@@ -95,3 +96,22 @@ The published application was built from the reviewed archive of `08b2913d0e638e
 The final production alias passed seven public Chromium tests, including WCAG smoke checks and live HNT evidence. The HTTP verifier checked 16 client scripts and 16 route responses for configured server credential exposure. Both GitHub jobs passed for the deployed revision. The public default branch was advanced by fast-forward. [Hosted verification](../evidence/hosted-reconstruction.json) · [GitHub Actions](https://github.com/julianahonour/KinShield/actions/runs/49135435974)
 
 [Desktop screenshot](../evidence/screenshots/reconstruction/landing-desktop.webp) · [Mobile screenshot](../evidence/screenshots/reconstruction/landing-mobile.webp) · [Receipt replay](../evidence/screenshots/reconstruction/receipt-replay.webp) · [Motion measurements](../evidence/reconstruction-motion.json)
+
+## Current restored release
+
+The original visual baseline is `94c0aea`, captured from its archived source in Chromium. The family photograph, mark, original headline and description, typography, palette and navigation were restored. The current hero links to the genuine adaptive settlement. [Restoration and implemented motion](DESIGN_RESTORATION.md)
+
+| Priority | Requirement | Current evidence and dependency |
+| --- | --- | --- |
+| P0 | Signed hosted two-wallet acceptance | Completed against the staged app with 0.010405 devnet SOL from the existing balance and retained the same test identities across two browser sessions. Exact payment, active policy, separate consent, live assessment, pre-sign simulation, approval, applied cooling-off, fresh reassessment and settlement were verified. Decline and cancellation were signed, and missing-approval settlement was rejected in simulation. Prior public receipts cover recorded program rejections, and controlled runtime evidence covers stale approval, material reassessment and delayed recovery. |
+| P0 | Audible native speech confirmation | Browser speech controls and large text have regression coverage. Follow the manual device test above to confirm audible content, stop and replay. |
+| P1 | Hosted monitoring and authorized observations | The standalone worker polled three actual pending requests. The journal survived two REST-only invocations and a subsequent streaming run. An induced closure of the first upstream WebSocket produced a second connection and another genuine WebSocket-backed poll. Three unchanged observations produced three journal entries across the runs. There was no deployed alert delivery, hosted persistence or wallet-authorized journal view. [Observer operations](DEPLOYMENT.md#optional-pending-payment-observer) |
+| P1 | Canonical USDC protected settlement | The original specification prioritizes canonical USDC. It remains inspection-only. Native test SOL is the sole verified custody and settlement asset. Eligible inspected mints can show read-only conversion estimates. |
+| P2 | Additional protected SPL assets | Beyond verified native SOL. Additional custody requires explicit mint and transfer validation. |
+
+
+The dedicated payer held 0.0120987 devnet SOL before the hosted run and 0.0016937 afterwards. Verified vault and request rents allowed a lower-budget run without extra funding. The recipient started at 0.0008 SOL and ended at 0.0028 SOL. The protected spendable balance moved from 0.004 SOL to 0.002 SOL after the 0.002 SOL settlement. The declined and cancelled requests left the recipient balance unchanged. Original and adaptive historical evidence remains separately available.
+
+All seven signed-out browser checks passed against the exact candidate across split runs. The HNT browser check passed on retry after one transient upstream failure. Chromium checked nine viewport widths from 320 to 1920 CSS pixels with no horizontal overflow. The initial staged hero sample reported desktop LCP 2.65 seconds with CLS 0.000 and mobile LCP 1.45 seconds with CLS 0.014. These are single browser observations. Both GitHub jobs passed for the deployed source. [Exact-commit GitHub Actions](https://github.com/julianahonour/KinShield/actions/runs/49163894935)
+
+[Finalized hosted adaptive receipts](../evidence/hosted-adaptive-restored.json) · [Exact settlement on Solana Explorer](https://explorer.solana.com/tx/3EKxVmSm37YpQq7dKNGCPG7hUvKEVQwwwDtbBoWYQmcFZj4tAJXUjwsw1yQtjoTw28WqXPcBpLuNL1sqmydKvZRh?cluster=devnet) · [Production HTTP and client verification](../evidence/hosted-restored-web.json)

@@ -14,3 +14,5 @@
 See [implementation status](IMPLEMENTATION_STATUS.md) and [evidence](../evidence/) for executed checks and environment.
 
 | Reference release | Public Chromium compares both live-price threshold outcomes under a controlled response, replays confirmed and rejected receipts, checks all responsive widths, handles reduced motion and runs WCAG smoke tests. The live app market endpoint and Jupiter conversion endpoint are verified separately. |
+
+The restored commit passed both GitHub jobs, seven staged browser cases across split runs and responsive checks at nine widths. The hosted adaptive test used separate wallets, live CoinGecko, pre-sign Solana simulation, fresh reassessment, confirmed settlement, decline and cancellation. The settlement rejection before approval was a hosted simulation. [Browser measurements](../evidence/restored-widths.json) · [Finalized hosted evidence](../evidence/hosted-adaptive-restored.json)

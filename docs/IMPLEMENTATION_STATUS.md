@@ -47,3 +47,7 @@ The recovered source baseline was published as `4817012` on `development/adaptiv
 The recovered original v3 artifact passed 23 signed transactions on Agave 4.5.0. The updated artifact passed 47 original LiteSVM cases, 50 adaptive LiteSVM cases, 14 local v3 signed cases with real CoinGecko prices, 24 original devnet signed cases including provisioning, and 14 adaptive devnet signed cases. The Vercel assessment signer is distinct from proof owners and the devnet upgrade authority. The dependency fix reduced npm audit findings from five moderate to zero. [Deployment evidence](../evidence/devnet-deployment.json) · [Original devnet receipts](../evidence/devnet.json) · [Adaptive devnet receipts](../evidence/devnet-adaptive.json)
 
 The pre-demo report is the current acceptance record. It distinguishes local, published devnet and browser checks and records manual or outstanding acceptance items. Demo production remains paused. [Pre-demo review](PRE_DEMO_REVIEW.md)
+
+## Restored web release
+
+The approved family photograph, logo, forest palette, original type and editorial structure were restored from `94c0aea`. The application retains protected native SOL, authenticated USD assessments and the confirmed program. The public journey joins historical payment receipts with read-only device views, the live calculator and inspector. The hosted adaptive browser workflow settled, declined and cancelled payments using separate wallets. See the [current acceptance report](PRE_DEMO_REVIEW.md#current-restored-release).
