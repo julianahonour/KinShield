@@ -5,6 +5,7 @@ import { MarketChart } from "./history";
 import { ArrowUpRight, Search, RefreshCw } from "lucide-react";
 import { formatUsd, stablecoinDeviation } from "../lib/assessment";
 import { HNT_MINT, TOKEN_2022, USDC_MINT, marketTime, type Asset, type AssetHistory, type Discovery, type Quote } from "../lib/market-types";
+import { AssetExposure, AssetSafety } from "./asset-safety";
 
 export function useQuote() {
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -44,6 +45,12 @@ export function QuoteDetail({ quote, amount }: { quote: Quote | null; amount?: b
       {amount !== undefined && <small>{formatUsd(quote.price)} per SOL. Test SOL has no cash value.</small>}
       <small>{quote.availability === "stale" ? "Stale reference. " : ""}Price updated {marketTime(quote.updatedAt === null ? null : quote.updatedAt * 1000)}</small>
       {quote.change24h !== null && Math.abs(Number(quote.change24h)) >= 10 && <small>CoinGecko reports a {quote.change24h}% move over 24 hours. The reference value can change.</small>}
+      {quote.references && Object.keys(quote.references).length > 0 && <details>
+        <summary>Other reference currencies</summary>
+        {(Object.entries(quote.references)).map(([currency, value]) => <p key={currency}>
+          {formatUsd(value, amount)?.slice(1)} {currency.toUpperCase()}
+        </p>)}
+      </details>}
       <Attribution quote={quote} />
     </> : <small>CoinGecko reference value is currently unavailable.</small>}
   </div>;
@@ -205,12 +212,15 @@ export function AssetInspector() {
       <section className="paper-panel asset-pools">
         <h2>Tracked pools</h2>
         {data.pools.length ? <ul className="lined-list">{data.pools.map(pool => <li key={pool.address}>
-          <div><strong>{pool.name}</strong><small className="address">{pool.address}</small></div>
+          <div><strong>{pool.name}</strong><small className="address">{pool.address}</small>
+            {pool.created && Number.isFinite(Date.parse(pool.created)) && <small>Pool created {marketTime(Date.parse(pool.created))}</small>}</div>
           <div><strong>{pool.reserve ? formatUsd(pool.reserve) : "Unavailable"}</strong><small>Pool reserves</small>{pool.volume && <small>{formatUsd(pool.volume)} volume, 24 hours</small>}</div>
         </li>)}</ul> : <p>Pool information is unavailable for this mint.</p>}
         <Attribution quote={data.quote} />
         <TokenHistory address={data.address} key={data.address} />
       </section>
+      <AssetExposure key={`exposure-${data.address}`} asset={data} />
+      <AssetSafety key={`safety-${data.address}`} address={data.address} />
     </div>}
   </>;
 }

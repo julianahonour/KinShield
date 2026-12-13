@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "test:program": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/prove-program.ts",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "test:adaptive": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/prove-adaptive.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
@@ -35,6 +36,12 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "litesvm": "0.6.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "ws": "7.5.15"
+  },
+  "overrides": {
+    "@solana/web3.js": {
+      "jayson": "5.1.0"
+    }
   }
 }

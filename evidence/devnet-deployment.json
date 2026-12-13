@@ -1,0 +1,23 @@
+{
+  "network": "devnet",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "slot": 532557569,
+  "observedSlot": 532558085,
+  "program": "C9nBhqezbcGNpyvuatn81NJGDVnYPYsKW5M5edFFDSzx",
+  "programData": "DaHkbVWR9fSow6qCFNqCwQ2jz5SdpvocJDAudazbDAib",
+  "loader": "BPFLoaderUpgradeab1e11111111111111111111111",
+  "executable": true,
+  "signature": "3wmV7NVCVjPMVdN5QRV4ZnFB8tVEZKGKjrCkQXPAmwgamKUA1tuMLeY3m3MBtS38fkoJvfZN1ixZhWJTrBzSYi6P",
+  "authority": "H6RBwQLbgEw38vUUG7y7JkCxVZ3hSd91BDDGRZQPkY8k",
+  "payer": "H6RBwQLbgEw38vUUG7y7JkCxVZ3hSd91BDDGRZQPkY8k",
+  "payerAfterDeploymentLamports": 694885025,
+  "initialPayerLamports": 998930000,
+  "uploadAndDeploySpentLamports": 304044975,
+  "successfulFinalTransactionFeeLamports": 10000,
+  "programRentLamports": 422300,
+  "programDataRentLamports": 302997675,
+  "buffer": "GwqKh4W1sfqPpMqHZQRfDLTTAV9T1tDkha315XeEQM6M",
+  "bufferClosed": true,
+  "sha256": "24e5f207f693b40d32e019bb65d1f5b9b54ca04eefebc9cf2732af5c2be19606",
+  "explorer": "https://explorer.solana.com/tx/3wmV7NVCVjPMVdN5QRV4ZnFB8tVEZKGKjrCkQXPAmwgamKUA1tuMLeY3m3MBtS38fkoJvfZN1ixZhWJTrBzSYi6P?cluster=devnet"
+}

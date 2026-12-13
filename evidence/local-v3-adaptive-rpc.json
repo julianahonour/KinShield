@@ -1,0 +1,263 @@
+{
+  "network": "local",
+  "genesis": "mGWT7iBeUHsjjEtWUFDH68Wj9JECsEckVKFBDDJAev3",
+  "program": "784yXpvoNBFPUTtpcRtvht4ZMTxp2oQYviqY58PA5SiP",
+  "vault": "CYiirHeB5birBbtfG1r7jSBRYed6P2biap6G4JHFAQmY",
+  "accounts": {
+    "owner": "9AE9nUMJ7E9FVXUUxNMfzSshTLY9HtryAX3JAa9dVA3",
+    "contact": "41pJWDDscj2Jq2TqTzq8nnedHDutwP53VfeZ1cVdZkY2",
+    "recipient": "6PmQAbzd9KirifZacmuQQpsZTNzwCPgk935pHaxksb4P",
+    "verifier": "384xDTaPAcFHKep9hCgMV3VSsxkW4V44M3h3cMFTbuTq"
+  },
+  "policy": {
+    "paymentLimitLamports": "3000000",
+    "dailyLimitLamports": "8000000",
+    "cooldownSeconds": 12,
+    "routineLimitUsdMicros": "116420",
+    "materialChangeBps": 2000,
+    "maximumAgeSeconds": 300
+  },
+  "source": "Live CoinGecko Pro REST",
+  "quotes": [
+    {
+      "price": "58210000",
+      "marketAt": 1797148681,
+      "issued": 1797148710,
+      "expires": 1797148785,
+      "evidence": "a363821f2f4023e3def6e593b5d550fc85e750796c0944da4544296cbf0172a4"
+    },
+    {
+      "price": "58210000",
+      "marketAt": 1797148681,
+      "issued": 1797148712,
+      "expires": 1797148787,
+      "evidence": "a363821f2f4023e3def6e593b5d550fc85e750796c0944da4544296cbf0172a4"
+    },
+    {
+      "price": "58210000",
+      "marketAt": 1797148681,
+      "issued": 1797148713,
+      "expires": 1797148788,
+      "evidence": "a363821f2f4023e3def6e593b5d550fc85e750796c0944da4544296cbf0172a4"
+    },
+    {
+      "price": "58210000",
+      "marketAt": 1797148681,
+      "issued": 1797148714,
+      "expires": 1797148789,
+      "evidence": "a363821f2f4023e3def6e593b5d550fc85e750796c0944da4544296cbf0172a4"
+    },
+    {
+      "price": "58220000",
+      "marketAt": 1797148701,
+      "issued": 1797148726,
+      "expires": 1797148801,
+      "evidence": "9fdc63b3654238bc9f9ef54bc5fd927860029df3f1bb0259014330763021aba5"
+    },
+    {
+      "price": "58220000",
+      "marketAt": 1797148701,
+      "issued": 1797148727,
+      "expires": 1797148802,
+      "evidence": "9fdc63b3654238bc9f9ef54bc5fd927860029df3f1bb0259014330763021aba5"
+    },
+    {
+      "price": "58220000",
+      "marketAt": 1797148701,
+      "issued": 1797148730,
+      "expires": 1797148805,
+      "evidence": "9fdc63b3654238bc9f9ef54bc5fd927860029df3f1bb0259014330763021aba5"
+    }
+  ],
+  "reports": [
+    {
+      "label": "Fund dedicated test roles",
+      "signature": "AWLAG4j9L7nc1X52kXeYstkkFqDqPXHHooU84ytQWWwagLWxQu8dw5T4phcP9YzQZ3NXPYrZkHCGBYr6aWjLGwx",
+      "slot": 16,
+      "blockTime": 1797148705,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 0,
+      "vaultAfter": 0,
+      "destinationBefore": 0,
+      "destinationAfter": 1000000
+    },
+    {
+      "label": "Create protected account with a USD limit",
+      "signature": "a5NbN3hLViRpR8y8pCaNvni9fXA6GUenkh1eBvaZCFmCrrFKKrhRNUrvQ8Gwtjv4LNhJtpSsYsg6aDhQZkgD73L",
+      "slot": 20,
+      "blockTime": 1797148707,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 0,
+      "vaultAfter": 3417360,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000
+    },
+    {
+      "label": "Accept the trusted-contact role",
+      "signature": "4HyrtC4EzJ53TfTxvT5khyTHyjwAo9zAQvxtfXUefbj8KJJEFikyjN25ZvrPyww6UUTkZocv5VdXCJpUUpjoz74t",
+      "slot": 24,
+      "blockTime": 1797148708,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 3417360,
+      "vaultAfter": 3417360,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000
+    },
+    {
+      "label": "Fund the protected account",
+      "signature": "265ES8C1jMpE4oiskQKiXPZwUwR69Ao2dDHvtfd78YvfqFqm5TXvgoL3hF6BPRqRdnU1nSzcB1vbAN6Q1M275aWp",
+      "slot": 28,
+      "blockTime": 1797148709,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 3417360,
+      "vaultAfter": 11417360,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000
+    },
+    {
+      "label": "Open a payment below the USD limit",
+      "signature": "2FxPAkwGgCYxpw3paVvwqGCSyXKCwEEeH4Gnek5KJjLA254BY7xPAn2FGAK7XjHML5kt53AibLrcujetad7c7JFU",
+      "slot": 32,
+      "blockTime": 1797148710,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 11417360,
+      "vaultAfter": 11417360,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000
+    },
+    {
+      "label": "Missing market evidence is a recorded rejection",
+      "signature": "25NvQtFYRibJEoGdYvWC45F361aPsqJ78CXGhcd2GaoTxhYS4VNUdTPUp1UkoStHwZYxQHPxdWWVqYnCpC9CsGYk",
+      "slot": 36,
+      "blockTime": 1797148711,
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6013
+          }
+        ]
+      },
+      "feeLamports": 5000,
+      "vaultBefore": 11417360,
+      "vaultAfter": 11417360,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000
+    },
+    {
+      "label": "Settle routine payment using live CoinGecko evidence",
+      "signature": "4qAT1X7aMPPsJj5mEFWJ97NaUmUVsLcq2Kyc5gfV5LvTURKvKKpgPLUY46Jf5hhXmQc8vtPsWQEe14nHVUhDVR4K",
+      "slot": 40,
+      "blockTime": 1797148712,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 11417360,
+      "vaultAfter": 10417360,
+      "destinationBefore": 1000000,
+      "destinationAfter": 2000000
+    },
+    {
+      "label": "Open a payment above the USD limit within the SOL limit",
+      "signature": "34NppGBgxD4JfNsLASybgneJ2rCLgJEQin6CY6Xiz8MFUYaa8FoPmpcJLc52zrRkAsdMJqjzAZS3P7eyJPqkBYsL",
+      "slot": 44,
+      "blockTime": 1797148713,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 10417360,
+      "vaultAfter": 10417360,
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000
+    },
+    {
+      "label": "Direct settlement without contact approval is a recorded rejection",
+      "signature": "2eFTs9SBw2iNMmbWxxyh5163U3oKpGhwhkmgtAujeFcmQWjG9aybEsqGrgDMqjFzJQbhcMpWpgejSwTjqTwv39qe",
+      "slot": 48,
+      "blockTime": 1797148715,
+      "error": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 6004
+          }
+        ]
+      },
+      "feeLamports": 10000,
+      "vaultBefore": 10417360,
+      "vaultAfter": 10417360,
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000
+    },
+    {
+      "label": "Approve the exact market generation",
+      "signature": "Uoxc2utUhgxhph8cxHEfnpfXfCEn4o6JgyFsUxwVAyUi1RdEGihG1o5x5acVuypWVtFQPbXP73knx3JM1pBfY8k",
+      "slot": 52,
+      "blockTime": 1797148716,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 10417360,
+      "vaultAfter": 10417360,
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000
+    },
+    {
+      "label": "Settle exact payment after approval and cooling-off",
+      "signature": "5rCzkfQKaccYRgq542H19EeEfBstApncnR9uzs4okA1Ce93WPPv4pvNgVcdt2dFYScFicvJt8YYeoBZxsmcLPCcE",
+      "slot": 89,
+      "blockTime": 1797148726,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 10417360,
+      "vaultAfter": 7417360,
+      "destinationBefore": 2000000,
+      "destinationAfter": 5000000
+    },
+    {
+      "label": "Open a second reviewed payment",
+      "signature": "5nj5QkcZhAQGmDbizjUvm6Ju3aUXcEgCrMt86TApkHYLKoxu5BZFbzP1sGL77Tc1UwswCsxXaiU9WH3NA3qY8aFw",
+      "slot": 93,
+      "blockTime": 1797148728,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 7417360,
+      "vaultAfter": 7417360,
+      "destinationBefore": 5000000,
+      "destinationAfter": 5000000
+    },
+    {
+      "label": "Cancel the request as owner",
+      "signature": "3NUvn4FaykkMcJrHB7oP15Zb4pQXC4bfH6LzCzNrz6dKRvTZG8vywcEjA1Zu7LbGT4zoF3u1eWGV5imXRPFEXdhb",
+      "slot": 97,
+      "blockTime": 1797148729,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 7417360,
+      "vaultAfter": 7417360,
+      "destinationBefore": 5000000,
+      "destinationAfter": 5000000
+    },
+    {
+      "label": "Cancelled request cannot settle",
+      "signature": "56f6KnK7t1tL24fXeWhSbC4mLLpWTRJETbKDzwgXwv6V7qjAN8b9eJteQGZWMuNvxZaKCJVH6DpCv6tChc9WciKm",
+      "slot": 101,
+      "blockTime": 1797148730,
+      "error": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 6007
+          }
+        ]
+      },
+      "feeLamports": 10000,
+      "vaultBefore": 7417360,
+      "vaultAfter": 7417360,
+      "destinationBefore": 5000000,
+      "destinationAfter": 5000000
+    }
+  ]
+}

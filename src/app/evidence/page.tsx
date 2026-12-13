@@ -4,7 +4,9 @@ import { formatSol } from "../../lib/assessment";
 import devnet, { type DevnetEvidence } from "../../lib/devnet-evidence";
 import local from "../../../evidence/local-validator.json";
 import runtime from "../../../evidence/local-runtime.json";
-import analyst from "../../../evidence/coingecko-analyst.json";
+import analyst from "../../../evidence/coingecko-adaptive-capabilities.json";
+import adaptive from "../../../evidence/devnet-adaptive.json";
+import deployment from "../../../evidence/devnet-deployment.json";
 import { marketTime } from "../../lib/market-types";
 
 export const metadata: Metadata = { title: "Evidence and receipts" };
@@ -27,6 +29,22 @@ export default function Evidence() {
   return <div className="container inner-page">
     <div className="page-intro"><h1>Evidence and receipts</h1>
       <p>These records come from dedicated demonstration accounts. Read the actual settlement, rejection and balance changes.</p></div>
+    <section className="paper-panel">
+      <span className="tag">Solana devnet</span>
+      <h2>Market-aware payment receipts</h2>
+      <p>CoinGecko supplied the reference data. KinShield signed the assessments. Solana checked the evidence, amount, policy and authorization.</p>
+      <dl className="data-grid">
+        <div><dt>Program</dt><dd className="address">{deployment.program}</dd></div>
+        <div><dt>Deployment slot</dt><dd>{deployment.slot}</dd></div>
+      </dl>
+      <a className="source-link" href={deployment.explorer} target="_blank" rel="noreferrer">View finalized deployment <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <ul className="lined-list">{adaptive.reports.filter(record => /settle|rejection|cancel/i.test(record.label)).map(record =>
+        <li key={record.signature}><div><strong>{record.label}</strong>
+          <small>Vault balance {formatSol(BigInt(record.vaultBefore))} → {formatSol(BigInt(record.vaultAfter))} SOL</small></div>
+          <a className="source-link" href={record.explorer} target="_blank" rel="noreferrer">View receipt <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </li>)}</ul>
+      <a className="source-link" href="/proof/devnet-adaptive.json"><Download size={17} aria-hidden="true" />Download market-aware receipts</a>
+    </section>
     <section className="paper-panel">
       <span className="tag">{devnetEvidence ? "Solana devnet" : "Local Solana validator"}</span>
       <h2>Confirmed transaction cases</h2>
@@ -61,7 +79,7 @@ export default function Evidence() {
       <section className="paper-panel">
         <h2>CoinGecko Analyst checks</h2>
         <p>{analyst.checks.filter(row => row.httpStatus === 200).length} successful authenticated checks. The dated record includes SOL price, exact USDC and HNT mints, Solana pool discovery and historical observations.</p>
-        <a className="source-link" href="/proof/coingecko-analyst.json"><Download size={17} aria-hidden="true" />Download market evidence</a>
+        <a className="source-link" href="/proof/coingecko-adaptive-capabilities.json"><Download size={17} aria-hidden="true" />Download market evidence</a>
       </section>
     </div>
   </div>;

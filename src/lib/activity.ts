@@ -15,6 +15,10 @@ const actions = [
   "Owner return scheduled",
   "Owner return cancelled",
   "Funds returned to owner",
+  "Protected account and market policy created",
+  "Market policy change scheduled",
+  "Market reassessment recorded",
+  "Market-aware payment reviewed",
 ] as const;
 
 export function activityLabel(receipt: ParsedTransactionWithMeta, program: string, vault: string) {

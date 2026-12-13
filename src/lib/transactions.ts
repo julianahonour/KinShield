@@ -61,10 +61,11 @@ export type Simulation = {
 };
 
 export async function simulate(
-  actor: PublicKey, ix: TransactionInstruction, observe: PublicKey[] = [],
+  actor: PublicKey, ix: TransactionInstruction | TransactionInstruction[], observe: PublicKey[] = [],
 ): Promise<Simulation> {
   const { blockhash, lastValidBlockHeight } = await rpc.getLatestBlockhash();
-  const message = new Transaction({ feePayer: actor, blockhash, lastValidBlockHeight }).add(ix).compileMessage();
+  const message = new Transaction({ feePayer: actor, blockhash, lastValidBlockHeight })
+    .add(...(Array.isArray(ix) ? ix : [ix])).compileMessage();
   const tx = new VersionedTransaction(message);
   const [feeResult, result] = await Promise.all([
     rpc.getFeeForMessage(message),

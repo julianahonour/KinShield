@@ -1,10 +1,12 @@
 import { Buffer } from "buffer";
 import {
-  PublicKey, SystemProgram, TransactionInstruction, type AccountInfo,
+  PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, SystemProgram, TransactionInstruction, type AccountInfo,
 } from "@solana/web3.js";
 
 export const VAULT_SIZE = 273;
 export const PAYMENT_SIZE = 122;
+export const MARKET_VAULT_SIZE = 363;
+export const MARKET_PAYMENT_SIZE = 218;
 export const DAY = 86400;
 export const CHANGE_DELAY = 2 * DAY;
 
@@ -14,6 +16,26 @@ export type Policy = {
   paymentLimit: bigint;
   dailyLimit: bigint;
   cooldownSeconds: number;
+};
+
+export type MarketRules = {
+  verifier: PublicKey;
+  network: 1 | 2;
+  usdLimit: bigint;
+  maxAge: number;
+  changeBps: number;
+};
+
+export type MarketState = {
+  generation: bigint;
+  initialPrice: bigint;
+  anchor: bigint;
+  latest: bigint;
+  marketAt: number;
+  issued: number;
+  expires: number;
+  evidence: string;
+  initialMarketAt: number;
 };
 
 export type Vault = {
@@ -29,6 +51,9 @@ export type Vault = {
   pendingPolicy: Policy;
   exitAt: number;
   exitAmount: bigint;
+  market: MarketRules | null;
+  pendingMarket: MarketRules | null;
+  marketCapable: boolean;
 };
 
 const statuses = ["Pending", "Approved", "Declined", "Cancelled", "Executed"] as const;
@@ -45,6 +70,7 @@ export type Payment = {
   created: number;
   executeAfter: number;
   expires: number;
+  market: MarketState | null;
 };
 
 export function walletAddress(address: string) {
@@ -94,9 +120,33 @@ function policyAt(data: Buffer, offset: number): Policy {
   };
 }
 
+function marketBytes(rules: MarketRules | null) {
+  const bytes = Buffer.alloc(45);
+  if (rules) {
+    rules.verifier.toBuffer().copy(bytes);
+    bytes[32] = rules.network;
+    bytes.writeBigUInt64LE(rules.usdLimit, 33);
+    bytes.writeUInt16LE(rules.maxAge, 41);
+    bytes.writeUInt16LE(rules.changeBps, 43);
+  }
+  return bytes;
+}
+
+function marketAt(data: Buffer, offset: number): MarketRules | null {
+  const usdLimit = data.readBigUInt64LE(offset + 33);
+  if (!usdLimit) return null;
+  const network = data[offset + 32];
+  if (network !== 1 && network !== 2) throw new Error("Unknown market protection network.");
+  return {
+    verifier: pub(data, offset), network, usdLimit,
+    maxAge: data.readUInt16LE(offset + 41), changeBps: data.readUInt16LE(offset + 43),
+  };
+}
+
 export function readVault(info: AccountInfo<Buffer>, program: PublicKey, account: PublicKey): Vault {
   const data = Buffer.from(info.data);
-  if (!info.owner.equals(program) || data.length !== VAULT_SIZE || data.toString("ascii", 0, 8) !== "KINVAULT") {
+  const marketCapable = data.length === MARKET_VAULT_SIZE;
+  if (!info.owner.equals(program) || (!marketCapable && data.length !== VAULT_SIZE) || data.toString("ascii", 0, 8) !== "KINVAULT") {
     throw new Error("This address does not contain a KinShield vault.");
   }
   const owner = pub(data, 8);
@@ -108,12 +158,16 @@ export function readVault(info: AccountInfo<Buffer>, program: PublicKey, account
     spent: data.readBigUInt64LE(157), changeAt: Number(data.readBigInt64LE(165)),
     pendingPolicy: policyAt(data, 173), exitAt: Number(data.readBigInt64LE(257)),
     exitAmount: data.readBigUInt64LE(265),
+    market: marketCapable ? marketAt(data, VAULT_SIZE) : null,
+    pendingMarket: marketCapable ? marketAt(data, VAULT_SIZE + 45) : null,
+    marketCapable,
   };
 }
 
 export function readPayment(info: AccountInfo<Buffer>, program: PublicKey, account: PublicKey): Payment {
   const data = Buffer.from(info.data);
-  if (!info.owner.equals(program) || data.length !== PAYMENT_SIZE || data.toString("ascii", 0, 8) !== "KINPAY01") {
+  const extended = data.length === MARKET_PAYMENT_SIZE;
+  if (!info.owner.equals(program) || (!extended && data.length !== PAYMENT_SIZE) || data.toString("ascii", 0, 8) !== "KINPAY01") {
     throw new Error("This address does not contain a KinShield request.");
   }
   const vault = pub(data, 8);
@@ -127,28 +181,39 @@ export function readPayment(info: AccountInfo<Buffer>, program: PublicKey, accou
     version: data.readBigUInt64LE(88), review: data[96] === 1, status,
     created: Number(data.readBigInt64LE(98)), executeAfter: Number(data.readBigInt64LE(106)),
     expires: Number(data.readBigInt64LE(114)),
+    market: extended ? {
+      generation: data.readBigUInt64LE(122), initialPrice: data.readBigUInt64LE(130),
+      anchor: data.readBigUInt64LE(138), latest: data.readBigUInt64LE(146),
+      marketAt: Number(data.readBigInt64LE(154)), issued: Number(data.readBigInt64LE(162)),
+      expires: Number(data.readBigInt64LE(170)), evidence: data.subarray(178, 210).toString("hex"),
+      initialMarketAt: Number(data.readBigInt64LE(210)),
+    } : null,
   };
 }
 
 export type Action =
   | { kind: "initialize" | "schedulePolicy"; policy: Policy }
+  | { kind: "initializeMarket" | "scheduleMarket"; policy: Policy; market: MarketRules | null }
   | { kind: "accept"; version: bigint }
-  | { kind: "request"; id: bigint; amount: bigint; version: bigint; recipient: PublicKey }
+  | { kind: "request"; id: bigint; amount: bigint; version: bigint; recipient: PublicKey; market?: boolean }
   | { kind: "approve" | "decline" | "cancel"; request: PublicKey }
-  | { kind: "execute"; request: PublicKey; recipient: PublicKey }
+  | { kind: "execute"; request: PublicKey; recipient: PublicKey; market?: boolean }
+  | { kind: "recordMarket"; request: PublicKey }
+  | { kind: "reviewMarket"; request: PublicKey; generation: bigint; approve: boolean }
   | { kind: "scheduleExit"; amount: bigint }
   | { kind: "cancelPolicy" | "applyPolicy" | "cancelExit" | "executeExit" };
 
 const codes = {
   initialize: 0, accept: 1, request: 2, approve: 3, decline: 4, cancel: 5, execute: 6,
   schedulePolicy: 7, cancelPolicy: 8, applyPolicy: 9, scheduleExit: 10, cancelExit: 11, executeExit: 12,
+  initializeMarket: 13, scheduleMarket: 14, recordMarket: 15, reviewMarket: 16,
 } as const;
 
 export function instruction(programId: PublicKey, actor: PublicKey, vault: PublicKey, action: Action) {
   const kind = action.kind;
   const keys = [
     { pubkey: actor, isSigner: true, isWritable: true },
-    { pubkey: vault, isSigner: false, isWritable: !["approve", "decline", "cancel"].includes(kind) },
+    { pubkey: vault, isSigner: false, isWritable: !["approve", "decline", "cancel", "reviewMarket", "recordMarket"].includes(kind) },
   ];
   const readonly = (pubkey: PublicKey) => ({ pubkey, isSigner: false, isWritable: false });
   const system = readonly(SystemProgram.programId);
@@ -157,6 +222,10 @@ export function instruction(programId: PublicKey, actor: PublicKey, vault: Publi
     case "initialize":
       keys.push(system);
       parts.push(policyBytes(action.policy));
+      break;
+    case "initializeMarket":
+      keys.push(system);
+      parts.push(policyBytes(action.policy), marketBytes(action.market));
       break;
     case "accept":
       parts.push(u64(action.version));
@@ -167,9 +236,11 @@ export function instruction(programId: PublicKey, actor: PublicKey, vault: Publi
         readonly(action.recipient), system,
       );
       parts.push(u64(action.id), u64(action.amount), u64(action.version));
+      if (action.market) keys.push(readonly(SYSVAR_INSTRUCTIONS_PUBKEY));
       break;
     case "execute":
       keys.push({ ...readonly(action.request), isWritable: true }, { ...readonly(action.recipient), isWritable: true });
+      if (action.market) keys.push(readonly(SYSVAR_INSTRUCTIONS_PUBKEY));
       break;
     case "approve":
     case "decline":
@@ -178,6 +249,17 @@ export function instruction(programId: PublicKey, actor: PublicKey, vault: Publi
       break;
     case "schedulePolicy":
       parts.push(policyBytes(action.policy));
+      break;
+    case "scheduleMarket":
+      keys.push(system);
+      parts.push(policyBytes(action.policy), marketBytes(action.market));
+      break;
+    case "recordMarket":
+      keys.push({ ...readonly(action.request), isWritable: true }, readonly(SYSVAR_INSTRUCTIONS_PUBKEY));
+      break;
+    case "reviewMarket":
+      keys.push({ ...readonly(action.request), isWritable: true });
+      parts.push(u64(action.generation), Buffer.from([Number(action.approve)]));
       break;
     case "scheduleExit":
       parts.push(u64(action.amount));
@@ -200,6 +282,8 @@ export const programErrors: Record<number, string> = {
   6010: "The remaining routine allowance is too low. Prepare a new request for review.",
   6011: "Your trusted contact needs to accept before you can request a review.",
   6012: "A change is already scheduled. Apply or cancel it first.",
+  6013: "A fresh, valid market assessment is required for this payment.",
+  6014: "Market conditions changed. Record the reassessment and check the required approval.",
 };
 
 export function errorCode(error: unknown) {

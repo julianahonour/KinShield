@@ -98,9 +98,86 @@ if (typeof pool === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(pool)) {
     lastReturned: attributes(body).ohlcv_list?.at(-1),
     pool,
   }));
+  await check("HNT top pool detail", `/onchain/networks/solana/pools/${pool}`, body => ({
+    fields: Object.keys(attributes(body)), createdAt: attributes(body).pool_created_at,
+    reserveUsd: attributes(body).reserve_in_usd,
+  }));
 }
 
-const normalized = JSON.stringify({ environment: "Live CoinGecko Pro REST", recordedAt: new Date().toISOString(), checks: evidence }, null, 2);
+const hntPath = `/onchain/networks/solana/tokens/${hnt}`;
+const sampleWallet = "u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w"; // Public sample from the CoinGecko holders reference.
+await check("SOL reference currencies", "/simple/price?ids=solana&vs_currencies=usd,ngn,gbp,eur&include_last_updated_at=true",
+  body => ({ fields: Object.keys(body?.solana ?? {}), updatedAt: body?.solana?.last_updated_at }));
+await check("Exact-mint onchain prices", `/onchain/simple/networks/solana/token_price/${hnt},${usdc}`,
+  body => ({ fields: Object.keys(attributes(body)), pricedMints: Object.keys(attributes(body).token_prices ?? {}) }));
+await check("HNT metadata and security field coverage", hntPath + "/info",
+  body => ({ fields: Object.keys(attributes(body)), scorePresent: typeof attributes(body).gt_score === "number",
+    securityFlags: Object.keys(attributes(body).gt_score_details ?? {}) }));
+await check("HNT recent trades", hntPath + "/trades",
+  body => ({ count: entries(body).length, fields: Object.keys(entries(body)[0]?.attributes ?? {}),
+    latest: entries(body)[0]?.attributes?.block_timestamp }));
+await check("HNT top holders", hntPath + "/top_holders?holders=10",
+  body => ({ sampled: attributes(body).holders?.length, updatedAt: attributes(body).last_updated_at,
+    fields: Object.keys(attributes(body).holders?.[0] ?? {}) }));
+await check("HNT holder-count history", hntPath + "/holders_chart?days=7",
+  body => ({ count: attributes(body).token_holders_list?.length, last: attributes(body).token_holders_list?.at(-1) }));
+await check("Solana pool search", `/onchain/search/pools?query=${hnt}&network=solana&page=1`,
+  body => ({ count: entries(body).length, fields: Object.keys(entries(body)[0]?.attributes ?? {}) }));
+for (const [label, path] of [
+  ["Wallet balances", `/onchain/wallets/${sampleWallet}/balances`],
+  ["Wallet transfers", `/onchain/networks/solana/wallets/${sampleWallet}/transfers`],
+  ["Wallet trades", `/onchain/networks/solana/wallets/${sampleWallet}/trades`],
+  ["Wallet PnL", `/onchain/wallets/${sampleWallet}/pnl`],
+]) {
+  await check(label, path, body => ({
+    fields: Object.keys(entries(body)[0]?.attributes ?? attributes(body)),
+    returnedRows: Array.isArray(body?.data) ? body.data.length : undefined,
+  }));
+}
+
+const streaming = await (async () => {
+  const endpoint = "wss://stream.coingecko.com/v1";
+  const identifier = JSON.stringify({ channel: "CGSimplePrice" });
+  let socket;
+  try {
+    const { default: WebSocket } = await import("ws");
+    socket = new WebSocket(endpoint, { headers: { "x-cg-pro-api-key": key }, handshakeTimeout: 10_000 });
+    const result = { endpoint, channel: "CGSimplePrice", opened: false, subscribed: false };
+    await new Promise(resolve => {
+      const timeout = setTimeout(resolve, 22_000);
+      const done = () => { clearTimeout(timeout); resolve(); };
+      socket.on("open", () => {
+        result.opened = true;
+        socket.send(JSON.stringify({ command: "subscribe", identifier }));
+      });
+      socket.on("unexpected-response", (_, response) => { result.httpStatus = response.statusCode; response.resume(); done(); });
+      socket.on("error", done);
+      socket.on("close", done);
+      socket.on("message", raw => {
+        const body = JSON.parse(String(raw));
+        if (body.type === "confirm_subscription") {
+          result.subscribed = true;
+          socket.send(JSON.stringify({ command: "message", identifier,
+            data: JSON.stringify({ coin_id: ["solana"], vs_currencies: ["usd"], action: "set_tokens" }) }));
+        }
+        const tick = body.message && typeof body.message === "object" ? body.message : body;
+        if (typeof tick.p === "number" && Number.isSafeInteger(tick.t)) {
+          result.fields = Object.keys(tick);
+          result.observedPriceTimestamp = tick.t;
+          done();
+        }
+      });
+    });
+    return result;
+  } catch {
+    return { endpoint, transport: "unavailable" };
+  } finally {
+    socket?.terminate();
+  }
+})();
+console.log(`CoinGecko WebSocket ${streaming.observedPriceTimestamp ? "live tick observed" : streaming.subscribed ? "subscription confirmed" : "unavailable"}`);
+
+const normalized = JSON.stringify({ environment: "Live CoinGecko Pro REST and WebSocket", recordedAt: new Date().toISOString(), checks: evidence, streaming }, null, 2);
 if (normalized.includes(key)) {
   console.error("Secret detection blocked evidence export.");
   process.exit(1);

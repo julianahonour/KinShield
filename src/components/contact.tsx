@@ -7,6 +7,9 @@ import { instruction, readPayment, readVault, type Payment, type Vault } from ".
 import { displayError, network, programId, rpc, verifyNetwork } from "../lib/transactions";
 import { QuoteDetail, useQuote } from "./market-panels";
 import { marketTime } from "../lib/market-types";
+import { exceedsReferenceLimit } from "../lib/protection";
+import { MarketTimeline } from "./protection-detail";
+import { RecipientContext } from "./recipient-context";
 import { Voice } from "./voice";
 import { useAuthorization, WalletAccess, type Session } from "./wallet";
 
@@ -88,7 +91,16 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
         ...(!payment.recipient.equals(loaded.vault.policy.knownRecipient) ? ["The recipient is outside the owner’s known-recipient setting."] : []),
         ...(payment.amount > loaded.vault.policy.paymentLimit ? ["The amount exceeds the owner’s per-payment limit."] : []),
       ] : [];
+  if (payment?.market && loaded?.vault.market && payment.version === loaded.vault.version) {
+    if (exceedsReferenceLimit(loaded.vault.market, payment.market.initialPrice, payment.amount)) {
+      why.push("The original reference value exceeded the owner’s USD limit.");
+    }
+    if (payment.market.generation > 0n) why.push("A material change to the reference value requires a renewed decision.");
+  }
   if (payment && why.length === 0) why.push("The amount exceeded the routine allowance available when the request was created.");
+  const decision = (payment: Payment, approve: boolean) => payment.market
+    ? { kind: "reviewMarket", request: payment.account, generation: payment.market.generation, approve } as const
+    : { kind: approve ? "approve" : "decline", request: payment.account } as const;
   const activeRequest = states === "Awaiting review" && payment && loaded;
   return <>
     <div className="account-bar"><div><span className="tag">Solana {network === "local" ? "local validator" : "devnet"}</span><p className="address">Review wallet {session.pubkey.toBase58()}</p></div>
@@ -133,6 +145,8 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
           <div><dt>Request and policy</dt><dd>{String(payment.id)} / version {String(payment.version)}</dd></div>
         </dl>
         <QuoteDetail quote={quote} amount={payment.amount} />
+        <MarketTimeline payment={payment} now={loaded.now} rules={payment.version === loaded.vault.version ? loaded.vault.market : null} reference={quote} />
+        <RecipientContext key={payment.recipient.toBase58()} address={payment.recipient.toBase58()} known={payment.recipient.equals(loaded.vault.policy.knownRecipient)} />
         {payment.version === loaded.vault.version && <>
           <h3>Why this needs review</h3><ul>{why.map(reason => <li key={reason}>{reason}</li>)}</ul>
           <Voice text={`Payment request for ${formatSol(payment.amount)} SOL. ${why.join(" ")} Your decision applies to this request only.`} />
@@ -149,11 +163,11 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
         {shareNotice && <p role="status">{shareNotice}</p>}
         {activeRequest && <div className="actions">
           <button className="button" disabled={auth.busy} onClick={() => void auth.prepare("Approve this payment",
-            <p>Approve the owner’s request for <strong>{formatSol(payment.amount)} SOL</strong> to <span className="address">{payment.recipient.toBase58()}</span>. This records your approval. The owner signs to send.</p>,
-            instruction(program, session.pubkey, loaded.key, { kind: "approve", request: payment.account }))}>Approve this payment</button>
+            <p>Approve the owner’s request for <strong>{formatSol(payment.amount)} SOL</strong> to <span className="address">{payment.recipient.toBase58()}</span>. {payment.market && `This approval applies to market review generation ${payment.market.generation + 1n}. `}The owner signs to send.</p>,
+            instruction(program, session.pubkey, loaded.key, decision(payment, true)))}>Approve this payment</button>
           <button className="button button-quiet" disabled={auth.busy} onClick={() => void auth.prepare("Decline this payment",
             <p>Decline this exact request for <strong>{formatSol(payment.amount)} SOL</strong>. The account keeps the funds.</p>,
-            instruction(program, session.pubkey, loaded.key, { kind: "decline", request: payment.account }))}>Decline this payment</button>
+            instruction(program, session.pubkey, loaded.key, decision(payment, false)))}>Decline this payment</button>
         </div>}
       </section>}
     </div>

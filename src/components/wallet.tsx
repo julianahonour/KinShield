@@ -106,7 +106,7 @@ export function useAuthorization(session: Session, refresh: () => Promise<void>)
     setNotice("");
   }, []);
 
-  async function prepare(title: string, description: ReactNode, ix: TransactionInstruction, observe: PublicKey[] = [], onConfirmed?: () => void) {
+  async function prepare(title: string, description: ReactNode, ix: TransactionInstruction | TransactionInstruction[], observe: PublicKey[] = [], onConfirmed?: () => void) {
     if (inProgress.current) return;
     inProgress.current = true;
     setError("");

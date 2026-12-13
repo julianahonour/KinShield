@@ -7,12 +7,15 @@ import { PublicKey, SystemProgram, type ConfirmedSignatureInfo } from "@solana/w
 import { activityLabel } from "../lib/activity";
 import { assessPayment, formatSol, parseSol, paymentExplanation, paymentState } from "../lib/assessment";
 import {
-  DAY, PAYMENT_SIZE, VAULT_SIZE, instruction, paymentAddress, readPayment, readVault, vaultAddress, walletAddress,
-  type Action, type Payment, type Policy, type Vault,
+  DAY, MARKET_PAYMENT_SIZE, MARKET_VAULT_SIZE, PAYMENT_SIZE, VAULT_SIZE, instruction, paymentAddress, readPayment, readVault, vaultAddress, walletAddress,
+  type Action, type MarketRules, type Payment, type Policy, type Vault,
 } from "../lib/chain";
 import { displayError, network, programId, rpc, simulate, transactionLink, verifyNetwork } from "../lib/transactions";
 import { QuoteDetail, useQuote } from "./market-panels";
 import { marketTime } from "../lib/market-types";
+import { fetchAssessment, materialChange, usdMicros, usdText } from "../lib/protection";
+import { MarketSettings, MarketTimeline, SignedAssessment } from "./protection-detail";
+import { RecipientContext } from "./recipient-context";
 import { Voice } from "./voice";
 import { useAuthorization, WalletAccess, type Session } from "./wallet";
 
@@ -57,6 +60,22 @@ function PolicySummary({ policy }: { policy: Policy }) {
   </dl>;
 }
 
+function MarketFields({ rules, verifier }: { rules?: MarketRules | null; verifier: string }) {
+  return <details open={Boolean(rules)}>
+    <summary>Optional USD protection</summary>
+    <p>A payment above your USD limit needs trusted review even if it fits your SOL limits. If fresh evidence is unavailable, payments wait. Your scheduled owner return still works.</p>
+    <div className="field-pair">
+      <label>Routine USD limit<input name="usdLimit" inputMode="decimal" maxLength={19}
+        defaultValue={rules ? usdText(rules.usdLimit) : ""} placeholder="Leave blank to turn off" /></label>
+      <label>Price change for renewed review (%)<input name="changePercent" type="number" min=".01" max="100" step=".01" defaultValue={rules ? rules.changeBps / 100 : 10} /></label>
+    </div>
+    <label>Maximum quote age (seconds)<input name="maxAge" type="number" min="30" max="300" step="1" defaultValue={rules?.maxAge ?? 180} /></label>
+    <label>Assessment verifier address<input name="verifier" maxLength={44} spellCheck={false}
+      defaultValue={rules?.verifier.toBase58()} placeholder={verifier || "Enter the service's public key"} /></label>
+    <p>KinShield’s service signs market evidence using this key. The verifier cannot move your funds. A key change takes 48 hours.</p>
+  </details>;
+}
+
 type Loaded = {
   vault: Vault;
   balance: bigint;
@@ -83,9 +102,16 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
   const [simulationNotice, setSimulationNotice] = useState("");
   const [simulating, setSimulating] = useState(false);
   const [elapsed, setElapsed] = useState(0);
+  const [verifier, setVerifier] = useState("");
   const activityLabels = useRef(new Map<string, string>());
   const privateLabelKey = "kinshield-recipient-labels-" + vaultKey;
   const { quote } = useQuote();
+
+  useEffect(() => {
+    fetch("/api/protection").then(response => response.ok ? response.json() : null)
+      .then(value => { if (value?.verifier && value.network === network) setVerifier(value.verifier); })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     try {
@@ -105,8 +131,8 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
   const refresh = useCallback(async () => {
     try {
       const address = new PublicKey(vaultKey);
-      const [data, rent, slot] = await Promise.all([
-        rpc.getAccountInfo(address), rpc.getMinimumBalanceForRentExemption(VAULT_SIZE), rpc.getSlot(),
+      const [data, slot] = await Promise.all([
+        rpc.getAccountInfo(address), rpc.getSlot(),
       ]);
       setLoadError("");
       if (!data || (data.owner.equals(SystemProgram.programId) && data.data.length === 0)) {
@@ -120,10 +146,11 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
       for (let id = end - 1n; id >= 0n && addresses.length < requestPageSize; id--) {
         addresses.push(paymentAddress(program, address, id));
       }
-      const [accountInfos, activity, chainNow] = await Promise.all([
+      const [accountInfos, activity, chainNow, rent] = await Promise.all([
         addresses.length ? rpc.getMultipleAccountsInfo(addresses) : Promise.resolve([]),
         rpc.getSignaturesForAddress(address, { limit: 10 }).catch(() => []),
         rpc.getBlockTime(slot).catch(() => null),
+        rpc.getMinimumBalanceForRentExemption(data.data.length),
       ]);
       if (!Number.isSafeInteger(data.lamports) || !Number.isSafeInteger(rent)) {
         throw new Error("The protected balance could not be represented exactly.");
@@ -173,14 +200,35 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
   async function configure(event: FormEvent<HTMLFormElement>, mode: "initialize" | "schedulePolicy") {
     event.preventDefault();
     try {
-      const policy = policyFromForm(new FormData(event.currentTarget), actor);
-      const rent = mode === "initialize" ? await rpc.getMinimumBalanceForRentExemption(VAULT_SIZE) : null;
+      const form = new FormData(event.currentTarget);
+      const policy = policyFromForm(form, actor);
+      const usd = String(form.get("usdLimit") ?? "").trim();
+      let market: MarketRules | null = null;
+      if (usd) {
+        const usdLimit = /^\d+(?:\.\d{1,2})?$/.test(usd) && usdMicros(usd);
+        const percentage = String(form.get("changePercent") ?? "");
+        const [whole, fraction = ""] = percentage.split(".");
+        const changeBps = /^\d{1,3}(\.\d{1,2})?$/.test(percentage)
+          ? Number(whole) * 100 + Number(fraction.padEnd(2, "0")) : 0;
+        const maxAge = Number(form.get("maxAge"));
+        if (!usdLimit || !Number.isInteger(maxAge) || maxAge < 30 || maxAge > 300 || changeBps < 1 || changeBps > 10_000) {
+          throw Error("Check the USD limit, percentage change and quote age.");
+        }
+        market = {
+          usdLimit, maxAge, changeBps, network: network === "local" ? 1 : 2,
+          verifier: walletAddress(String(form.get("verifier") ?? "").trim() || verifier),
+        };
+      }
+      const action: Action = mode === "initialize"
+        ? { kind: "initializeMarket", policy, market }
+        : market || state?.vault.marketCapable ? { kind: "scheduleMarket", policy, market } : { kind: mode, policy };
+      const rent = mode === "initialize" ? await rpc.getMinimumBalanceForRentExemption(MARKET_VAULT_SIZE) : null;
       void run(mode === "initialize" ? "Review protected account setup" : "Review scheduled policy change",
-        <><PolicySummary policy={policy} /><p>{mode === "initialize"
+        <><PolicySummary policy={policy} /><MarketSettings rules={market} /><p>{mode === "initialize"
           ? "This creates a separate program-owned vault. Your nominated contact accepts separately. An owner exit takes 48 hours."
           : "The new settings become available after 48 hours. Applying them invalidates requests under the old policy."}</p>
           {rent !== null && <p>Vault rent reserve up to <strong>{formatSol(BigInt(rent))} SOL</strong>. The reserve stays in the vault while it is open.</p>}</>,
-        { kind: mode, policy }, rent === null ? undefined : [actor, vault]);
+        action, rent === null && !(market && !state?.vault.marketCapable) ? undefined : [actor, vault]);
     } catch (failure) { auth.fail(failure); }
   }
 
@@ -211,19 +259,30 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
       const item = parseSol(amount);
       if (item > state.balance) throw new Error("The protected balance is too low for this amount.");
       if (!assessment) throw new Error("Refresh account information to assess this payment.");
-      if (assessment.review && !state.vault.active) throw new Error("Your trusted contact needs to accept first.");
+      const rules = state.vault.market;
+      const id = state.vault.nextId;
+      const evidence = rules && await fetchAssessment(
+        { network: rules.network, program, vault, request: paymentAddress(program, vault, id), owner: actor, recipient: destination,
+          version: state.vault.version, generation: 0n, amount: item }, rules.verifier, { id },
+      );
+      const marketReview = Boolean(rules && evidence?.exceeds(rules));
+      const review = assessment.review || marketReview;
+      if (review && !state.vault.active) throw new Error("Your trusted contact needs to accept first.");
       const explanation = paymentExplanation({
         amount: item, recipient: destination.toBase58(), known: destination.equals(state.vault.policy.knownRecipient),
-        review: assessment.review, cooldownSeconds: assessment.cooldownSeconds, settlement: false,
+        review, cooldownSeconds: state.vault.policy.cooldownSeconds, settlement: false,
       });
-      const rent = await rpc.getMinimumBalanceForRentExemption(PAYMENT_SIZE);
-      const action = { kind: "request", id: state.vault.nextId, amount: item, recipient: destination, version: state.vault.version } as const;
+      const rent = await rpc.getMinimumBalanceForRentExemption(rules ? MARKET_PAYMENT_SIZE : PAYMENT_SIZE);
+      const action = { kind: "request", id, amount: item, recipient: destination, version: state.vault.version, market: Boolean(rules) } as const;
+      const ix = instruction(program, actor, vault, action);
       void auth.prepare("Review payment request", <>
         <p>{explanation.summary}</p><p className="address">{explanation.destination}</p>
         <p>{explanation.authorization}</p>
         <p>Policy version {String(state.vault.version)}. Saving the request uses up to {formatSol(BigInt(rent))} SOL of rent in addition to the fee.</p>
-        <QuoteDetail quote={quote} amount={item} />
-      </>, instruction(program, actor, vault, action), [vault, actor], () => {
+        {marketReview && <p>This payment exceeds your routine USD limit.</p>}
+        <RecipientContext key={destination.toBase58()} address={destination.toBase58()} known={destination.equals(state.vault.policy.knownRecipient)} />
+        {evidence ? <SignedAssessment price={evidence.price} amount={item} marketAt={evidence.marketAt} /> : <QuoteDetail quote={quote} amount={item} />}
+      </>, evidence ? [evidence.instruction, ix] : ix, [vault, actor], () => {
         const label = recipientLabel.trim();
         if (!label) return;
         const updated = { ...labels, [destination.toBase58()]: label };
@@ -246,14 +305,47 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
     setSimulating(true);
     setSimulationNotice("");
     try {
-      const ix = instruction(program, actor, vault, { kind: "execute", request: item.account, recipient: item.recipient });
-      await simulate(actor, ix, [vault, item.recipient]);
+      const evidence = await paymentEvidence(item);
+      const ix = instruction(program, actor, vault, { kind: "execute", request: item.account, recipient: item.recipient, market: Boolean(evidence) });
+      await simulate(actor, evidence ? [evidence.instruction, ix] : ix, [vault, item.recipient]);
       setSimulationNotice("Solana simulation passed for the current state. Refresh the request to see its latest status. No transaction was signed.");
     } catch (failure) {
       setSimulationNotice("Solana simulation did not allow settlement. " + displayError(failure) + " No transaction was signed.");
     } finally {
       setSimulating(false);
     }
+  }
+
+  async function paymentEvidence(item: Payment) {
+    if (!item.market) return null;
+    const rules = state?.vault.market;
+    if (!rules || item.version !== state?.vault.version) throw Error("Protection settings changed. Prepare a new request.");
+    return fetchAssessment({
+      network: rules.network, program, vault, request: item.account, owner: actor, recipient: item.recipient,
+      version: item.version, generation: item.market.generation, amount: item.amount,
+    }, rules.verifier);
+  }
+
+  async function reviewSettlement(item: Payment, refreshOnly = false) {
+    try {
+      const evidence = await paymentEvidence(item);
+      const rules = state?.vault.market;
+      const changed = Boolean(rules && item.market && evidence && materialChange(rules, item.market, evidence.price, item.amount));
+      if (evidence && (refreshOnly || changed)) {
+        await auth.prepare("Record market reassessment", <>
+          <SignedAssessment price={evidence.price} amount={item.amount} marketAt={evidence.marketAt} />
+          <p>{changed ? "The change requires a new trusted review. Your configured waiting period restarts." : "The existing review remains valid for this request."} No funds move in this transaction.</p>
+        </>, [evidence.instruction, instruction(program, actor, vault, { kind: "recordMarket", request: item.account })]);
+        return;
+      }
+      const ix = instruction(program, actor, vault, { kind: "execute", request: item.account, recipient: item.recipient, market: Boolean(evidence) });
+      await auth.prepare("Confirm protected settlement", <>
+        <p>Send <strong>{formatSol(item.amount)} SOL</strong> to <span className="address">{item.recipient.toBase58()}</span>.</p>
+        <p>{item.review ? "This request has a recorded trusted contact approval." : "This request follows the routine policy."} Policy version {String(item.version)}.</p>
+        <p>This signature authorizes the transfer. A confirmed transfer is generally irreversible.</p>
+        {evidence ? <SignedAssessment price={evidence.price} amount={item.amount} marketAt={evidence.marketAt} /> : <QuoteDetail quote={quote} amount={item.amount} />}
+      </>, evidence ? [evidence.instruction, ix] : ix, [vault, item.recipient]);
+    } catch (failure) { auth.fail(failure); }
   }
 
   function scheduleExit(event: FormEvent<HTMLFormElement>) {
@@ -292,6 +384,7 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
       <p>Use your connected wallet to create a separate account. Test SOL placed in this account follows the rules you choose here. Your trusted contact accepts separately and can review a payment you share.</p>
       <form className="form-stack" onSubmit={event => configure(event, "initialize")}>
         <PolicyFields />
+        <MarketFields verifier={verifier} />
         <label className="check-label"><input type="checkbox" required />I am creating an experimental test account. I understand that returning funds to my connected wallet takes 48 hours and requires access to my owner wallet.</label>
         <button className="button" disabled={auth.busy}>Review account setup <ArrowRight size={17} aria-hidden="true" /></button>
       </form>
@@ -323,9 +416,10 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
             <p>Routine allowance remaining today <strong>{day === null ? "Unavailable" : `${formatSol(remaining)} SOL`}</strong></p>
             {amountValue !== undefined && <QuoteDetail quote={quote} amount={amountValue} />}
             {assessment && <div className="assessment" role="status">
-              <strong>{assessment.title}</strong><p>{assessment.explanation}</p>
+              <strong>{state.vault.market && !assessment.review ? "SOL rules satisfied" : assessment.title}</strong>
+              <p>{state.vault.market && !assessment.review ? "A fresh USD assessment will determine whether trusted review is also needed." : assessment.explanation}</p>
               {assessment.reasons.map(reason => <p key={reason}>{reason}</p>)}
-              <Voice text={`${assessment.explanation} ${assessment.reasons.join(" ")}`} />
+              <Voice text={state.vault.market && !assessment.review ? "The SOL rules are satisfied. A fresh USD assessment may require trusted review." : `${assessment.explanation} ${assessment.reasons.join(" ")}`} />
             </div>}
             <button className="button" disabled={auth.busy || Boolean(loadError)}>Review payment request</button>
           </form>
@@ -338,18 +432,21 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
             setLabels({});
           }}>Clear saved recipient labels</button>}
           <PolicySummary policy={state.vault.policy} />
+          <MarketSettings rules={state.vault.market} />
           {!state.vault.active && <button className="button button-quiet" type="button" disabled={auth.busy} onClick={() => void copyLink("Nomination link")}><Copy size={16} aria-hidden="true" />Copy nomination link</button>}
           {!state.vault.active && <p>Invitation expires {marketTime(state.vault.inviteExpires * 1000)}.</p>}
           <details><summary>Change protection settings</summary>
             {state.vault.changeAt ? <>
               <p>Scheduled settings available {marketTime(state.vault.changeAt * 1000)}.</p>
               <PolicySummary policy={state.vault.pendingPolicy} />
+              <MarketSettings rules={state.vault.pendingMarket} />
               <div className="actions">
-                <button className="button" disabled={auth.busy || now == null || now < state.vault.changeAt} onClick={() => void run("Apply protection settings", <PolicySummary policy={state.vault.pendingPolicy} />, { kind: "applyPolicy" })}>Apply change</button>
+                <button className="button" disabled={auth.busy || now == null || now < state.vault.changeAt} onClick={() => void run("Apply protection settings", <><PolicySummary policy={state.vault.pendingPolicy} /><MarketSettings rules={state.vault.pendingMarket} /></>, { kind: "applyPolicy" })}>Apply change</button>
                 <button className="button button-quiet" disabled={auth.busy} onClick={() => void run("Cancel policy change", <p>Your current rules will keep applying.</p>, { kind: "cancelPolicy" })}>Cancel change</button>
               </div>
             </> : <form className="form-stack" onSubmit={event => configure(event, "schedulePolicy")}>
               <PolicyFields key={String(state.vault.version)} policy={state.vault.policy} />
+              <MarketFields key={`market-${state.vault.version}`} rules={state.vault.market} verifier={verifier} />
               <button className="button" disabled={auth.busy || Boolean(loadError)}>Review policy change</button>
             </form>}
           </details>
@@ -380,6 +477,8 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
               {labels[item.recipient.toBase58()] && <small>{labels[item.recipient.toBase58()]}</small>}
               <small className="address">{item.recipient.toBase58()}</small>
               <small>Request {String(item.id)}, created {marketTime(item.created * 1000)}</small>
+              <MarketTimeline payment={item} now={estimatedNow ?? item.created}
+                rules={item.version === state.vault.version ? state.vault.market : null} reference={quote} />
               {(status === "Awaiting review" || status === "Cooling off") && <small className="request-time">
                 Earliest settlement {marketTime(item.executeAfter * 1000)}.
                 {estimatedNow != null && item.executeAfter > estimatedNow && <> Approximately {Math.ceil((item.executeAfter - estimatedNow) / 60)} min remaining.</>}
@@ -388,12 +487,8 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
             <div className="request-controls"><span className="tag">{status}</span>
               {status === "Awaiting review" && <button className="text-button" type="button" disabled={auth.busy} onClick={() => void copyLink("Payment review link", item)}><Copy size={16} aria-hidden="true" />Copy review link</button>}
               {(status === "Awaiting review" || status === "Cooling off") && <button className="text-button" type="button" disabled={auth.busy || simulating} onClick={() => void testSettlement(item)}>Check settlement conditions</button>}
-              {status === "Ready to send" && now != null && <button className="button" type="button" disabled={auth.busy} onClick={() => void run("Confirm protected settlement",
-                <><p>Send <strong>{formatSol(item.amount)} SOL</strong> to <span className="address">{item.recipient.toBase58()}</span>.</p>
-                  <p>{item.review ? "This request has a recorded trusted contact approval." : "This request follows the routine policy."} Policy version {String(item.version)}.</p>
-                  <p>This signature authorizes the transfer. A confirmed transfer is generally irreversible.</p>
-                  <QuoteDetail quote={quote} amount={item.amount} /></>,
-                { kind: "execute", request: item.account, recipient: item.recipient }, [vault, item.recipient])}>Review settlement</button>}
+              {item.market && ["Ready to send", "Awaiting review", "Cooling off"].includes(status) && <button className="text-button" type="button" disabled={auth.busy} onClick={() => void reviewSettlement(item, true)}>Refresh market assessment</button>}
+              {status === "Ready to send" && now != null && <button className="button" type="button" disabled={auth.busy} onClick={() => void reviewSettlement(item)}>Review settlement</button>}
               {(item.status === "Pending" || item.status === "Approved") && <button className="text-button" type="button" disabled={auth.busy} onClick={() => void run("Cancel the payment request",
                 <p>Close request {String(item.id)} for {formatSol(item.amount)} SOL.</p>, { kind: "cancel", request: item.account })}>Cancel request</button>}
             </div>

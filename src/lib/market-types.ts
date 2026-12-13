@@ -12,6 +12,7 @@ export type Quote = {
   link: string;
   volume: string | null;
   change24h: string | null;
+  references?: Partial<Record<"ngn" | "gbp" | "eur", string>>;
 };
 
 export type Mint = {
@@ -34,7 +35,17 @@ export type Asset = {
   reserve: string | null;
   cap: string | null;
   concerns: string[];
-  pools: Array<{ address: string; name: string; reserve: string | null; volume: string | null }>;
+  pools: Array<{ address: string; name: string; reserve: string | null; volume: string | null; created: string | null }>;
+};
+
+export type AssetEvidence = {
+  fetchedAt: number | null;
+  coinId: string | null;
+  metadataConflict: boolean;
+  holdersAt: string | null;
+  holders: Array<{ rank: number; address: string; label: string | null; percentage: string }>;
+  holderHistory: Array<{ time: number; count: number }>;
+  trades: Array<{ time: number; kind: string; usd: string | null }>;
 };
 
 export function marketTime(timestamp: number | null) {

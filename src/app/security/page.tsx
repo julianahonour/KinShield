@@ -14,7 +14,8 @@ export default function Security() {
     <h2>What is public</h2>
     <p>Wallet addresses, amounts, public configuration and on-chain actions can be inspected by others. Nomination and review links locate public records and do not grant spending rights. The application does not ask for seed phrases or store personal messages.</p>
     <h2>What market data can tell you</h2>
-    <p>CoinGecko prices and available liquidity give you context. Solana independently checks the asset amount, signer, recipient and timing. A valid simulation or familiar-looking token cannot establish another person’s intent.</p>
+    <p>CoinGecko supplies reference prices and liquidity. With optional USD protection, KinShield signs evidence for the exact payment and Solana checks it alongside the rules you set. A new assessment can require another trusted review. The assessment key cannot move your funds.</p>
+    <p>If fresh evidence is unavailable, market-aware payments wait. You can cancel or use the delayed owner return. A transfer simulation or familiar-looking ticker cannot establish another person’s intent.</p>
     <h2>Experimental environment</h2>
     <p>Use test SOL only. The program has no independent audit. SPL tokens, bank transfers, exchange withdrawals, cash and transfers from an ordinary wallet do not use this vault’s rules.</p>
     <p><Link href="/evidence">Inspect the verification evidence</Link></p>

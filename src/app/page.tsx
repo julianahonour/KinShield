@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Clock3, Fingerprint, LockKeyhole, Wallet } from "lucide-react";
 import { Flow, FraudCounter, Walkthrough } from "../components/walkthrough";
 import { SolMarketPanel } from "../components/market-panels";
+import { AdaptiveShowcase } from "../components/adaptive-showcase";
 
 const faqs = [
   ["What does KinShield protect?", "KinShield applies the rules you choose to test SOL in a KinShield vault. Your connected wallet and traditional accounts are separate."],
@@ -20,7 +21,7 @@ export default function Home() {
       <div className="container hero-layout">
         <div className="hero-copy">
           <h1>Protect your loved ones before their money reaches a scammer.</h1>
-          <p>Set your own safeguards for crypto payments. Give someone you trust a chance to review an unusual transfer before it leaves your protected Solana account.</p>
+          <p>Set your own crypto payment limits using independent CoinGecko prices. Solana can pause an unusual payment so someone you trust can review it before you send.</p>
           <div className="actions hero-actions">
             <Link href="/app" className="button">Explore KinShield <ArrowUpRight size={19} aria-hidden="true" /></Link>
             <a href="#demo" className="button button-quiet">Try the walkthrough <ArrowDown size={17} aria-hidden="true" /></a>
@@ -63,6 +64,8 @@ export default function Home() {
         <p>Change the amount, recipient or limits and see why the payment can proceed or why it needs another look.</p></div>
       <Walkthrough />
     </section>
+
+    <AdaptiveShowcase />
 
     <section className="family-section">
       <div className="container details-split">

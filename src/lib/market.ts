@@ -1,6 +1,6 @@
 import bs58 from "bs58";
 import { normalizeDecimal, stablecoinDeviation } from "./assessment.ts";
-import { HNT_MINT, TOKEN_2022, TOKEN_PROGRAM, USDC_MINT, type Asset, type AssetHistory, type Mint, type Quote } from "./market-types.ts";
+import { HNT_MINT, TOKEN_2022, TOKEN_PROGRAM, USDC_MINT, type Asset, type AssetEvidence, type AssetHistory, type Mint, type Quote } from "./market-types.ts";
 
 const PUBLIC_BASE = "https://api.coingecko.com/api/v3";
 const PRO_BASE = "https://pro-api.coingecko.com/api/v3";
@@ -48,7 +48,7 @@ function claimBudget(host: string) {
   return true;
 }
 
-async function get(url: string, init: RequestInit = {}, fetcher: typeof fetch = fetch): Promise<unknown> {
+async function get(url: string, init: RequestInit = {}, fetcher: typeof fetch = fetch, read?: (text: string) => unknown): Promise<unknown> {
   const host = new URL(url).host;
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!claimBudget(host)) throw new Error("Market request budget reached.");
@@ -67,7 +67,7 @@ async function get(url: string, init: RequestInit = {}, fetcher: typeof fetch = 
             : 60_000);
         }
       }
-      if (response.ok) return await response.json();
+      if (response.ok) return read ? read(await response.text()) : await response.json();
       if (response.status < 500 || attempt === 1) throw new Response(null, { status: response.status });
     } catch (error) {
       if (attempt === 1 || error instanceof Response) throw error;
@@ -132,6 +132,10 @@ export function normalizeSolQuote(value: unknown, fetchedAt: number | null, now 
       updatedAt * 1000 <= now + 30_000 && now / 1000 - updatedAt <= MAX_PRICE_AGE_SECONDS ? "fresh" : "stale",
     source: "CoinGecko", link: "https://www.coingecko.com/en/coins/solana",
     volume: normalizeDecimal(sol.usd_24h_vol),
+    references: Object.fromEntries(["ngn", "gbp", "eur"].flatMap(currency => {
+      const value = normalizeDecimal(sol[currency]);
+      return value ? [[currency, value]] : [];
+    })),
     change24h: typeof sol.usd_24h_change === "number" && Number.isFinite(sol.usd_24h_change)
       ? sol.usd_24h_change.toFixed(2) : null,
   };
@@ -139,10 +143,44 @@ export function normalizeSolQuote(value: unknown, fetchedAt: number | null, now 
 
 export async function solQuote() {
   const config = coinRoute();
-  const query = "/simple/price?ids=solana&vs_currencies=usd&include_last_updated_at=true&include_24hr_vol=true&include_24hr_change=true";
+  const query = "/simple/price?ids=solana&vs_currencies=usd,ngn,gbp,eur&include_last_updated_at=true&include_24hr_vol=true&include_24hr_change=true";
   const result = await cached(`sol-${config.base}-${config.authenticated}`, async () =>
     get(config.base + query, { headers: config.headers as HeadersInit }));
   return normalizeSolQuote(result?.value, result?.fetchedAt ?? null);
+}
+
+export const ASSESSMENT_QUOTE_PATH = "/simple/price?ids=solana&vs_currencies=usd&include_last_updated_at=true";
+type ProtectionQuote = { price: string; marketAt: number; retrievedAt: number };
+let assessmentSnapshot: ProtectionQuote | null = null;
+let readingAssessment: Promise<ProtectionQuote> | null = null;
+
+export function parseAssessmentQuote(text: string) {
+  // Preserve CoinGecko's original numeric token before JavaScript rounds it.
+  const parse = JSON.parse(text, (key: string, value: unknown, context?: { source?: string }) =>
+    key === "usd" && typeof value === "number" ? context?.source : value);
+  const row = object(object(parse).solana);
+  const price = typeof row.usd === "string" ? normalizeDecimal(row.usd) : null;
+  if (!price || !Number.isSafeInteger(row.last_updated_at)) throw new Error("Malformed CoinGecko quote.");
+  return { price, marketAt: row.last_updated_at as number };
+}
+
+export async function protectionQuote(): Promise<ProtectionQuote> {
+  if (assessmentSnapshot && Date.now() - assessmentSnapshot.retrievedAt < 15_000) return assessmentSnapshot;
+  if (readingAssessment) return readingAssessment;
+  const config = coinRoute();
+  if (config.base !== PRO_BASE) throw new Error("CoinGecko Pro authentication is unavailable.");
+  readingAssessment = (async () => {
+    try {
+      const value = await get(config.base + ASSESSMENT_QUOTE_PATH, { headers: config.headers as HeadersInit },
+        fetch, parseAssessmentQuote) as ReturnType<typeof parseAssessmentQuote> | null;
+      if (!value) throw new Error("CoinGecko price is unavailable.");
+      assessmentSnapshot = { ...value, retrievedAt: Date.now() };
+      return assessmentSnapshot;
+    } finally {
+      readingAssessment = null;
+    }
+  })();
+  return readingAssessment;
 }
 
 const unavailableMint: Mint = {
@@ -226,6 +264,7 @@ export function normalizeAsset(
         address: attrs.address, name: field(attrs.name) ?? "Pool",
         reserve: normalizeDecimal(attrs.reserve_in_usd),
         volume: normalizeDecimal(object(attrs.volume_usd).h24),
+        created: field(attrs.pool_created_at),
       }];
     }) : [],
   };
@@ -249,6 +288,65 @@ export async function inspectMint(address: string) {
     })),
   ]);
   return normalizeAsset(address, token, pools?.value, normalizeMint(mint?.value), config.source);
+}
+
+export async function inspectAssetEvidence(address: string): Promise<AssetEvidence> {
+  if (!isMint(address)) throw Error("Invalid mint.");
+  const config = coinRoute();
+  if (config.base !== PRO_BASE) throw Error("CoinGecko Pro evidence is unavailable.");
+  const base = config.base + `/onchain/networks/solana/tokens/${address}`;
+  const headers = config.headers as HeadersInit;
+  const [info, largest, history, trading] = await Promise.all(
+    ["/info", "/top_holders?holders=10", "/holders_chart?days=7", "/trades"].map(path =>
+      cached(base + path, () => get(base + path, { headers }))),
+  );
+  const attributes = (snapshot: typeof info) => object(object(object(snapshot?.value).data).attributes);
+  const now = Date.now();
+  const metadata = attributes(info);
+  const holder = attributes(largest);
+  const holderHistory = attributes(history).token_holders_list;
+  const trades = object(trading?.value).data;
+  const hasFreshSource = [info, largest, history, trading].some(item => item && item.value && now - item.fetchedAt <= CACHE_MS);
+  if (!hasFreshSource) throw Error("Evidence is unavailable.");
+  return {
+    fetchedAt: Math.max(...[info, largest, history, trading].flatMap(item => item ? [item.fetchedAt] : [])),
+    coinId: metadata.address === address ? field(metadata.coingecko_coin_id) : null,
+    metadataConflict: typeof metadata.address === "string" && metadata.address !== address,
+    holdersAt: field(holder.last_updated_at),
+    holders: Array.isArray(holder.holders) ? holder.holders.slice(0, 10).flatMap(raw => {
+      const row = object(raw);
+      const percentage = normalizeDecimal(row.percentage);
+      if (!percentage || Number(percentage) > 100 || !Number.isSafeInteger(row.rank)
+        || typeof row.address !== "string" || !isMint(row.address)) return [];
+      return [{ rank: row.rank as number, address: row.address, label: field(row.label), percentage }];
+    }) : [],
+    holderHistory: Array.isArray(holderHistory) ? holderHistory.slice(-1000).flatMap(raw => {
+      if (!Array.isArray(raw) || typeof raw[0] !== "string") return [];
+      const time = Date.parse(raw[0]);
+      const count = Number(raw[1]);
+      return Number.isFinite(time) && Number.isSafeInteger(count) && count >= 0 ? [{ time, count }] : [];
+    }).sort((a, b) => a.time - b.time) : [],
+    trades: Array.isArray(trades) ? trades.slice(0, 10).flatMap(raw => {
+      const row = object(object(raw).attributes);
+      const time = Date.parse(field(row.block_timestamp) ?? "");
+      return Number.isFinite(time) && (row.kind === "buy" || row.kind === "sell")
+        ? [{ time, kind: row.kind, usd: normalizeDecimal(row.volume_in_usd) }] : [];
+    }) : [],
+  };
+}
+
+export async function recipientMarketContext(address: string) {
+  const config = coinRoute();
+  if (!isMint(address) || config.base !== PRO_BASE) return { available: false, count: 0, recentAt: null };
+  const endpoint = config.base + `/onchain/networks/solana/wallets/${address}/transfers`;
+  const result = await cached(endpoint, () => get(endpoint, { headers: config.headers as HeadersInit }));
+  const rows = object(result?.value).data;
+  if (!Array.isArray(rows) || !result || Date.now() - result.fetchedAt > CACHE_MS) {
+    return { available: false, count: 0, recentAt: null };
+  }
+  const times = rows.slice(0, 100).map(row => Date.parse(field(object(object(row).attributes).block_timestamp) ?? ""))
+    .filter(Number.isFinite);
+  return { available: true, count: Math.min(100, rows.length), recentAt: times.length ? Math.max(...times) : null };
 }
 
 export async function marketHistory() {

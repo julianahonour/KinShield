@@ -7,6 +7,7 @@ const destination = resolve(process.env.KINSHIELD_CAPTURE_DIR ?? ".local/visual"
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 const viewports = [1920, 1440, 1280, 1024, 768, 390, 375, 320];
 const motion = [];
+const adaptive = [];
 
 mkdirSync(destination, { recursive: true });
 const browser = await chromium.launch({ executablePath });
@@ -40,12 +41,30 @@ try {
       await page.locator("#demo").scrollIntoViewIfNeeded();
       await page.screenshot({ path: resolve(destination, `walkthrough-${width}.png`), animations: "disabled" });
     }
+    if ([1920, 1440, 1280, 768, 390].includes(width)) {
+      const showcase = page.getByRole("region", { name: "The amount stays the same. The rules can change." });
+      const slider = showcase.getByRole("slider");
+      const fill = showcase.locator(".adaptive-fill");
+      await showcase.scrollIntoViewIfNeeded();
+      const initial = await fill.evaluate(el => getComputedStyle(el).transform);
+      await slider.focus();
+      await slider.press("End");
+      await page.waitForFunction(() => {
+        const el = document.querySelector(".adaptive-fill-review");
+        return el && getComputedStyle(el).transform !== "none";
+      });
+      await page.waitForTimeout(340);
+      const escalated = await fill.evaluate(el => getComputedStyle(el).transform);
+      adaptive.push({ width, initial, escalated, moved: initial !== escalated });
+      if ([1440, 768, 390].includes(width)) await showcase.screenshot({ path: resolve(destination, `adaptive-${width}.png`) });
+    }
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(baseURL);
   const reducedMotion = {
     hero: await page.locator(".hero-slip").evaluate(el => getComputedStyle(el).animationName),
     paymentFlow: await page.locator(".flow-fill").evaluate(el => getComputedStyle(el).transform),
+    adaptive: await page.locator(".adaptive-fill").evaluate(el => getComputedStyle(el).transitionDuration),
   };
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(baseURL + "/evidence");
@@ -55,7 +74,8 @@ try {
   await page.getByRole("button", { name: "Inspect Helium" }).click();
   await page.getByRole("heading", { name: /Helium/ }).waitFor({ timeout: 18_000 });
   await page.screenshot({ path: resolve(destination, "asset-1440.png") });
-  writeFileSync(resolve(destination, "browser-motion.json"), JSON.stringify({ baseURL, motion, reducedMotion }, null, 2) + "\n");
-  console.log(JSON.stringify({ widths: motion.map(x => x.width), moved: motion.every(x => x.moved), noOverflow: motion.every(x => x.noHorizontalOverflow), reducedMotion }));
+  writeFileSync(resolve(destination, "browser-motion.json"), JSON.stringify({ baseURL, motion, adaptive, reducedMotion }, null, 2) + "\n");
+  console.log(JSON.stringify({ widths: motion.map(x => x.width), moved: motion.every(x => x.moved),
+    adaptiveMoved: adaptive.every(x => x.moved), noOverflow: motion.every(x => x.noHorizontalOverflow), reducedMotion }));
 
 } finally { await browser.close(); }

@@ -1,6 +1,6 @@
 # Architecture
 
-A Solana program owns each vault and its request accounts. The web application builds specific instructions, shows the reviewed details, simulates unsigned messages and submits the exact message signed by the user's wallet. The app obtains balances and request states from Solana. A server adapter reads CoinGecko independently of authorized settlement.
+A Solana program owns each vault and its request accounts. The web application shows the reviewed details, simulates the exact transaction and submits the message signed by the wallet. The CoinGecko adapter supplies independent market data. For owners who enable USD protection, a dedicated verifier signs short-lived evidence that Solana validates before the request can settle.
 
 ```mermaid
 flowchart LR
@@ -11,6 +11,7 @@ flowchart LR
     Vault --> Request
     Web -->|Exact asset or mint| Market
     Market --> CoinGecko
+    Market -->|Authenticated evidence| Web
 ```
 
 ## Solana state
@@ -21,4 +22,4 @@ The owner submits and settles. The nominated contact accepts for a specific poli
 
 A same-day cumulative allowance limits routine payments at execution. The allowance applies to a single known recipient and resets on UTC day boundaries. Approved exceptions draw from the same balance and do not use the routine allowance. Payment requests do not reserve balances. The owner can schedule and apply policy changes after 48 hours. The owner can also schedule a 48-hour withdrawal of an exact sum back to the owner wallet via a dedicated instruction.
 
-No backend signer, price oracle, arbitrary instruction execution or custody database participates.
+The assessment key attests to specific observations and cannot act as a transaction or spending signer. The optional market layout extends existing account prefixes. A legacy vault can opt in through the delayed policy path. New market requests store initial and current valuation, market timestamp, evidence digest and generation. The owner exit requires only the configured owner, waiting period and exact withdrawal amount. [Protocol](ATTESTATION_PROTOCOL.md)

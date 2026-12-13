@@ -1,0 +1,277 @@
+{
+  "network": "devnet",
+  "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "program": "C9nBhqezbcGNpyvuatn81NJGDVnYPYsKW5M5edFFDSzx",
+  "vault": "5eEzFwnKGHf9tn7N4oxB4EhFd83MeDY53CbdYkVjhm2K",
+  "accounts": {
+    "owner": "CgtaGyNtpmQCsPFq7KLkex5sXUG8AJVat6bfhfBV61sT",
+    "contact": "H8FvcNgTwQuuo6MrvjpLotRcYDLqGwaeTuSorvpcPXxG",
+    "recipient": "CbheXqf8piNKWUDmpzrxB6WZp9rJmjGbXj6itr7cAhnJ",
+    "verifier": "FoM1g6su3g357AVbmtdrZY29nmFawifd1STNjdjMHisq"
+  },
+  "policy": {
+    "paymentLimitLamports": "3000000",
+    "dailyLimitLamports": "8000000",
+    "cooldownSeconds": 12,
+    "routineLimitUsdMicros": "115840",
+    "materialChangeBps": 2000,
+    "maximumAgeSeconds": 300
+  },
+  "source": "Live CoinGecko Pro REST",
+  "quotes": [
+    {
+      "price": "57920000",
+      "marketAt": 1797152746,
+      "issued": 1797152778,
+      "expires": 1797152853,
+      "evidence": "447a72b265128e7f2d21101286b3dfa327f3cad3ca69d557943ad28e31a466f4"
+    },
+    {
+      "price": "57920000",
+      "marketAt": 1797152746,
+      "issued": 1797152781,
+      "expires": 1797152856,
+      "evidence": "447a72b265128e7f2d21101286b3dfa327f3cad3ca69d557943ad28e31a466f4"
+    },
+    {
+      "price": "57920000",
+      "marketAt": 1797152746,
+      "issued": 1797152783,
+      "expires": 1797152858,
+      "evidence": "447a72b265128e7f2d21101286b3dfa327f3cad3ca69d557943ad28e31a466f4"
+    },
+    {
+      "price": "57920000",
+      "marketAt": 1797152746,
+      "issued": 1797152785,
+      "expires": 1797152860,
+      "evidence": "447a72b265128e7f2d21101286b3dfa327f3cad3ca69d557943ad28e31a466f4"
+    },
+    {
+      "price": "57920000",
+      "marketAt": 1797152778,
+      "issued": 1797152797,
+      "expires": 1797152872,
+      "evidence": "891fd74fa0a4c9d952e55be2223549c97383d8fada7f6a50c9b2bd9260b0ff0a"
+    },
+    {
+      "price": "57920000",
+      "marketAt": 1797152778,
+      "issued": 1797152799,
+      "expires": 1797152874,
+      "evidence": "891fd74fa0a4c9d952e55be2223549c97383d8fada7f6a50c9b2bd9260b0ff0a"
+    },
+    {
+      "price": "57920000",
+      "marketAt": 1797152778,
+      "issued": 1797152803,
+      "expires": 1797152878,
+      "evidence": "891fd74fa0a4c9d952e55be2223549c97383d8fada7f6a50c9b2bd9260b0ff0a"
+    }
+  ],
+  "reports": [
+    {
+      "label": "Fund dedicated test roles",
+      "signature": "2sFpguc3WoorbSaisdq6mjkmqg1pvMYDo1Uaup8MdmQJwM55JpFTbGVPHQ6nfTqcog5J6dL9CHditA6L8VNNZpir",
+      "slot": 532572019,
+      "blockTime": 1797152773,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 0,
+      "vaultAfter": 0,
+      "destinationBefore": 0,
+      "destinationAfter": 1000000,
+      "explorer": "https://explorer.solana.com/tx/2sFpguc3WoorbSaisdq6mjkmqg1pvMYDo1Uaup8MdmQJwM55JpFTbGVPHQ6nfTqcog5J6dL9CHditA6L8VNNZpir?cluster=devnet"
+    },
+    {
+      "label": "Create protected account with a USD limit",
+      "signature": "5GUxqZNKKFiNrzwU36xeW97EUmpcGw1cQgs1Ujzafa7MNSenvYQnwaVUKKUm92pkbKSN9vWiH7uMjZm4NPXvv5vc",
+      "slot": 532572027,
+      "blockTime": 1797152775,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 0,
+      "vaultAfter": 1264325,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "explorer": "https://explorer.solana.com/tx/5GUxqZNKKFiNrzwU36xeW97EUmpcGw1cQgs1Ujzafa7MNSenvYQnwaVUKKUm92pkbKSN9vWiH7uMjZm4NPXvv5vc?cluster=devnet"
+    },
+    {
+      "label": "Accept the trusted-contact role",
+      "signature": "3Ew7DKiht5xGG4oqwFdY33Gb7xeAsXDDfXCpLd16PYa32hGcCzecGkgrH1VUxgdgi2CuLKpyXKRMCfetvxwC1HEm",
+      "slot": 532572035,
+      "blockTime": 1797152776,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 1264325,
+      "vaultAfter": 1264325,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "explorer": "https://explorer.solana.com/tx/3Ew7DKiht5xGG4oqwFdY33Gb7xeAsXDDfXCpLd16PYa32hGcCzecGkgrH1VUxgdgi2CuLKpyXKRMCfetvxwC1HEm?cluster=devnet"
+    },
+    {
+      "label": "Fund the protected account",
+      "signature": "2Lj9PHiJ8hKR5d8RjSVcocAg4QA2ERWGWWQhyGWgyKwq2s6jJJXQotENqVLma87qHb7pMkgr6HX8VSyKXF51NUgT",
+      "slot": 532572044,
+      "blockTime": 1797152779,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 1264325,
+      "vaultAfter": 9264325,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "explorer": "https://explorer.solana.com/tx/2Lj9PHiJ8hKR5d8RjSVcocAg4QA2ERWGWWQhyGWgyKwq2s6jJJXQotENqVLma87qHb7pMkgr6HX8VSyKXF51NUgT?cluster=devnet"
+    },
+    {
+      "label": "Open a payment below the USD limit",
+      "signature": "N1LLsE4CVPmdFKMMwDnDvC5SUGCRa94ERTMCDuLPsESQpAQMktFikAFRzE8QBTFwn5UzkBjiU6jxiFY5eVycZDR",
+      "slot": 532572052,
+      "blockTime": 1797152781,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 9264325,
+      "vaultAfter": 9264325,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "explorer": "https://explorer.solana.com/tx/N1LLsE4CVPmdFKMMwDnDvC5SUGCRa94ERTMCDuLPsESQpAQMktFikAFRzE8QBTFwn5UzkBjiU6jxiFY5eVycZDR?cluster=devnet"
+    },
+    {
+      "label": "Missing market evidence is a recorded rejection",
+      "signature": "22C3cGuT9v4fiPYB667DgjUCQ38bkhu8mfbBmaSQ7ZCjkgRD9ZuX46KsFJJz6K7e2BBWvbpDk1GV8ynJQZcE4BXt",
+      "slot": 532572060,
+      "blockTime": 1797152783,
+      "error": {
+        "InstructionError": [
+          0,
+          {
+            "Custom": 6013
+          }
+        ]
+      },
+      "feeLamports": 5000,
+      "vaultBefore": 9264325,
+      "vaultAfter": 9264325,
+      "destinationBefore": 1000000,
+      "destinationAfter": 1000000,
+      "explorer": "https://explorer.solana.com/tx/22C3cGuT9v4fiPYB667DgjUCQ38bkhu8mfbBmaSQ7ZCjkgRD9ZuX46KsFJJz6K7e2BBWvbpDk1GV8ynJQZcE4BXt?cluster=devnet"
+    },
+    {
+      "label": "Settle routine payment using live CoinGecko evidence",
+      "signature": "4bogz5meSd5aXgS1sBupW44b19v8t4ewrCPoWArBusZ5csgfFb2TeWZb5hT99pY2xbk8EAs7yHpuQBUmer42S8Bk",
+      "slot": 532572068,
+      "blockTime": 1797152785,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 9264325,
+      "vaultAfter": 8264325,
+      "destinationBefore": 1000000,
+      "destinationAfter": 2000000,
+      "explorer": "https://explorer.solana.com/tx/4bogz5meSd5aXgS1sBupW44b19v8t4ewrCPoWArBusZ5csgfFb2TeWZb5hT99pY2xbk8EAs7yHpuQBUmer42S8Bk?cluster=devnet"
+    },
+    {
+      "label": "Open a payment above the USD limit within the SOL limit",
+      "signature": "4WzLBgNLYdyWPzRy3hatMu1YGBxZY1Xf7fCjK8QJmoywRcfQ8PkWEXVPWQjEkq55iX7jJiHSTEdvec57pcV4SZRy",
+      "slot": 532572076,
+      "blockTime": 1797152786,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 8264325,
+      "vaultAfter": 8264325,
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000,
+      "explorer": "https://explorer.solana.com/tx/4WzLBgNLYdyWPzRy3hatMu1YGBxZY1Xf7fCjK8QJmoywRcfQ8PkWEXVPWQjEkq55iX7jJiHSTEdvec57pcV4SZRy?cluster=devnet"
+    },
+    {
+      "label": "Direct settlement without contact approval is a recorded rejection",
+      "signature": "5RABgR1KpX46bdij7vmEa3hiZ6ZgUPiA2D539QNcgqvyGA8BiBaKMRieQ15YfF73SvbiasSX9QmeDj5BmG3W45mx",
+      "slot": 532572086,
+      "blockTime": 1797152789,
+      "error": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 6004
+          }
+        ]
+      },
+      "feeLamports": 10000,
+      "vaultBefore": 8264325,
+      "vaultAfter": 8264325,
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000,
+      "explorer": "https://explorer.solana.com/tx/5RABgR1KpX46bdij7vmEa3hiZ6ZgUPiA2D539QNcgqvyGA8BiBaKMRieQ15YfF73SvbiasSX9QmeDj5BmG3W45mx?cluster=devnet"
+    },
+    {
+      "label": "Approve the exact market generation",
+      "signature": "5r9WTZUNkZ4w69gxJDXNktDCBYBxAeu24Fyf38zftdaNNFVG9nB2ggFqEWzKy9PFTBNhrDmaWgyNZXdVc2dVNoFT",
+      "slot": 532572093,
+      "blockTime": 1797152790,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 8264325,
+      "vaultAfter": 8264325,
+      "destinationBefore": 2000000,
+      "destinationAfter": 2000000,
+      "explorer": "https://explorer.solana.com/tx/5r9WTZUNkZ4w69gxJDXNktDCBYBxAeu24Fyf38zftdaNNFVG9nB2ggFqEWzKy9PFTBNhrDmaWgyNZXdVc2dVNoFT?cluster=devnet"
+    },
+    {
+      "label": "Settle exact payment after approval and cooling-off",
+      "signature": "23oTmdwxpTqgve5TorE6LavnPo7kNG9KqvcTAg4GBmHoriGQMfhyanJCFtGmsKzUNNJUqtp8dkgdytzyRbgHmhCb",
+      "slot": 532572142,
+      "blockTime": 1797152802,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 8264325,
+      "vaultAfter": 5264325,
+      "destinationBefore": 2000000,
+      "destinationAfter": 5000000,
+      "explorer": "https://explorer.solana.com/tx/23oTmdwxpTqgve5TorE6LavnPo7kNG9KqvcTAg4GBmHoriGQMfhyanJCFtGmsKzUNNJUqtp8dkgdytzyRbgHmhCb?cluster=devnet"
+    },
+    {
+      "label": "Open a second reviewed payment",
+      "signature": "4QLmCK1M2MxMMDV3RY7C3wRrrrR1J69sdVqHL22fSJTY4X1jYp416WmCDAq81W21R1FXPg7FTJy34KCf1DsuJ94Q",
+      "slot": 532572150,
+      "blockTime": 1797152804,
+      "error": null,
+      "feeLamports": 10000,
+      "vaultBefore": 5264325,
+      "vaultAfter": 5264325,
+      "destinationBefore": 5000000,
+      "destinationAfter": 5000000,
+      "explorer": "https://explorer.solana.com/tx/4QLmCK1M2MxMMDV3RY7C3wRrrrR1J69sdVqHL22fSJTY4X1jYp416WmCDAq81W21R1FXPg7FTJy34KCf1DsuJ94Q?cluster=devnet"
+    },
+    {
+      "label": "Cancel the request as owner",
+      "signature": "5kisTiByyBE9vpzukJpmn6bMfbujBUMX7nKu76gSXpiH8DX9RzFApeuox19UTmPrqjxnCgWEZGK4QMMyKwkUkeqq",
+      "slot": 532572158,
+      "blockTime": 1797152806,
+      "error": null,
+      "feeLamports": 5000,
+      "vaultBefore": 5264325,
+      "vaultAfter": 5264325,
+      "destinationBefore": 5000000,
+      "destinationAfter": 5000000,
+      "explorer": "https://explorer.solana.com/tx/5kisTiByyBE9vpzukJpmn6bMfbujBUMX7nKu76gSXpiH8DX9RzFApeuox19UTmPrqjxnCgWEZGK4QMMyKwkUkeqq?cluster=devnet"
+    },
+    {
+      "label": "Cancelled request cannot settle",
+      "signature": "5Tjp61wxee7Nez4mTbdTpn8QAcbEHzaxLb4H5d2paUYnoFAUu43hVVjQrwFNp5WFhTDHf2ohdEUK6e52vdVyf6ys",
+      "slot": 532572176,
+      "blockTime": 1797152810,
+      "error": {
+        "InstructionError": [
+          1,
+          {
+            "Custom": 6007
+          }
+        ]
+      },
+      "feeLamports": 10000,
+      "vaultBefore": 5264325,
+      "vaultAfter": 5264325,
+      "destinationBefore": 5000000,
+      "destinationAfter": 5000000,
+      "explorer": "https://explorer.solana.com/tx/5Tjp61wxee7Nez4mTbdTpn8QAcbEHzaxLb4H5d2paUYnoFAUu43hVVjQrwFNp5WFhTDHf2ohdEUK6e52vdVyf6ys?cluster=devnet"
+    }
+  ]
+}

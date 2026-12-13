@@ -12,6 +12,8 @@ use solana_program::{
 };
 use solana_system_interface::{instruction as system, program as system_program};
 
+mod market;
+
 entrypoint!(process_instruction);
 
 const VAULT: &[u8] = b"vault";
@@ -20,6 +22,8 @@ const VAULT_TAG: [u8; 8] = *b"KINVAULT";
 const REQUEST_TAG: [u8; 8] = *b"KINPAY01";
 const VAULT_SIZE: usize = 273;
 const REQUEST_SIZE: usize = 122;
+const MARKET_VAULT_SIZE: usize = VAULT_SIZE + 2 * market::POLICY_SIZE;
+const MARKET_REQUEST_SIZE: usize = REQUEST_SIZE + market::STATE_SIZE;
 const DAY: i64 = 86_400;
 const CHANGE_DELAY: i64 = 2 * DAY;
 const INVITATION_TTL: i64 = 7 * DAY;
@@ -41,6 +45,8 @@ enum Fault {
     RoutineBudget,
     ContactInactive,
     ChangePending,
+    MarketEvidence,
+    MarketReassessment,
 }
 
 impl From<Fault> for ProgramError {
@@ -129,6 +135,10 @@ enum Action {
     ScheduleExit { amount: u64 },
     CancelExit,
     ExecuteExit,
+    InitializeMarket(Policy, market::Rules),
+    ScheduleMarket(Policy, market::Rules),
+    RecordMarket,
+    ReviewMarket { generation: u64, approve: bool },
 }
 
 fn overflow() -> ProgramError {
@@ -162,11 +172,30 @@ fn store<T: BorshSerialize>(account: &AccountInfo, value: &T) -> ProgramResult {
 fn load<T: BorshDeserialize>(
     account: &AccountInfo,
     program_id: &Pubkey,
+    size: usize,
 ) -> Result<T, ProgramError> {
     if account.owner != program_id {
         return Err(Fault::InvalidAccount.into());
     }
-    T::try_from_slice(&account.try_borrow_data()?).map_err(|_| ProgramError::InvalidAccountData)
+    read_at(account, 0, size)
+}
+
+fn read_at<T: BorshDeserialize>(
+    account: &AccountInfo,
+    offset: usize,
+    size: usize,
+) -> Result<T, ProgramError> {
+    let data = account.try_borrow_data()?;
+    let bytes = data
+        .get(offset..offset + size)
+        .ok_or(ProgramError::InvalidAccountData)?;
+    T::try_from_slice(bytes).map_err(|_| ProgramError::InvalidAccountData)
+}
+
+fn store_at<T: BorshSerialize>(account: &AccountInfo, offset: usize, value: &T) -> ProgramResult {
+    value
+        .serialize(&mut &mut account.try_borrow_mut_data()?[offset..])
+        .map_err(|_| ProgramError::InvalidAccountData)
 }
 
 fn create_pda<'a>(
@@ -229,7 +258,7 @@ fn require_wallet(destination: &AccountInfo, vault: &Pubkey) -> ProgramResult {
 fn spendable(vault: &AccountInfo) -> Result<u64, ProgramError> {
     Ok(vault
         .lamports()
-        .saturating_sub(Rent::get()?.minimum_balance(VAULT_SIZE)))
+        .saturating_sub(Rent::get()?.minimum_balance(vault.data_len())))
 }
 
 fn pay(vault: &AccountInfo, recipient: &AccountInfo, amount: u64) -> ProgramResult {
@@ -273,17 +302,32 @@ fn process_instruction(
     let now = Clock::get()?.unix_timestamp;
     let day = now.div_euclid(DAY);
 
+    let (action, initial_market) = match action {
+        Action::InitializeMarket(policy, rules) => (Action::Initialize(policy), Some(rules)),
+        action => (action, None),
+    };
     if let Action::Initialize(policy) = action {
         require_wallet(actor, vault_account.key)?;
         policy.validate(actor.key)?;
+        if let Some(rules) = &initial_market {
+            rules.validate(actor.key, &policy.contact)?;
+        }
         create_pda(
             actor,
             vault_account,
             next_account_info(accounts)?,
             program_id,
             &[VAULT, actor.key.as_ref()],
-            VAULT_SIZE,
+            if initial_market.is_some() {
+                MARKET_VAULT_SIZE
+            } else {
+                VAULT_SIZE
+            },
         )?;
+        if let Some(rules) = &initial_market {
+            store_at(vault_account, VAULT_SIZE, rules)?;
+            store_at(vault_account, VAULT_SIZE + market::POLICY_SIZE, rules)?;
+        }
         return store(
             vault_account,
             &Vault {
@@ -304,7 +348,17 @@ fn process_instruction(
         );
     }
 
-    let mut vault: Vault = load(vault_account, program_id)?;
+    let mut vault: Vault = load(vault_account, program_id, VAULT_SIZE)?;
+    let mut has_market = match vault_account.data_len() {
+        VAULT_SIZE => false,
+        MARKET_VAULT_SIZE => true,
+        _ => return Err(Fault::InvalidAccount.into()),
+    };
+    let rules: market::Rules = if has_market {
+        read_at(vault_account, VAULT_SIZE, market::POLICY_SIZE)?
+    } else {
+        market::Rules::default()
+    };
     if vault.tag != VAULT_TAG {
         return Err(Fault::InvalidAccount.into());
     }
@@ -312,7 +366,9 @@ fn process_instruction(
     require_address(vault_account, &expected)?;
 
     match action {
-        Action::Initialize(_) => return Err(ProgramError::InvalidInstructionData),
+        Action::Initialize(_) | Action::InitializeMarket(..) => {
+            return Err(ProgramError::InvalidInstructionData)
+        }
         Action::AcceptContact { version } => {
             require_signer(actor, &vault.policy.contact)?;
             if vault.version != version {
@@ -344,46 +400,73 @@ fn process_instruction(
             let request = next_account_info(accounts)?;
             let recipient = next_account_info(accounts)?;
             require_wallet(recipient, vault_account.key)?;
-            let needs_review = !routine_allowed(&vault, recipient.key, amount, day);
-            if needs_review && !vault.contact_active {
-                return Err(Fault::ContactInactive.into());
+            let mut payment = Payment {
+                tag: REQUEST_TAG,
+                vault: *vault_account.key,
+                recipient: *recipient.key,
+                id,
+                amount,
+                policy_version: version,
+                needs_review: !routine_allowed(&vault, recipient.key, amount, day),
+                status: Status::Pending,
+                created_at: now,
+                execute_after: now,
+                expires_at: after(now, PAYMENT_TTL)?,
+            };
+            let system = next_account_info(accounts)?;
+            let market_state = if rules.enabled() {
+                let mut state = market::State::default();
+                let quote = market::Quote::checked(
+                    next_account_info(accounts).map_err(|_| Fault::MarketEvidence)?,
+                    program_id,
+                    request.key,
+                    &payment,
+                    &vault,
+                    &rules,
+                    &state,
+                    now,
+                )?;
+                payment.needs_review |= rules.exceeds(quote.price, amount);
+                quote.record(&mut state);
+                state.initial_price = state.latest;
+                state.anchor = state.latest;
+                state.initial_market_at = state.market_at;
+                Some(state)
+            } else {
+                None
+            };
+            if payment.needs_review {
+                if !vault.contact_active {
+                    return Err(Fault::ContactInactive.into());
+                }
+                payment.execute_after = after(now, i64::from(vault.policy.cooldown_seconds))?;
             }
             create_pda(
                 actor,
                 request,
-                next_account_info(accounts)?,
+                system,
                 program_id,
                 &[REQUEST, vault_account.key.as_ref(), &id.to_le_bytes()],
-                REQUEST_SIZE,
-            )?;
-            store(
-                request,
-                &Payment {
-                    tag: REQUEST_TAG,
-                    vault: *vault_account.key,
-                    recipient: *recipient.key,
-                    id,
-                    amount,
-                    policy_version: version,
-                    needs_review,
-                    status: Status::Pending,
-                    created_at: now,
-                    execute_after: after(
-                        now,
-                        if needs_review {
-                            i64::from(vault.policy.cooldown_seconds)
-                        } else {
-                            0
-                        },
-                    )?,
-                    expires_at: after(now, PAYMENT_TTL)?,
+                if market_state.is_some() {
+                    MARKET_REQUEST_SIZE
+                } else {
+                    REQUEST_SIZE
                 },
             )?;
+            store(request, &payment)?;
+            if let Some(state) = market_state {
+                store_at(request, REQUEST_SIZE, &state)?;
+            }
             vault.next_id = id.checked_add(1).ok_or_else(overflow)?;
         }
-        Action::Approve | Action::Decline | Action::Cancel | Action::Execute => {
+        Action::Approve
+        | Action::Decline
+        | Action::Cancel
+        | Action::Execute
+        | Action::RecordMarket
+        | Action::ReviewMarket { .. } => {
             let request_account = next_account_info(accounts)?;
-            let mut request: Payment = load(request_account, program_id)?;
+            let mut request: Payment = load(request_account, program_id, REQUEST_SIZE)?;
             let (expected, _) = Pubkey::find_program_address(
                 &[
                     REQUEST,
@@ -407,8 +490,18 @@ fn process_instruction(
                     return Err(Fault::Expired.into());
                 }
             }
+            let mut market_state: Option<market::State> = match request_account.data_len() {
+                REQUEST_SIZE => None,
+                MARKET_REQUEST_SIZE => {
+                    Some(read_at(request_account, REQUEST_SIZE, market::STATE_SIZE)?)
+                }
+                _ => return Err(Fault::InvalidAccount.into()),
+            };
+            if !matches!(action, Action::Cancel) && rules.enabled() != market_state.is_some() {
+                return Err(Fault::MarketEvidence.into());
+            }
             match action {
-                Action::Approve | Action::Decline => {
+                Action::Approve | Action::Decline | Action::ReviewMarket { .. } => {
                     require_signer(actor, &vault.policy.contact)?;
                     if !vault.contact_active
                         || !request.needs_review
@@ -416,7 +509,23 @@ fn process_instruction(
                     {
                         return Err(Fault::InvalidRequest.into());
                     }
-                    request.status = if matches!(action, Action::Approve) {
+                    let approve = match action {
+                        Action::ReviewMarket {
+                            generation,
+                            approve,
+                        } => {
+                            if market_state
+                                .as_ref()
+                                .is_none_or(|state| state.generation != generation)
+                            {
+                                return Err(Fault::MarketReassessment.into());
+                            }
+                            approve
+                        }
+                        _ if market_state.is_some() => return Err(Fault::MarketReassessment.into()),
+                        _ => matches!(action, Action::Approve),
+                    };
+                    request.status = if approve {
                         Status::Approved
                     } else {
                         Status::Declined
@@ -428,14 +537,31 @@ fn process_instruction(
                 }
                 Action::Execute => {
                     require_signer(actor, &vault.owner)?;
+                    let recipient = next_account_info(accounts)?;
+                    require_address(recipient, &request.recipient)?;
+                    if let Some(state) = &mut market_state {
+                        let quote = market::Quote::checked(
+                            next_account_info(accounts).map_err(|_| Fault::MarketEvidence)?,
+                            program_id,
+                            request_account.key,
+                            &request,
+                            &vault,
+                            &rules,
+                            state,
+                            now,
+                        )?;
+                        if rules.material(state.anchor, quote.price, request.amount) {
+                            return Err(Fault::MarketReassessment.into());
+                        }
+                        quote.record(state);
+                        store_at(request_account, REQUEST_SIZE, state)?;
+                    }
                     if request.needs_review && request.status != Status::Approved {
                         return Err(Fault::ReviewRequired.into());
                     }
                     if now < request.execute_after {
                         return Err(Fault::TooEarly.into());
                     }
-                    let recipient = next_account_info(accounts)?;
-                    require_address(recipient, &request.recipient)?;
                     if !request.needs_review {
                         if !routine_allowed(&vault, recipient.key, request.amount, day) {
                             return Err(Fault::RoutineBudget.into());
@@ -453,16 +579,63 @@ fn process_instruction(
                     pay(vault_account, recipient, request.amount)?;
                     request.status = Status::Executed;
                 }
+                Action::RecordMarket => {
+                    let state = market_state.as_mut().ok_or(Fault::MarketEvidence)?;
+                    let quote = market::Quote::checked(
+                        next_account_info(accounts).map_err(|_| Fault::MarketEvidence)?,
+                        program_id,
+                        request_account.key,
+                        &request,
+                        &vault,
+                        &rules,
+                        state,
+                        now,
+                    )?;
+                    if rules.material(state.anchor, quote.price, request.amount) {
+                        request.needs_review = true;
+                        request.status = Status::Pending;
+                        request.execute_after =
+                            after(now, i64::from(vault.policy.cooldown_seconds))?;
+                        state.anchor = quote.price;
+                        state.generation = state.generation.checked_add(1).ok_or_else(overflow)?;
+                    }
+                    quote.record(state);
+                    store_at(request_account, REQUEST_SIZE, state)?;
+                }
                 _ => return Err(ProgramError::InvalidInstructionData),
             }
             return store(request_account, &request);
         }
-        Action::SchedulePolicy(policy) => {
+        Action::SchedulePolicy(_) | Action::ScheduleMarket(..) => {
             require_signer(actor, &vault.owner)?;
             if vault.policy_available_at != 0 {
                 return Err(Fault::ChangePending.into());
             }
+            let (policy, pending) = match action {
+                Action::ScheduleMarket(policy, pending) => {
+                    if !has_market {
+                        let system_account = next_account_info(accounts)?;
+                        require_address(system_account, &system_program::ID)?;
+                        let additional_rent = Rent::get()?.minimum_balance(MARKET_VAULT_SIZE)
+                            - Rent::get()?.minimum_balance(VAULT_SIZE);
+                        invoke_signed(
+                            &system::transfer(actor.key, vault_account.key, additional_rent),
+                            &[actor.clone(), vault_account.clone(), system_account.clone()],
+                            &[],
+                        )?;
+                        vault_account.resize(MARKET_VAULT_SIZE)?;
+                        has_market = true;
+                    }
+                    (policy, pending)
+                }
+                Action::SchedulePolicy(policy) => (policy, rules),
+                _ => return Err(Fault::InvalidPolicy.into()),
+            };
             policy.validate(actor.key)?;
+            pending.validate(actor.key, &policy.contact)?;
+            if has_market {
+                store_at(vault_account, VAULT_SIZE + market::POLICY_SIZE, &pending)?;
+            }
             vault.pending_policy = policy;
             vault.policy_available_at = after(now, CHANGE_DELAY)?;
         }
@@ -473,6 +646,9 @@ fn process_instruction(
             }
             vault.policy_available_at = 0;
             vault.pending_policy = vault.policy.clone();
+            if has_market {
+                store_at(vault_account, VAULT_SIZE + market::POLICY_SIZE, &rules)?;
+            }
         }
         Action::ApplyPolicy => {
             require_signer(actor, &vault.owner)?;
@@ -482,6 +658,14 @@ fn process_instruction(
             vault.contact_active =
                 vault.contact_active && vault.policy.contact == vault.pending_policy.contact;
             vault.policy = vault.pending_policy.clone();
+            if has_market {
+                let pending: market::Rules = read_at(
+                    vault_account,
+                    VAULT_SIZE + market::POLICY_SIZE,
+                    market::POLICY_SIZE,
+                )?;
+                store_at(vault_account, VAULT_SIZE, &pending)?;
+            }
             vault.policy_available_at = 0;
             vault.version = vault.version.checked_add(1).ok_or_else(overflow)?;
             vault.invitation_expires = after(now, INVITATION_TTL)?;

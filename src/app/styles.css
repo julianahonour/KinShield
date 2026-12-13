@@ -281,3 +281,24 @@ html[data-text-size="large"] { font-size: 118.75%; }
 button:disabled { background: var(--wash); border-color: var(--line); color: var(--muted); cursor: not-allowed; }
 .request-time { margin-top: .25rem; }
 .request-help { font-size: .95rem; color: var(--muted); }
+
+.adaptive-section { padding-block: clamp(3rem, 8vw, 7rem); background: var(--sage); }
+.adaptive-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 6vw, 6rem); }
+.adaptive-demo { padding: clamp(1.1rem, 4vw, 2.25rem); background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; }
+.adaptive-price { display: grid; grid-template-columns: 1fr auto; gap: .45rem; }
+.adaptive-price input[type="range"] { grid-column: 1 / -1; padding: 0; min-height: 2.75rem; background: transparent; accent-color: var(--forest); }
+.adaptive-price output { font-variant-numeric: tabular-nums; }
+.adaptive-meter { position: relative; height: .5rem; background: var(--line); border-radius: 99rem; }
+.adaptive-meter > span { position: absolute; top: -.3rem; bottom: -.3rem; inset-inline-start: 66%; width: 2px; background: var(--ink); }
+.adaptive-fill { height: 100%; border-radius: inherit; transform-origin: left; background: var(--forest); transition: transform 280ms ease-out, background-color 220ms ease-out; }
+.adaptive-fill-review { background: var(--amber-ink); }
+.adaptive-result { display: flex; gap: .8rem; align-items: center; min-height: 3.35rem; }
+.adaptive-result small { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.market-timeline { margin-top: .5rem; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .adaptive-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .adaptive-fill { transition: none; } }
+.holder-list { padding: 0; list-style: none; }
+.holder-list li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(3.5rem, auto); align-items: center; gap: .5rem; padding-block: .45rem; border-bottom: 1px solid var(--line); }
+.holder-list meter { inline-size: 100%; accent-color: var(--forest); }
+.holder-list strong { text-align: end; }
+@media (max-width: 420px) { .holder-list li { grid-template-columns: minmax(0, 1fr) minmax(0, .55fr) auto; } }

@@ -1,6 +1,6 @@
 # Long Tail Consumer Apps
 
-Reviewed 10 December 2026. The build window is 1–15 December, with results announced 22 December. [Official hackathon](https://superteam.fun/earn/hackathon/long-tail/)
+Rechecked 13 December 2026. The build window is 1–15 December, with results announced 22 December. [Official hackathon](https://superteam.fun/earn/hackathon/long-tail/) · [Builder Kit](https://faint-thicket-5vqq.here.now/)
 
 - Consumer Apps is the selected track. The track accepts worldwide individuals and teams subject to platform and regional terms. Use one track for this project. Existing projects need a distinct feature developed from 1 December and described in the README. [Official listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/)
 - A working product must use CoinGecko API data at its core and meaningfully use Solana. The listing accepts on-chain data, wallet interaction, payments and programs. It specifies no mainnet deployment requirement. Judges assess practical usefulness, sponsor data, execution, Solana and clear design and demo. [Official listing](https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/)

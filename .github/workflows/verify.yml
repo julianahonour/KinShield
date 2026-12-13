@@ -43,6 +43,7 @@ jobs:
           echo "$RUNNER_TEMP/solana-release/bin" >> "$GITHUB_PATH"
       - run: cargo build-sbf --manifest-path program/Cargo.toml -- --locked
       - run: npm run test:program
+      - run: npm run test:adaptive
       - run: npx playwright install --with-deps chromium
       - name: Build the local validator workspace
         run: npm run build

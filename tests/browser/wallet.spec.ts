@@ -183,3 +183,88 @@ test("separate owner and contact wallets authorize exact payments", async ({ bro
     await Promise.all([ownerCtx.close(), contactCtx.close(), outsideCtx.close()]);
   }
 });
+
+test("USD protection escalates a familiar payment and settles after separate review", async ({ browser }, testInfo) => {
+  test.skip(process.env.KINSHIELD_BROWSER_ADAPTIVE !== "1", "Needs a configured CoinGecko verifier and a test validator.");
+  test.setTimeout(130_000);
+  const devnet = process.env.KINSHIELD_BROWSER_NETWORK === "devnet";
+  const program = devnet ? new PublicKey(process.env.KINSHIELD_BROWSER_PROGRAM_ID!) : localProgram;
+  const chain = devnet ? "solana:devnet" : "solana:localnet";
+  const connection = new Connection(devnet ? "https://api.devnet.solana.com" : "http://127.0.0.1:8899", "confirmed");
+  const [owner, contact, known] = Array.from({ length: 3 }, () => Keypair.generate());
+  const vault = vaultAddress(program, owner.publicKey);
+  const fundedRecipient = 2_000_000;
+  const accounts = [owner, contact, known];
+  const funding = [80_000_000, 4_000_000, fundedRecipient];
+  if (devnet) {
+    expect(await connection.getGenesisHash()).toBe("EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
+    const path = process.env.KINSHIELD_DEVNET_TEST_PAYER;
+    if (!path) throw Error("A dedicated devnet test payer is required.");
+    const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, "utf8"))));
+    const tx = new Transaction().add(...accounts.map((wallet, index) =>
+      SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: wallet.publicKey, lamports: funding[index] })));
+    await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+  } else {
+    for (const [index, wallet] of accounts.entries()) {
+      const block = await connection.getLatestBlockhash();
+      const signature = await connection.requestAirdrop(wallet.publicKey, funding[index]);
+      await connection.confirmTransaction({ signature, ...block }, "confirmed");
+    }
+  }
+
+  const ownerCtx = await browser.newContext();
+  const contactCtx = await browser.newContext();
+  try {
+    const p = await ownerCtx.newPage();
+    const q = await contactCtx.newPage();
+    const base = testInfo.project.use.baseURL;
+    await Promise.all([configureWallet(p, owner, chain), configureWallet(q, contact, chain)]);
+    await p.goto(base + "/app");
+    await p.getByRole("button", { name: "Connect Local test wallet" }).click();
+    await p.getByLabel("Trusted contact wallet address").fill(contact.publicKey.toBase58());
+    await p.getByLabel("Known recipient wallet address").fill(known.publicKey.toBase58());
+    await p.getByLabel("Routine payment limit (SOL)").fill("0.02");
+    await p.getByLabel("Daily routine allowance (SOL)").fill("0.04");
+    await p.getByLabel("Waiting period for reviewed payments").selectOption("0");
+    await p.getByText("Optional USD protection", { exact: true }).click();
+    await p.getByLabel("Routine USD limit").fill("0.01");
+    await p.getByLabel("Maximum quote age (seconds)").fill("300");
+    await expect(p.getByLabel("Assessment verifier address")).not.toHaveAttribute("placeholder", "Enter the service's public key");
+    await p.getByRole("checkbox").check();
+    await p.getByRole("button", { name: "Review account setup" }).click();
+    await authorize(p, "Review protected account setup");
+
+    const nomination = base + "/review#vault=" + vault.toBase58() + "&version=1";
+    await q.goto(nomination);
+    await q.getByRole("button", { name: "Connect Local test wallet" }).click();
+    await q.getByRole("button", { name: "Review acceptance" }).click();
+    await authorize(q, "Accept the trusted contact role");
+    await p.getByRole("button", { name: "Refresh" }).click();
+    await expect(p.getByText("Trusted contact active")).toBeVisible();
+    await p.getByLabel("Amount to add (SOL)").fill("0.02");
+    await p.getByRole("button", { name: "Review deposit" }).click();
+    await authorize(p, "Review funding transfer");
+    await p.getByLabel("Recipient wallet address", { exact: true }).fill(known.publicKey.toBase58());
+    await p.getByLabel("Amount (SOL)", { exact: true }).fill("0.01");
+    await p.getByRole("button", { name: "Review payment request" }).click();
+    await expect(p.getByText("This payment exceeds your routine USD limit.")).toBeVisible();
+    await authorize(p, "Review payment request");
+    await expect(p.getByText("Awaiting review", { exact: true })).toBeVisible();
+    await expect(p.getByRole("button", { name: "Review settlement" })).toHaveCount(0);
+
+    const request = paymentAddress(program, vault, 0n);
+    await q.getByLabel("Request address").fill(request.toBase58());
+    await q.getByRole("button", { name: "Open request" }).click();
+    await expect(q.getByText("The original reference value exceeded the owner’s USD limit.")).toBeVisible();
+    await q.getByRole("button", { name: "Approve this payment" }).click();
+    await authorize(q, "Approve this payment");
+    await p.getByRole("button", { name: "Refresh" }).click();
+    await p.getByRole("button", { name: "Refresh market assessment" }).click();
+    await authorize(p, "Record market reassessment");
+    await p.getByRole("button", { name: "Review settlement" }).click();
+    await authorize(p, "Confirm protected settlement");
+    expect(await connection.getBalance(known.publicKey)).toBe(fundedRecipient + 10_000_000);
+  } finally {
+    await Promise.all([ownerCtx.close(), contactCtx.close()]);
+  }
+});

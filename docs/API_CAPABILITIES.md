@@ -32,3 +32,24 @@ The key configured in `.env.local` was verified against `https://pro-api.coingec
 | `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | 24 hourly observations for the selected HNT pool and mint. Records are tied to the selected pool and can have gaps. | Entitlement checked. |
 
 The verification runner fixes the host, passes credentials in a header, disallows redirects, records only selected response fields and never writes authentication headers. HTTP 401/403 and missing fields remain explicit. Reproduce locally with `node --env-file=.env.local scripts/prove-coingecko.mjs`. The application uses a lower per-worker request budget. [Sanitized endpoint evidence](../evidence/coingecko-analyst.json) · [New pools reference](https://docs.coingecko.com/reference/latest-pools-network) · [Market chart reference](https://docs.coingecko.com/reference/coins-id-market-chart)
+
+## Adaptive capabilities verified on 13 December 2026 UTC
+
+The expanded authenticated run observed 20 HTTP 200 responses out of 22 REST checks and received a genuine `CGSimplePrice` SOL/USD WebSocket update. The key-usage endpoint again reported 500 requests per minute and 500,000 monthly credits. The published WebSocket limit for Analyst is ten sockets and 100 subscriptions per channel per socket. The websocket is beta. The application uses bounded REST refreshes and does not keep a socket open in serverless instances. [Sanitized dated output](../evidence/coingecko-adaptive-capabilities.json) · [CoinGecko WebSocket limits](https://docs.coingecko.com/websocket)
+
+| Endpoint | Verified schema and application use |
+| --- | --- |
+| `/simple/price?ids=solana&vs_currencies=usd&include_last_updated_at=true` | USD decimal and provider Unix time. The assessment service uses a 15-second successful-response cache, deduplication and no stale fallback. On-chain policy checks data age and attestation expiry. |
+| `/simple/price?ids=solana&vs_currencies=usd,ngn,gbp,eur&include_last_updated_at=true` | Verified all four currency fields. The quote panel adds 24-hour fields and displays these reference currencies. |
+| `/onchain/simple/networks/solana/token_price/{mints}` | Exact USDC and HNT keys in token price map. Capability check. The inspector uses the richer token endpoint for runtime valuation. |
+| `/onchain/networks/solana/tokens/{mint}/info` | Exact-mint name, symbol, decimals, CoinGecko ID and optional authority, holder and score fields. Runtime checks identity fields. The interface uses Solana RPC authority data and avoids opaque aggregate scores. |
+| `/onchain/networks/solana/pools/{pool}` | Verified reserves, creation time, FDV and activity fields. Runtime obtains equivalent fields from the existing exact-mint top-pools call. |
+| `/onchain/networks/solana/tokens/{mint}/top_holders?holders=10` | Address, rank, supply percentage, optional labels and provider update time. Runtime shows the top sample and explains infrastructure addresses. |
+| `/onchain/networks/solana/tokens/{mint}/holders_chart?days=7` | Timestamp and count series. The HNT sample returned 593 observations without fixed spacing. Runtime shows first and last observed values. |
+| `/onchain/networks/solana/tokens/{mint}/trades` | Timestamp, pool, side, token identities and USD amount when supplied. Runtime displays up to ten reported trades. |
+| `/onchain/search/pools?query={mint}&network=solana&page=1` | CoinGecko returned reserve, pool-age and activity fields for the sample. Capability check. Runtime uses exact mint lookup and recent pool discovery. |
+| `/onchain/networks/solana/wallets/{wallet}/transfers` | Timestamp, token identity, direction and amount fields. Runtime displays count and latest time on explicit request. |
+| `/onchain/networks/solana/wallets/{wallet}/trades` | HTTP 200 for the documented public sample, with no rows. Schema coverage remains unverified for this sample and the route is not used at runtime. |
+| `/onchain/wallets/{wallet}/balances` and `/onchain/wallets/{wallet}/pnl` | Sample requests returned HTTP 400. This result does not establish the entitlement for a valid request. Neither is used in the application. |
+
+Solana mainnet mint information and CoinGecko's market views are read-only. All KinShield funds, proof instructions and application wallets use local Solana or public devnet. [CoinGecko Pro endpoint directory](https://docs.coingecko.com/reference/endpoint-overview)

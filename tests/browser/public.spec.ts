@@ -96,3 +96,16 @@ test("large text persists and voice plays, stops and replays when a local voice 
   await expect(page.getByRole("button", { name: "Stop playback" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => (speechSynthesis as unknown as { played: number }).played)).toBe(2);
 });
+
+test("illustrative reference price switches the requirement at the USD threshold", async ({ page }) => {
+  await page.goto("/");
+  const showcase = page.getByRole("region", { name: "The amount stays the same. The rules can change." });
+  await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
+  const slider = showcase.getByRole("slider");
+  await slider.focus();
+  await slider.press("End");
+  await expect(showcase.getByText("Trusted review required", { exact: true })).toBeVisible();
+  await expect(showcase.getByText("$250.00 reference value")).toBeVisible();
+  await showcase.getByLabel("Routine limit (USD)").fill("250");
+  await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
+});
