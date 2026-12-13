@@ -418,3 +418,23 @@ button:disabled { background: var(--wash); border-color: var(--line); color: var
   }
 }
 @keyframes hero-frame-exit { to { transform: translateY(1.2rem); } }
+
+.journey-phone {
+  position: relative;
+  width: min(100%, 10.5rem);
+  aspect-ratio: 0.665;
+  justify-self: center;
+  padding-top: 1.15rem;
+  border-top-width: 3px;
+}
+.journey-phone::before {
+  content: "";
+  position: absolute;
+  top: .31rem;
+  left: 50%;
+  width: 1.8rem;
+  height: .18rem;
+  border-radius: 1rem;
+  background: var(--dark-line);
+  transform: translateX(-50%);
+}

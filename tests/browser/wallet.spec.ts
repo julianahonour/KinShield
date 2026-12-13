@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, VersionedTransaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import { navigate } from "./network";
 import { paymentAddress, vaultAddress } from "../../src/lib/chain.ts";
@@ -187,24 +188,38 @@ test("separate owner and contact wallets authorize exact payments", async ({ bro
 
 test("USD protection escalates a familiar payment and settles after separate review", async ({ browser }, testInfo) => {
   test.skip(process.env.KINSHIELD_BROWSER_ADAPTIVE !== "1", "Needs a configured CoinGecko verifier and a test validator.");
-  test.setTimeout(130_000);
+  test.setTimeout(350_000);
   const devnet = process.env.KINSHIELD_BROWSER_NETWORK === "devnet";
+  const lean = devnet && process.env.KINSHIELD_BROWSER_LEAN === "1";
   const program = devnet ? new PublicKey(process.env.KINSHIELD_BROWSER_PROGRAM_ID!) : localProgram;
   const chain = devnet ? "solana:devnet" : "solana:localnet";
   const connection = new Connection(devnet ? "https://api.devnet.solana.com" : "http://127.0.0.1:8899", "confirmed");
   const [owner, contact, known] = Array.from({ length: 3 }, () => Keypair.generate());
+  const recovery = process.env.KINSHIELD_BROWSER_RECOVERY_DIR;
+  if (lean) {
+    if (!recovery) throw Error("Provide a private ignored directory for the lean test identities.");
+    mkdirSync(recovery, { recursive: true, mode: 0o700 });
+    for (const [name, signer] of [["owner", owner], ["contact", contact], ["recipient", known]] as const) {
+      writeFileSync(join(recovery, name + ".json"), JSON.stringify(Array.from(signer.secretKey)), { mode: 0o600, flag: "wx" });
+    }
+  }
   const vault = vaultAddress(program, owner.publicKey);
-  const fundedRecipient = 2_000_000;
+  const fundedRecipient = lean ? 800_000 : 2_000_000;
+  const paymentLamports = lean ? 2_000_000 : 10_000_000;
+  const depositLamports = lean ? 4_000_000 : 20_000_000;
+  const cooldown = lean ? "120" : "0";
   const accounts = [owner, contact, known];
-  const funding = [34_000_000, 3_000_000, fundedRecipient];
-  const ownerCtx = await browser.newContext();
-  const contactCtx = await browser.newContext();
+  const funding = [lean ? 9_000_000 : 34_000_000, lean ? 600_000 : 3_000_000, fundedRecipient];
+  let fundingSignature: string | undefined;
+  const ownerCtx = await browser.newContext({ storageState: testInfo.project.use.storageState });
+  const contactCtx = await browser.newContext({ storageState: testInfo.project.use.storageState });
   try {
     const p = await ownerCtx.newPage();
     const q = await contactCtx.newPage();
     const base = testInfo.project.use.baseURL;
     await Promise.all([configureWallet(p, owner, chain), configureWallet(q, contact, chain)]);
     await navigate(p, base + "/app");
+    await expect(p.getByRole("heading", { name: "Connect a test wallet" })).toBeVisible();
     if (devnet) {
       expect(await connection.getGenesisHash()).toBe("EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
       const path = process.env.KINSHIELD_DEVNET_TEST_PAYER;
@@ -212,7 +227,9 @@ test("USD protection escalates a familiar payment and settles after separate rev
       const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, "utf8"))));
       const tx = new Transaction().add(...accounts.map((wallet, index) =>
         SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: wallet.publicKey, lamports: funding[index] })));
-      await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+      const fundingBalance = await connection.getBalance(payer.publicKey);
+      expect(fundingBalance).toBeGreaterThan(funding.reduce((sum, value) => sum + value, 0) + 10_000);
+      fundingSignature = await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
     } else {
       for (const [index, wallet] of accounts.entries()) {
         const block = await connection.getLatestBlockhash();
@@ -226,7 +243,7 @@ test("USD protection escalates a familiar payment and settles after separate rev
     await p.getByLabel("Known recipient wallet address").fill(known.publicKey.toBase58());
     await p.getByLabel("Routine payment limit (SOL)").fill("0.02");
     await p.getByLabel("Daily routine allowance (SOL)").fill("0.04");
-    await p.getByLabel("Waiting period for reviewed payments").selectOption("0");
+    await p.getByLabel("Waiting period for reviewed payments").selectOption(cooldown);
     await p.getByText("Optional USD protection", { exact: true }).click();
     await p.getByLabel("Routine USD limit").fill("0.01");
     await p.getByLabel("Maximum quote age (seconds)").fill("300");
@@ -242,11 +259,11 @@ test("USD protection escalates a familiar payment and settles after separate rev
     await authorize(q, "Accept the trusted contact role");
     await p.getByRole("button", { name: "Refresh" }).click();
     await expect(p.getByText("Trusted contact active")).toBeVisible();
-    await p.getByLabel("Amount to add (SOL)").fill("0.02");
+    await p.getByLabel("Amount to add (SOL)").fill(String(depositLamports / 1_000_000_000));
     await p.getByRole("button", { name: "Review deposit" }).click();
     await authorize(p, "Review funding transfer");
     await p.getByLabel("Recipient wallet address", { exact: true }).fill(known.publicKey.toBase58());
-    await p.getByLabel("Amount (SOL)", { exact: true }).fill("0.01");
+    await p.getByLabel("Amount (SOL)", { exact: true }).fill(String(paymentLamports / 1_000_000_000));
     await p.route("**/api/protection", route => route.fulfill({ status: 503, json: { error: "Assessment unavailable" } }));
     await p.getByRole("button", { name: "Review payment request" }).click();
     await expect(p.getByRole("alert").filter({ hasText: "Fresh CoinGecko assessment is unavailable" })).toBeVisible();
@@ -267,10 +284,46 @@ test("USD protection escalates a familiar payment and settles after separate rev
     await p.getByRole("button", { name: "Refresh", exact: true }).click();
     await p.getByRole("button", { name: "Refresh market assessment" }).click();
     await authorize(p, "Record market reassessment");
+    if (lean) {
+      await expect(p.getByText("Cooling off", { exact: true })).toBeVisible();
+      await p.getByRole("button", { name: "Check settlement conditions" }).click();
+      await expect(p.getByText(/The waiting period is still active/)).toBeVisible();
+      await expect.poll(async () => {
+        const account = await connection.getAccountInfo(request);
+        const current = await connection.getBlockTime(await connection.getSlot());
+        return account && current !== null && BigInt(current) >= account.data.readBigInt64LE(106);
+      }, { timeout: 155_000, intervals: [3000, 5000] }).toBe(true);
+      await p.getByRole("button", { name: "Refresh", exact: true }).click();
+    }
     await p.getByRole("button", { name: "Review settlement" }).click();
     await authorize(p, "Confirm protected settlement");
-    expect(await connection.getBalance(known.publicKey)).toBe(fundedRecipient + 10_000_000);
+    expect(await connection.getBalance(known.publicKey)).toBe(fundedRecipient + paymentLamports);
+    await expect(p.getByRole("heading", { name: `${(depositLamports - paymentLamports) / 1_000_000_000} SOL` })).toBeVisible();
+    if (lean) {
+      await p.getByRole("button", { name: "Review payment request" }).click();
+      await authorize(p, "Review payment request");
+      const declinedRequest = paymentAddress(program, vault, 1n);
+      await q.getByLabel("Request address").fill(declinedRequest.toBase58());
+      await q.getByRole("button", { name: "Open request" }).click();
+      await q.getByRole("button", { name: "Decline this payment" }).click();
+      await authorize(q, "Decline this payment");
+      await p.getByRole("button", { name: "Refresh", exact: true }).click();
+      await expect(p.getByText("Declined", { exact: true })).toBeVisible();
+      await p.getByRole("button", { name: "Review payment request" }).click();
+      await authorize(p, "Review payment request");
+      await p.getByRole("button", { name: "Cancel request", exact: true }).click();
+      await authorize(p, "Cancel the payment request");
+      await expect(p.getByText("Cancelled", { exact: true })).toBeVisible();
+      expect(await connection.getBalance(known.publicKey)).toBe(fundedRecipient + paymentLamports);
+    }
+
   } finally {
+    if (fundingSignature) {
+      const records = await connection.getSignaturesForAddress(vault, { limit: 20 }).catch(() => []);
+      await testInfo.attach("public-devnet-receipts", { contentType: "application/json",
+        body: JSON.stringify({ fundingSignature, owner: owner.publicKey.toBase58(), contact: contact.publicKey.toBase58(),
+          recipient: known.publicKey.toBase58(), vault: vault.toBase58(), records }, null, 2) });
+    }
     await Promise.all([ownerCtx.close(), contactCtx.close()]);
   }
 });
