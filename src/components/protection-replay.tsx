@@ -21,6 +21,7 @@ export type ProofStage = {
 export function ProofReplay({ stages }: { stages: ProofStage[] }) {
   const section = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const node = section.current;
     if (!node) return;
@@ -40,6 +41,7 @@ export function ProofReplay({ stages }: { stages: ProofStage[] }) {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
     sync();
+    setReady(true);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     media.addEventListener("change", schedule);
@@ -93,9 +95,9 @@ export function ProofReplay({ stages }: { stages: ProofStage[] }) {
               <p>{stage.detail}</p>
             </div>
             <div className="replay-controls" aria-label="Receipt replay controls">
-              <button type="button" className="icon-button" aria-label="Previous receipt" onClick={() => move(index - 1)} disabled={index === 0}><ChevronLeft aria-hidden="true" /></button>
+              <button type="button" className="icon-button" aria-label="Previous receipt" onClick={() => move(index - 1)} disabled={!ready || index === 0}><ChevronLeft aria-hidden="true" /></button>
               <span>{index + 1} of {stages.length}</span>
-              <button type="button" className="icon-button" aria-label="Next receipt" onClick={() => move(index + 1)} disabled={index === stages.length - 1}><ChevronRight aria-hidden="true" /></button>
+              <button type="button" className="icon-button" aria-label="Next receipt" onClick={() => move(index + 1)} disabled={!ready || index === stages.length - 1}><ChevronRight aria-hidden="true" /></button>
             </div>
           </div>
         </div>

@@ -88,7 +88,7 @@ h1, h2 { font-weight: 690; letter-spacing: -.055em; line-height: 1.025; }
 .console-header strong { display: block; font-size: clamp(2.35rem, 5vw, 4.8rem); line-height: 1; font-variant-numeric: tabular-nums; margin-block: .3rem .55rem; }
 .console-header small, .price-console > p { color: var(--muted); }
 .price-console > p { margin-top: 1rem; }
-.console-fields { display: grid; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: .8rem; margin-block: 1.3rem; }
+.console-fields { display: grid; align-items: end; grid-template-columns: repeat(2,minmax(0, 1fr)); gap: .8rem; margin-block: 1.3rem; }
 .console-outcome { display: flex; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; border-block: 1px solid var(--line); padding-block: .7rem; }
 .intelligence-zone, .editorial-foot { border-block: 1px solid var(--line); background: #171620; }
 .family-product h2 { max-width: 22ch; }
