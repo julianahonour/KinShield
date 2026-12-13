@@ -109,6 +109,7 @@ test("illustrative reference price switches the requirement at the USD threshold
   const showcase = page.getByRole("region", { name: "The amount stays the same. The rules can change." });
   await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
   const slider = showcase.getByRole("slider");
+  await expect(slider).toBeEnabled();
   await slider.focus();
   await slider.press("End");
   await expect(showcase.getByText("Trusted review required", { exact: true })).toBeVisible();

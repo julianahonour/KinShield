@@ -23,9 +23,9 @@ export const rpc = new Connection(
     commitment: "confirmed",
     disableRetryOnRateLimit: true,
     fetch: async (input, init) => {
-      const endpoint = network === "devnet" && typeof window !== "undefined" ? "/api/chain" : input;
       for (let attempt = 0; ; attempt++) {
         try {
+          const endpoint = network === "devnet" && typeof window !== "undefined" && attempt === 1 ? "/api/chain" : input;
           const response = await fetch(endpoint, { ...init, signal: AbortSignal.timeout(9_000) });
           if (attempt >= 2 || (response.status !== 429 && response.status < 500)) return response;
           await response.body?.cancel();
@@ -56,7 +56,7 @@ export function displayError(error: unknown) {
   if (error instanceof Error) {
     const code = error.message.match(/custom program error: 0x([\da-f]+)/i);
     if (code && programErrors[parseInt(code[1], 16)]) return programErrors[parseInt(code[1], 16)];
-    if (/failed to fetch|timeout|429|fetch failed|network request|403/i.test(error.message)) {
+    if (/failed to fetch|timed out|timeout|429|fetch failed|network request|403/i.test(error.message)) {
       return "Solana RPC is temporarily unavailable. Check activity before trying a transaction again.";
     }
     if (/reject|declin|denied/i.test(error.message)) return "The wallet did not sign this transaction.";

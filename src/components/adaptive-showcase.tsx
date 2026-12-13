@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Clock3, ShieldCheck } from "lucide-react";
 import { formatSol, formatUsd, parseSol } from "../lib/assessment";
 import { usdMicros } from "../lib/protection";
@@ -9,6 +9,8 @@ export function AdaptiveShowcase() {
   const [quantity, setQuantity] = useState("1");
   const [limit, setLimit] = useState("150");
   const [price, setPrice] = useState(120);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   let value = 0n;
   let ceiling = 0n;
   let tokenAmount = 0n;
@@ -31,11 +33,11 @@ export function AdaptiveShowcase() {
       </div>
       <div className="adaptive-demo form-stack">
         <div className="field-pair">
-          <label>Payment (SOL)<input inputMode="decimal" value={quantity} onChange={event => setQuantity(event.target.value)} maxLength={22} /></label>
-          <label>Routine limit (USD)<input inputMode="decimal" value={limit} onChange={event => setLimit(event.target.value)} maxLength={19} /></label>
+          <label>Payment (SOL)<input inputMode="decimal" disabled={!ready} value={quantity} onChange={event => setQuantity(event.target.value)} maxLength={22} /></label>
+          <label>Routine limit (USD)<input inputMode="decimal" disabled={!ready} value={limit} onChange={event => setLimit(event.target.value)} maxLength={19} /></label>
         </div>
         <label className="adaptive-price">Reference price per SOL <output>${price}</output>
-          <input type="range" min={50} max={250} value={price} onChange={event => setPrice(Number(event.target.value))} />
+          <input type="range" min={50} max={250} disabled={!ready} value={price} onChange={event => setPrice(Number(event.target.value))} />
         </label>
         <div className="adaptive-meter" aria-hidden="true">
           <div className={review ? "adaptive-fill adaptive-fill-review" : "adaptive-fill"} style={{ transform: `scaleX(${footage / 100})` }} />

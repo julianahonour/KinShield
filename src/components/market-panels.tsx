@@ -117,6 +117,10 @@ export function AssetInspector() {
     setMint(address);
     setData(null);
     setNotice("");
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address.trim())) {
+      setNotice("Enter a complete Solana mint address.");
+      return;
+    }
     setPending(true);
     try {
       const response = await fetch(`/api/market?mint=${encodeURIComponent(address.trim())}`, {
@@ -157,7 +161,7 @@ export function AssetInspector() {
     <form className="paper-panel asset-form" onSubmit={submit}>
       <label htmlFor="mint">Solana mint address</label>
       <div className="input-row">
-        <input id="mint" value={mint} onChange={event => setMint(event.target.value)} maxLength={50} required spellCheck={false} autoComplete="off" placeholder="Paste the complete mint address" />
+        <input id="mint" disabled={!ready} value={mint} onChange={event => setMint(event.target.value)} maxLength={50} required spellCheck={false} autoComplete="off" placeholder="Paste the complete mint address" />
         <button className="button" disabled={!ready || pending}><Search size={18} aria-hidden="true" />Inspect mint</button>
       </div>
       <div className="actions">
