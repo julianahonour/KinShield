@@ -7,10 +7,10 @@ KinShield is available for devnet test funds. The original and adaptive Solana m
 | Item | Value |
 | --- | --- |
 | Public application | [kinshield-khaki.vercel.app](https://kinshield-khaki.vercel.app) |
-| Vercel deployment | `dpl_5D73UjAAvrkxiymUDDhMtyzpUCu2` |
-| Deployed source | `94c0aea5d1cf518bd50067d53549ad62ecaf0e3a` |
+| Vercel deployment | `dpl_DtcC3AXMwWZNaYFpRV6eFaFzJ3FV` |
+| Deployed source | `08b2913d0e638ed468efc2a4533408f2130ed9d1` |
 | Source | [julianahonour/KinShield](https://github.com/julianahonour/KinShield/tree/development/adaptive-protection) |
-| Local browser | [http://127.0.0.1:3104](http://127.0.0.1:3104) during verification |
+| Local browser | [http://127.0.0.1:3000](http://127.0.0.1:3000) after local startup |
 | Local startup | Configure the test environment and start the validator, then run `npm run dev -- --hostname 127.0.0.1 --port 3000` |
 | Public network | Solana devnet |
 | Public program | `C9nBhqezbcGNpyvuatn81NJGDVnYPYsKW5M5edFFDSzx` |
@@ -28,7 +28,7 @@ KinShield is available for devnet test funds. The original and adaptive Solana m
 | Waiting period | `program/src/lib.rs`. Controlled clock, signed devnet early rejection, later settlement and market-generation reset. | Client countdown is informational. The Solana clock determines eligibility. |
 | Independent valuation | CoinGecko simple price plus exact-mint market data through server routes. Authenticated USD reference is used in recorded on-chain protection decisions. | A reference and tracked liquidity do not guarantee conversion proceeds. |
 | Pre-sign simulation | `src/lib/transactions.ts`, wallet authorization and signed receipt cases. Solana simulates the exact instruction list before a wallet is prompted. | RPC and chain state can change after simulation. |
-| Accessible UI and speech | Design tokens, large-text toggle, keyboard walkthrough, browser WCAG smoke tests and simulated speech controls. | OS-native audible speech needs manual confirmation on a supported device. |
+| Accessible UI and speech | Design tokens, large-text toggle, keyboard receipt replay, browser WCAG smoke tests and simulated speech controls. | OS-native audible speech needs manual confirmation on a supported device. |
 
 ## Adaptive integration checks
 
@@ -37,11 +37,11 @@ KinShield is available for devnet test funds. The original and adaptive Solana m
 | Adaptive protection and USD safeguards | 14 signed adaptive RPC cases with live prices on both local v3 and devnet. An above-USD-limit payment within its SOL limit required trusted approval. EUR, GBP and NGN remain display currencies. |
 | Authenticated attestations and authorization | Rust precompile inspection, canonical payload, signed price, expiry, domain, owner, exact amount, recipient and request validation. [50 controlled cases](../evidence/local-adaptive-runtime.json). |
 | Long-tail safety | Exact-mint identity, pool reserves and age, trading, holder concentration and history, on-chain mint authority, and clear read-only status. [API outputs](../evidence/coingecko-adaptive-capabilities.json). |
-| Purchasing power | A proposed quantity yields a reference value and share of reported pool reserves. Executable conversion and swaps are outside the supported path. |
+| Purchasing power | A proposed quantity yields a reference value and share of reported pool reserves. An eligible mint can also show a separate mainnet Jupiter conversion estimate. The inspector cannot execute a swap. |
 | Pending reassessment | Visible workspaces poll chain and display updated prices. An explicit record transaction commits an applicable assessment. Final settlement independently requires a fresh attestation. No background worker or push notification is deployed. |
 | Material change and renewed approval | Controlled-price runtime evidence shows generation bump, stale-approval rejection, restarted wait, and exact settlement after a renewed review. The movement itself is a controlled fixture. |
 | Recipient context | An opt-in query checks bounded test-cluster RPC activity and the CoinGecko mainnet transfer sample. It makes no real-world identity claim. |
-| WebSocket | A live Analyst SOL tick was observed in the capability runner. Application monitoring uses bounded REST. |
+| WebSocket | A local read-only observer recorded live SOL ticks in its journal with separate REST fallback. Hosted payment refresh uses REST. |
 | API or signing failure | Signed program tests show missing, invalid and expired evidence blocks settlement. A quote error produces no server signature. The owner’s delayed exit does not depend on the service. |
 | Key replacement and exit | The owner can schedule an authenticated delayed policy change or return. A compromised verifier can misstate market data and cannot sign owner settlement or replace required contact approval. |
 
@@ -55,19 +55,19 @@ KinShield is available for devnet test funds. The original and adaptive Solana m
 
 ## Manual audio and accessibility procedure
 
-Use a Chromium or Safari session with an installed local voice and active sound output. Open the home walkthrough, use Tab to reach **Listen to explanation**, and activate it. Confirm the explanation is audible and corresponds to the selected route. Use **Stop playback** and **Replay explanation**. Resize to phone width, turn on large text, and complete the same actions with keyboard or device accessibility controls. Automatic tests stub the speech API and do not confirm audible output.
+Use a Chromium or Safari session with an installed local English voice and active sound output. Open **Check a payment**, use Tab to reach **Listen to explanation**, and activate it. Confirm the explanation is audible and describes the payment threshold check. Use **Stop playback** and **Replay explanation**. Resize to phone width, turn on large text, and complete the same actions with keyboard or device accessibility controls. Automatic tests stub the speech API and do not confirm audible output.
 
 Commercial hypotheses, participant interviews, background monitoring and production-grade key custody remain unvalidated. The product runs on devnet. Demo production remains gated.
 
 ## Hosted verification and acceptance status
 
-The production app and exact source revision are recorded in the [hosted deployment record](../evidence/hosted-deployment.json). The production HTTP and credential checks cover the public routes, market endpoints, current signer configuration and served JavaScript. The [hosted attestation check](../evidence/hosted-attestation.json) independently verified the Ed25519 signature and binding to the exact amount. The browser measured both payment-flow motion and the illustrative threshold transition across the required viewports. [HTTP evidence](../evidence/hosted-web.json) · [Motion evidence](../evidence/hosted-motion.json) · [Browser acceptance](../evidence/browser-acceptance.json) · [RPC fallback checks](../evidence/hosted-devnet-rpc.json)
+The latest production deployment is linked in the release record. The [previous hosted deployment record](../evidence/hosted-deployment.json) documents the baseline. The production HTTP and credential checks cover the public routes, market endpoints, current signer configuration and served JavaScript. The [hosted attestation check](../evidence/hosted-attestation.json) independently verified the Ed25519 signature and binding to the exact amount. The previous release used a different public walkthrough. The reconstruction evidence measures the scroll-linked receipt replay and restores access to every recorded stage via explicit controls. [HTTP evidence](../evidence/hosted-web.json) · [Motion evidence](../evidence/hosted-motion.json) · [Browser acceptance](../evidence/browser-acceptance.json) · [RPC fallback checks](../evidence/hosted-devnet-rpc.json)
 
 Ten unit tests, 47 original runtime checks and 50 adaptive runtime checks passed. Seven public Chromium cases passed before the contrast-only refinement. The WCAG smoke suite then passed on the exact published release with the contrast correction. [GitHub verification run](https://github.com/julianahonour/KinShield/actions/runs/49125317774).
 
 The local browser completed owner setup, an assessment outage, contact consent, a USD escalation, unchanged refresh and exact settlement. Hosted signed browser attempts reached protected account setup and contact approval. Public RPC timeouts and rate limits interrupted completion. The application retries the same signed bytes and can use a bounded same-origin devnet RPC fallback. The payer balance is below a fresh hosted test allocation and a devnet airdrop request returned HTTP 410. The [signed devnet evidence](../evidence/devnet-adaptive.json) independently covers the on-chain market, approval, cooling-off and settlement cases. The hosted workflow remains an open acceptance item.
 
-Additional work includes manual audible playback and evaluation with target households. A persistent monitoring worker and production WebSocket processing remain outside the implemented browser refresh model. Mainnet and SPL custody are outside this devnet release. No final product approval has been requested.
+Additional work includes manual audible playback and evaluation with target households. The optional observer needs a persistent host and alert delivery configuration to support hosted background monitoring. Mainnet and SPL custody are outside this devnet release. No final product approval has been requested.
 
 ## Reference-driven reconstruction checkpoint
 
@@ -89,3 +89,9 @@ The configured devnet production build passed all seven public Chromium cases, i
 | Read-only conversion | Built application returned a live HNT-to-USDC quote. Source, minimum and slot are shown separately from CoinGecko valuation. | Provider route availability varies by mint and amount. No SPL custody is enabled. |
 | Background observations | Standalone worker journaled three real devnet requests using both CoinGecko REST and live WebSocket observations. | Persistent hosted runtime and opt-in delivery are unprovisioned. |
 | Voice and accessibility | Keyboard, large text, responsive layout, WCAG smoke checks and controlled browser speech tests. | Native audible playback on a supported device. |
+
+The published application was built from the reviewed archive of `08b2913d0e638ed468efc2a4533408f2130ed9d1`. The [Vercel deployment](https://vercel.com/sopskistars-projects/kinshield/DtcC3AXMwWZNaYFpRV6eFaFzJ3FV) uses the existing program, which a fresh finalized devnet query returned as executable at slot 532684612. The public RPC faucet returned code 410. Of 24 published proof-of-work specifications examined, the only funded denomination paid 100 lamports, below the transaction fee, so no claim was submitted.
+
+The final production alias passed seven public Chromium tests, including WCAG smoke checks and live HNT evidence. The HTTP verifier checked 16 client scripts and 16 route responses for configured server credential exposure. Both GitHub jobs passed for the deployed revision. The public default branch was advanced by fast-forward. [Hosted verification](../evidence/hosted-reconstruction.json) · [GitHub Actions](https://github.com/julianahonour/KinShield/actions/runs/49135435974)
+
+[Desktop screenshot](../evidence/screenshots/reconstruction/landing-desktop.webp) · [Mobile screenshot](../evidence/screenshots/reconstruction/landing-mobile.webp) · [Receipt replay](../evidence/screenshots/reconstruction/receipt-replay.webp) · [Motion measurements](../evidence/reconstruction-motion.json)
