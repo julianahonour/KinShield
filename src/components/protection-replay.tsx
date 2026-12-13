@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, ChevronLeft, ChevronRight, CircleCheck, CircleMinus } from "lucide-react";
+import { marketTime } from "../lib/market-types";
 import { useEffect, useRef, useState } from "react";
 
 export type ProofStage = {
@@ -12,13 +13,22 @@ export type ProofStage = {
     explorer: string;
     signature: string;
     slot: number;
+    blockTime: number | null;
     error: unknown;
     vaultBefore: number;
     vaultAfter: number;
   };
 };
 
-export function ProofReplay({ stages }: { stages: ProofStage[] }) {
+type Journey = {
+  amount: string; referenceValue: string | null; usdLimit: string; solLimit: string;
+  recipient: string; cooldownSeconds: number; priceAt: number;
+};
+
+const ownerStates = ["Review required", "Settlement blocked", "Approval recorded", "Waiting period", "Settlement confirmed", "Request cancelled"];
+const contactStates = ["Review link available", "Awaiting decision", "Exact request approved", "Waiting period applies", "Owner signed settlement", "Owner closed the request"];
+
+export function ProofReplay({ stages, journey }: { stages: ProofStage[]; journey: Journey }) {
   const section = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
@@ -77,8 +87,26 @@ export function ProofReplay({ stages }: { stages: ProofStage[] }) {
         <div className="replay-layout">
           <div className="execution-stage">
             <div className="execution-track" aria-hidden="true"><span /></div>
+            <div className="journey-phones" data-stage={index}>
+              <div className="journey-phone journey-owner" aria-label="Historical owner screen">
+                <small>Your protected account</small>
+                <strong>{journey.amount} SOL</strong>
+                <span>{journey.referenceValue} reference value</span>
+                <span>USD limit {journey.usdLimit}</span>
+                <span>SOL limit {journey.solLimit} SOL</span>
+                <span className="tag">{ownerStates[index]}</span>
+              </div>
+              <span className="journey-connection" aria-hidden="true"><span /></span>
+              <div className="journey-phone journey-contact" aria-label="Historical trusted contact screen">
+                <small>Review a payment</small>
+                <strong>{journey.amount} SOL</strong>
+                <span title={journey.recipient}>Recipient {journey.recipient.slice(0, 5)}…{journey.recipient.slice(-5)}</span>
+                <span>{journey.cooldownSeconds}-second test wait</span>
+                <span className="tag">{contactStates[index]}</span>
+              </div>
+            </div>
             <div className="execution-paper" key={stage.receipt.signature}>
-              <div className="execution-meta"><span>Solana devnet</span><span>Slot {stage.receipt.slot.toLocaleString("en-US")}</span></div>
+              <div className="execution-meta"><span>{marketTime(stage.receipt.blockTime === null ? null : stage.receipt.blockTime * 1000)}</span><span>Slot {stage.receipt.slot.toLocaleString("en-US")}</span></div>
               <strong>{stage.receipt.label}</strong>
               <span className={stage.receipt.error ? "receipt-denied" : "receipt-confirmed"}>
                 {stage.receipt.error ? <CircleMinus size={18} /> : <CircleCheck size={18} />}
@@ -93,6 +121,9 @@ export function ProofReplay({ stages }: { stages: ProofStage[] }) {
               <span className="console-kicker">{stage.actor}</span>
               <h3>{stage.title}</h3>
               <p>{stage.detail}</p>
+              <small>{index === 3 || index === 5
+                ? "The selected receipt is from another request. The screens above retain the adaptive proof values for context."
+                : `CoinGecko reference observed ${marketTime(journey.priceAt * 1000)}.`}</small>
             </div>
             <div className="replay-controls" aria-label="Receipt replay controls">
               <button type="button" className="icon-button" aria-label="Previous receipt" onClick={() => move(index - 1)} disabled={!ready || index === 0}><ChevronLeft aria-hidden="true" /></button>

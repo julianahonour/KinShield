@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 
 const baseURL = process.env.KINSHIELD_WEB_URL ?? "http://127.0.0.1:3100";
 const destination = resolve(process.env.KINSHIELD_CAPTURE_DIR ?? ".local/visual");
-const widths = [1920, 1440, 1280, 1024, 768, 390, 375, 320];
+const widths = [1920, 1440, 1280, 1024, 768, 390, 375, 360, 320];
 const routes = ["/app", "/review", "/assets", "/evidence", "/security"];
 const measurements = [];
 
@@ -39,6 +39,9 @@ try {
     await render(page, "/");
     const landingOverflow = await overflow(page);
     await screenshot(page, "landing-" + width);
+    if (width === 1440 || width === 390) {
+      await page.screenshot({ path: resolve(destination, `full-${width}.png`), fullPage: true, animations: "disabled" });
+    }
     const replay = page.getByTestId("proof-replay");
     await replay.getByRole("button", { name: "Next receipt" }).waitFor();
     if (width > 740) await page.waitForFunction(() => Boolean(document.querySelector("[data-testid=proof-replay]").style.getPropertyValue("--replay-progress")));
@@ -83,13 +86,17 @@ try {
   if (diagnostics) {
     const recording = await diagnostics.newPage();
     await render(recording, "/");
-    const start = await recording.getByTestId("proof-replay").evaluate(node => scrollY + node.getBoundingClientRect().top);
-    await recording.evaluate(top => window.scrollTo({ top, behavior: "instant" }), start);
-    const length = await recording.getByTestId("proof-replay").evaluate(node => node.clientHeight - node.firstElementChild.clientHeight);
-    for (let step = 0; step <= 24; step++) {
-      await recording.evaluate(top => window.scrollTo({ top, behavior: "instant" }), start + length * step / 24);
-      await recording.waitForTimeout(95);
-    }
+    await recording.evaluate(() => new Promise(resolve => {
+      let start;
+      function scroll(timestamp) {
+        start ??= timestamp;
+        const progress = Math.min(1, Math.max(0, (timestamp - start - 2000) / 64_000));
+        window.scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * progress, behavior: "instant" });
+        if (timestamp - start < 68_000) requestAnimationFrame(scroll);
+        else resolve();
+      }
+      requestAnimationFrame(scroll);
+    }));
     await diagnostics.close();
   }
   const output = { baseURL, measurements, reduced };

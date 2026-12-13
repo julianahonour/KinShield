@@ -8,6 +8,9 @@ test("public visitor can review both payment paths and inspect verifiable receip
   page.on("pageerror", error => errors.push(error.message));
   await navigate(page, "/");
   await expect(page.getByRole("heading", { name: "Protect your loved ones before their money reaches a scammer." })).toBeVisible();
+  await expect(page.getByRole("banner").locator('img[src="/brand/mark.svg"]')).toBeVisible();
+  await expect(page.locator('.portrait img[src="/media/family.webp"]')).toBeVisible();
+  await expect(page.getByRole("link", { name: "Try the walkthrough" })).toHaveAttribute("href", "#protection");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -22,12 +25,16 @@ test("public visitor can review both payment paths and inspect verifiable receip
   await replay.getByRole("button", { name: "Next receipt" }).click();
   await expect(replay.getByText("The exact payment settles after reassessment.")).toBeVisible();
   await expect(replay.getByRole("link", { name: "View transaction" })).toHaveAttribute("href", /^https:\/\/explorer\.solana\.com\/tx\//);
+  const evidence = page.getByRole("region", { name: "Protection you can verify." });
+  await expect(evidence.getByText("Recorded transactions", { exact: true })).toBeVisible();
+  await evidence.getByRole("button", { name: "Play evidence carousel" }).click();
+  await evidence.getByRole("button", { name: "Pause evidence carousel" }).click();
   await page.getByRole("link", { name: "Inspect proof" }).click();
   const denied = page.locator("details").filter({ has: page.locator("summary", { hasText: "Missing approval" }) });
   await denied.locator("summary").click();
   await expect(denied.getByText("Vault balance before")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download validator receipts" })).toBeVisible();
-  await page.getByRole("banner").getByRole("link", { name: "Launch app", exact: true }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Open app", exact: false }).click();
   await expect(page.getByRole("heading", { name: "Connect a test wallet" })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -51,7 +58,7 @@ test("responsive flow changes with scroll and stays stable for reduced motion", 
   const replay = page.getByTestId("proof-replay");
   const progress = () => replay.evaluate(el => el instanceof HTMLElement ? el.style.getPropertyValue("--replay-progress") : "");
   await expect.poll(progress).not.toBe("");
-  for (const width of [1920, 1440, 1280, 1024, 768, 390, 375, 320]) {
+  for (const width of [1920, 1440, 1280, 1024, 768, 390, 375, 360, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const dimensions = await page.evaluate(() => ({
       visible: document.documentElement.clientWidth, actual: document.documentElement.scrollWidth,
@@ -124,6 +131,12 @@ test("payment check tests both sides of the USD threshold using a controlled pri
   await expect(assessment.getByText("$250.00 reference value")).toBeVisible();
   await assessment.getByLabel("Routine limit (USD)").fill("250");
   await expect(assessment.getByText("Within the routine USD limit")).toBeVisible();
+  await expect(assessment.getByText("At your USD limit.")).toBeVisible();
+  await assessment.getByText("Check additional payment conditions").click();
+  await assessment.getByLabel("Recipient familiarity").selectOption("new");
+  await assessment.getByLabel("Optional SOL payment limit").fill("0.5");
+  await expect(assessment.getByText(/unfamiliar recipient also requires trusted review/i)).toBeVisible();
+  await expect(assessment.getByText("This amount also exceeds your entered SOL limit.")).toBeVisible();
 });
 
 test("live HNT inspection shows exposure and holder evidence with sources", async ({ page }) => {
