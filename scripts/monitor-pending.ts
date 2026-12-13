@@ -14,6 +14,10 @@ const rpc = new Connection(process.env.KINSHIELD_MONITOR_RPC ?? "https://api.dev
 const statePath = resolve(process.env.KINSHIELD_MONITOR_STATE ?? ".local/monitor/pending.json");
 const once = process.argv.includes("--once");
 const minute = 60_000;
+const pollSeconds = Number(process.env.KINSHIELD_MONITOR_INTERVAL_SECONDS ?? 60);
+if (!Number.isSafeInteger(pollSeconds) || pollSeconds < 20 || pollSeconds > 300) {
+  throw new Error("Set the monitor interval between 20 and 300 seconds.");
+}
 const statuses = ["watching", "material-change", "market-unavailable", "policy-changed"] as const;
 type Observation = { status: typeof statuses[number]; checkedAt: number; generation: string; marketAt: number | null; source: string | null };
 type Store = { current: Record<string, Observation>; events: Array<Observation & { request: string }> };
@@ -71,7 +75,7 @@ function connectStream() {
       }
       if (body.identifier && body.identifier !== identifier) return;
       const row = body.message && typeof body.message === "object" ? body.message : body;
-      if (row.i !== "solana" || row.c !== "usd" || typeof row.p !== "string" || !usdMicros(row.p, true)
+      if (row.i !== "solana" || row.c !== "C1" || row.vs !== "usd" || typeof row.p !== "string" || !usdMicros(row.p, true)
         || !Number.isSafeInteger(row.t) || row.t > Date.now() / 1000 + 30 || row.t < Date.now() / 1000 - 120) return;
       if (!tick || row.t >= tick.marketAt) tick = { price: row.p, marketAt: row.t, source: "CoinGecko WebSocket" };
       streamRetry = 2_000;
@@ -147,5 +151,5 @@ do {
     console.error("Pending observation could not be completed. The previous durable snapshot remains available.");
     if (once) process.exitCode = 1;
   }
-  if (!once && !stopped) await delay(minute, undefined, { signal: shutdown.signal }).catch(() => {});
+  if (!once && !stopped) await delay(pollSeconds * 1000, undefined, { signal: shutdown.signal }).catch(() => {});
 } while (!once && !stopped);
