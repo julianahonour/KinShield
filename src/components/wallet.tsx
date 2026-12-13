@@ -79,7 +79,7 @@ export function WalletAccess({ children }: { children: (session: Session) => Rea
       : "Wallet transactions become available when a KinShield test program is configured."}</p>
     {programId && (wallets.length > 0 ? <div className="actions">
       {wallets.map(wallet => <button key={wallet.name} className="button" type="button" disabled={connecting} onClick={() => void connect(wallet)}>Connect {wallet.name}</button>)}
-    </div> : <p>No compatible browser wallet is available. You can use the <a href="/#demo">public walkthrough</a> without connecting.</p>)}
+    </div> : <p>No compatible browser wallet is available. You can use the <a href="/#protection">public walkthrough</a> without connecting.</p>)}
     {connecting && <p role="status">Waiting for wallet connection…</p>}
     {error && <p className="feedback feedback-error" role="alert">{error}</p>}
   </section>;

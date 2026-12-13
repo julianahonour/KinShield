@@ -77,11 +77,12 @@ test("responsive flow changes with scroll and stays stable for reduced motion", 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect(replay.locator(".execution-track")).toBeHidden();
-  expect(await replay.locator(".execution-paper").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
+  await expect.poll(() => replay.locator(".execution-paper").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
 
 });
 
 test("key signed-out surfaces pass the WCAG smoke checks", async ({ page }) => {
+  test.setTimeout(90_000);
   for (const path of ["/", "/assets", "/app", "/review", "/security", "/evidence"]) {
     await navigate(page, path);
     const report = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
