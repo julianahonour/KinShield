@@ -23,9 +23,10 @@ export const rpc = new Connection(
     commitment: "confirmed",
     disableRetryOnRateLimit: true,
     fetch: async (input, init) => {
+      const endpoint = network === "devnet" && typeof window !== "undefined" ? "/api/chain" : input;
       for (let attempt = 0; ; attempt++) {
         try {
-          const response = await fetch(input, { ...init, signal: AbortSignal.timeout(8_000) });
+          const response = await fetch(endpoint, { ...init, signal: AbortSignal.timeout(9_000) });
           if (attempt >= 2 || (response.status !== 429 && response.status < 500)) return response;
           await response.body?.cancel();
         } catch (failure) {

@@ -103,6 +103,7 @@ function TokenHistory({ address }: { address: string }) {
 }
 
 export function AssetInspector() {
+  const [ready, setReady] = useState(false);
   const [mint, setMint] = useState("");
   const [data, setData] = useState<Asset | null>(null);
   const [notice, setNotice] = useState("");
@@ -110,6 +111,7 @@ export function AssetInspector() {
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discovering, setDiscovering] = useState(false);
   const [discoveryNotice, setDiscoveryNotice] = useState("");
+  useEffect(() => setReady(true), []);
 
   async function inspect(address: string) {
     setMint(address);
@@ -156,11 +158,11 @@ export function AssetInspector() {
       <label htmlFor="mint">Solana mint address</label>
       <div className="input-row">
         <input id="mint" value={mint} onChange={event => setMint(event.target.value)} maxLength={50} required spellCheck={false} autoComplete="off" placeholder="Paste the complete mint address" />
-        <button className="button" disabled={pending}><Search size={18} aria-hidden="true" />Inspect mint</button>
+        <button className="button" disabled={!ready || pending}><Search size={18} aria-hidden="true" />Inspect mint</button>
       </div>
       <div className="actions">
-        <button className="outline-chip" type="button" disabled={pending} onClick={() => void inspect(USDC_MINT)}>Inspect USDC</button>
-        <button className="outline-chip" type="button" disabled={pending} onClick={() => void inspect(HNT_MINT)}>Inspect Helium</button>
+        <button className="outline-chip" type="button" disabled={!ready || pending} onClick={() => void inspect(USDC_MINT)}>Inspect USDC</button>
+        <button className="outline-chip" type="button" disabled={!ready || pending} onClick={() => void inspect(HNT_MINT)}>Inspect Helium</button>
       </div>
       <p className="feedback" role="status">{pending ? "Checking Solana and market sources…" : ""}</p>
       {notice && <p className="feedback feedback-error" role="alert">{notice}</p>}
@@ -168,7 +170,7 @@ export function AssetInspector() {
     <details className="discovery-panel">
       <summary>Discover recently tracked Solana pools</summary>
       <p>New listings can have limited liquidity. Select a mint to inspect its available information.</p>
-      <button className="button button-quiet" onClick={() => void discover()} disabled={discovering}>{discovering ? "Loading pools…" : "Load recently added pools"}</button>
+      <button className="button button-quiet" onClick={() => void discover()} disabled={!ready || discovering}>{discovering ? "Loading pools…" : "Load recently added pools"}</button>
       {discoveryNotice && <p role="status">{discoveryNotice}</p>}
       {!!discovery?.pools.length && <>
         <ul className="lined-list">{discovery.pools.map(pool => <li key={pool.address}>

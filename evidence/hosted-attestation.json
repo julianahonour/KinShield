@@ -1,0 +1,13 @@
+{
+  "target": "https://kinshield-khaki.vercel.app",
+  "verifier": "FoM1g6su3g357AVbmtdrZY29nmFawifd1STNjdjMHisq",
+  "network": "devnet",
+  "successfulHttpStatus": 200,
+  "unauthorizedOriginStatus": 403,
+  "providerTimestamp": 1797154273,
+  "issued": 1797154315,
+  "expires": 1797154390,
+  "signatureVerified": true,
+  "modifiedAmountRejected": true,
+  "checkedAt": "2026-12-13T09:31:54.631Z"
+}

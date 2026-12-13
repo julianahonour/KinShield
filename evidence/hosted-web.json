@@ -1,7 +1,7 @@
 {
   "target": "https://kinshield-khaki.vercel.app",
-  "recordedAt": "2026-12-13T09:16:08.527Z",
-  "clientScriptsChecked": 17,
+  "recordedAt": "2026-12-13T09:35:48.443Z",
+  "clientScriptsChecked": 16,
   "localStaticFilesChecked": 0,
   "checks": [
     {
@@ -43,7 +43,7 @@
       "path": "/api/market",
       "status": 200,
       "availability": "fresh",
-      "pricedAt": 1797153255
+      "pricedAt": 1797154496
     },
     {
       "path": "/api/market?view=history",

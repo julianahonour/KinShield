@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { navigate } from "./network";
+
 
 test("public visitor can review both payment paths and inspect verifiable receipts", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
-  await page.goto("/");
+  await navigate(page, "/");
   await expect(page.getByRole("heading", { name: "Protect your loved ones before their money reaches a scammer." })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
@@ -30,7 +32,7 @@ test("public visitor can review both payment paths and inspect verifiable receip
 });
 
 test("asset inspector validates input and explains unavailable upstream data", async ({ page }) => {
-  await page.goto("/assets");
+  await navigate(page, "/assets");
   await page.getByLabel("Solana mint address").fill("USDC");
   await page.getByRole("button", { name: "Inspect mint", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "complete Solana mint address" })).toBeVisible();
@@ -43,7 +45,7 @@ test("asset inspector validates input and explains unavailable upstream data", a
 
 test("responsive flow changes with scroll and stays stable for reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await navigate(page, "/");
   await page.evaluate(() => document.fonts.ready);
   const flow = page.getByTestId("payment-flow");
   const progress = () => flow.evaluate(el => el instanceof HTMLElement ? el.style.getPropertyValue("--payment-progress") : "");
@@ -68,7 +70,7 @@ test("responsive flow changes with scroll and stays stable for reduced motion", 
 
 test("key signed-out surfaces pass the WCAG smoke checks", async ({ page }) => {
   for (const path of ["/", "/assets", "/app", "/review", "/security", "/evidence"]) {
-    await page.goto(path);
+    await navigate(page, path);
     const report = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(report.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) })), path).toEqual([]);
   }
@@ -88,7 +90,7 @@ test("large text persists and voice plays, stops and replays when a local voice 
     Object.defineProperty(window, "SpeechSynthesisUtterance", { value: class { constructor(readonly text: string) {} } });
   });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await navigate(page, "/");
   await page.getByRole("button", { name: "Large text" }).click();
   await expect(page.getByRole("button", { name: "Large text" })).toHaveAttribute("aria-pressed", "true");
   await page.reload();
@@ -103,7 +105,7 @@ test("large text persists and voice plays, stops and replays when a local voice 
 });
 
 test("illustrative reference price switches the requirement at the USD threshold", async ({ page }) => {
-  await page.goto("/");
+  await navigate(page, "/");
   const showcase = page.getByRole("region", { name: "The amount stays the same. The rules can change." });
   await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
   const slider = showcase.getByRole("slider");
@@ -117,7 +119,7 @@ test("illustrative reference price switches the requirement at the USD threshold
 
 test("live HNT inspection shows exposure and holder evidence with sources", async ({ page }) => {
   test.skip(process.env.KINSHIELD_BROWSER_LIVE_MARKET !== "1", "Needs live CoinGecko Analyst access.");
-  await page.goto("/assets");
+  await navigate(page, "/assets");
   await page.getByRole("button", { name: "Inspect Helium" }).click();
   await expect(page.getByRole("heading", { name: /Helium Network Token/ })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel("Amount to inspect").fill("100");

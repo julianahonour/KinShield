@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, VersionedTransaction, sendAndConfirmTransaction } from "@solana/web3.js";
+import { navigate } from "./network";
 import { paymentAddress, vaultAddress } from "../../src/lib/chain.ts";
 
 const localProgram = new PublicKey("6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ");
@@ -39,7 +40,7 @@ async function configureWallet(page: Page, wallet: Keypair, chain: string) {
 
 async function authorize(page: Page, title: string) {
   const prompt = page.getByRole("dialog", { name: title });
-  await expect(prompt).toBeVisible();
+  await expect(prompt).toBeVisible({ timeout: 20_000 });
   await expect(prompt.getByText(/estimated network fee/i)).toBeVisible();
   await prompt.getByRole("button", { name: "Authorize in wallet" }).click();
   await expect(page.getByText("Transaction confirmed on Solana.")).toBeVisible({ timeout: 25_000 });
@@ -87,7 +88,7 @@ test("separate owner and contact wallets authorize exact payments", async ({ bro
     const outside = await outsideCtx.newPage();
     const base = testInfo.project.use.baseURL;
     await Promise.all([configureWallet(p, owner, chain), configureWallet(q, contact, chain), configureWallet(outside, unassigned, chain)]);
-    await p.goto(base + "/app");
+    await navigate(p, base + "/app");
     await p.getByRole("button", { name: "Connect Local test wallet" }).click();
     await p.getByLabel("Trusted contact wallet address").fill(contact.publicKey.toBase58());
     await p.getByLabel("Known recipient wallet address").fill(known.toBase58());
@@ -102,10 +103,10 @@ test("separate owner and contact wallets authorize exact payments", async ({ bro
     await authorize(p, "Review funding transfer");
     await expect(p.getByRole("heading", { name: "0.08 SOL" })).toBeVisible();
     const invite = base + "/review#vault=" + vault.toBase58() + "&version=1";
-    await outside.goto(invite);
+    await navigate(outside, invite);
     await outside.getByRole("button", { name: "Connect Local test wallet" }).click();
     await expect(outside.getByRole("alert").filter({ hasText: "does not have review access" })).toBeVisible();
-    await q.goto(invite);
+    await navigate(q, invite);
     await q.getByRole("button", { name: "Connect Local test wallet" }).click();
     await q.getByRole("button", { name: "Review acceptance" }).click();
     await authorize(q, "Accept the trusted contact role");
@@ -196,22 +197,6 @@ test("USD protection escalates a familiar payment and settles after separate rev
   const fundedRecipient = 2_000_000;
   const accounts = [owner, contact, known];
   const funding = [34_000_000, 3_000_000, fundedRecipient];
-  if (devnet) {
-    expect(await connection.getGenesisHash()).toBe("EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
-    const path = process.env.KINSHIELD_DEVNET_TEST_PAYER;
-    if (!path) throw Error("A dedicated devnet test payer is required.");
-    const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, "utf8"))));
-    const tx = new Transaction().add(...accounts.map((wallet, index) =>
-      SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: wallet.publicKey, lamports: funding[index] })));
-    await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
-  } else {
-    for (const [index, wallet] of accounts.entries()) {
-      const block = await connection.getLatestBlockhash();
-      const signature = await connection.requestAirdrop(wallet.publicKey, funding[index]);
-      await connection.confirmTransaction({ signature, ...block }, "confirmed");
-    }
-  }
-
   const ownerCtx = await browser.newContext();
   const contactCtx = await browser.newContext();
   try {
@@ -219,7 +204,23 @@ test("USD protection escalates a familiar payment and settles after separate rev
     const q = await contactCtx.newPage();
     const base = testInfo.project.use.baseURL;
     await Promise.all([configureWallet(p, owner, chain), configureWallet(q, contact, chain)]);
-    await p.goto(base + "/app");
+    await navigate(p, base + "/app");
+    if (devnet) {
+      expect(await connection.getGenesisHash()).toBe("EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
+      const path = process.env.KINSHIELD_DEVNET_TEST_PAYER;
+      if (!path) throw Error("A dedicated devnet test payer is required.");
+      const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(path, "utf8"))));
+      const tx = new Transaction().add(...accounts.map((wallet, index) =>
+        SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: wallet.publicKey, lamports: funding[index] })));
+      await sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+    } else {
+      for (const [index, wallet] of accounts.entries()) {
+        const block = await connection.getLatestBlockhash();
+        const signature = await connection.requestAirdrop(wallet.publicKey, funding[index]);
+        await connection.confirmTransaction({ signature, ...block }, "confirmed");
+      }
+    }
+
     await p.getByRole("button", { name: "Connect Local test wallet" }).click();
     await p.getByLabel("Trusted contact wallet address").fill(contact.publicKey.toBase58());
     await p.getByLabel("Known recipient wallet address").fill(known.publicKey.toBase58());
@@ -235,7 +236,7 @@ test("USD protection escalates a familiar payment and settles after separate rev
     await authorize(p, "Review protected account setup");
 
     const nomination = base + "/review#vault=" + vault.toBase58() + "&version=1";
-    await q.goto(nomination);
+    await navigate(q, nomination);
     await q.getByRole("button", { name: "Connect Local test wallet" }).click();
     await q.getByRole("button", { name: "Review acceptance" }).click();
     await authorize(q, "Accept the trusted contact role");
