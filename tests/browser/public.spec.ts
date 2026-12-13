@@ -10,23 +10,24 @@ test("public visitor can review both payment paths and inspect verifiable receip
   await expect(page.getByRole("heading", { name: "Protect your loved ones before their money reaches a scammer." })).toBeVisible();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
-  await page.getByRole("link", { name: "Try the walkthrough" }).click();
-  await expect(page.getByText("Trusted review required", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Simulate approval" }).click();
-  await expect(page.getByText("Approved. Waiting period active.")).toBeVisible();
-  await page.getByRole("button", { name: "Simulate waiting and settlement" }).click();
-  await expect(page.getByText("Payment settled in simulation")).toBeVisible();
-  await page.getByLabel("Payment amount (SOL)", { exact: true }).fill("0.5");
-  await page.getByLabel("Recipient", { exact: true }).selectOption("known");
-  await expect(page.getByText("Within your routine policy", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Simulate settlement" }).click();
-  await expect(page.getByText("Payment settled in simulation")).toBeVisible();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const replay = page.getByRole("region", { name: "A payment Solana held for family review." });
+  await expect(replay.getByText("Confirmed transaction", { exact: true })).toBeVisible();
+  await replay.getByRole("button", { name: "Next receipt" }).click();
+  await expect(replay.getByText("Recorded rejection", { exact: true })).toBeVisible();
+  await replay.getByRole("button", { name: "Next receipt" }).click();
+  await expect(replay.getByText("The contact approves the exact request.")).toBeVisible();
+  await replay.getByRole("button", { name: "Next receipt" }).click();
+  await expect(replay.getByText("A separate receipt proves the waiting rule.")).toBeVisible();
+  await replay.getByRole("button", { name: "Next receipt" }).click();
+  await expect(replay.getByText("The exact payment settles after reassessment.")).toBeVisible();
+  await expect(replay.getByRole("link", { name: "View transaction" })).toHaveAttribute("href", /^https:\/\/explorer\.solana\.com\/tx\//);
   await page.getByRole("link", { name: "Inspect proof" }).click();
   const denied = page.locator("details").filter({ has: page.locator("summary", { hasText: "Missing approval" }) });
   await denied.locator("summary").click();
   await expect(denied.getByText("Vault balance before")).toBeVisible();
   await expect(page.getByRole("link", { name: "Download validator receipts" })).toBeVisible();
-  await page.getByRole("link", { name: "Open app", exact: false }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Launch app", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Connect a test wallet" })).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -47,8 +48,8 @@ test("responsive flow changes with scroll and stays stable for reduced motion", 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await navigate(page, "/");
   await page.evaluate(() => document.fonts.ready);
-  const flow = page.getByTestId("payment-flow");
-  const progress = () => flow.evaluate(el => el instanceof HTMLElement ? el.style.getPropertyValue("--payment-progress") : "");
+  const replay = page.getByTestId("proof-replay");
+  const progress = () => replay.evaluate(el => el instanceof HTMLElement ? el.style.getPropertyValue("--replay-progress") : "");
   await expect.poll(progress).not.toBe("");
   for (const width of [1920, 1440, 1280, 1024, 768, 390, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -56,16 +57,21 @@ test("responsive flow changes with scroll and stays stable for reduced motion", 
       visible: document.documentElement.clientWidth, actual: document.documentElement.scrollWidth,
     }));
     expect(dimensions.actual).toBe(dimensions.visible);
-    await flow.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.91, behavior: "instant" }));
-    await expect.poll(progress).toBe("0");
-    const before = await flow.locator(".flow-fill").evaluate(el => getComputedStyle(el).transform);
-    await flow.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.32, behavior: "instant" }));
-    await expect.poll(() => flow.locator(".flow-fill").evaluate(el => getComputedStyle(el).transform)).not.toBe(before);
+    if (width > 740) {
+      await replay.evaluate(el => window.scrollTo({ top: Math.floor(el.getBoundingClientRect().top + scrollY) - 1, behavior: "instant" }));
+      await expect.poll(progress).toBe("0.0000");
+      const before = await replay.locator(".execution-track span").evaluate(el => getComputedStyle(el).transform);
+      await replay.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY + el.getBoundingClientRect().height * .32, behavior: "instant" }));
+      await expect.poll(() => replay.locator(".execution-track span").evaluate(el => getComputedStyle(el).transform)).not.toBe(before);
+    } else {
+      await expect.poll(progress).toBe("");
+    }
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  expect(await page.locator(".flow-fill").evaluate(el => getComputedStyle(el).transform)).toBe("none");
-  expect(await page.locator(".hero-slip").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
+  await expect(replay.locator(".execution-track")).toBeHidden();
+  expect(await replay.locator(".execution-paper").evaluate(el => getComputedStyle(el).animationName)).toBe("none");
+
 });
 
 test("key signed-out surfaces pass the WCAG smoke checks", async ({ page }) => {
@@ -104,18 +110,20 @@ test("large text persists and voice plays, stops and replays when a local voice 
   await expect.poll(() => page.evaluate(() => (speechSynthesis as unknown as { played: number }).played)).toBe(2);
 });
 
-test("illustrative reference price switches the requirement at the USD threshold", async ({ page }) => {
+test("payment check tests both sides of the USD threshold using a controlled price response", async ({ page }) => {
+  await page.route("**/api/market", route => route.fulfill({
+    json: { price: "250", availability: "fresh", source: "CoinGecko", link: "https://www.coingecko.com/en/coins/solana",
+      updatedAt: 1797152778, fetchedAt: 1797152778000, volume: null, change24h: null },
+  }));
   await navigate(page, "/");
-  const showcase = page.getByRole("region", { name: "The amount stays the same. The rules can change." });
-  await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
-  const slider = showcase.getByRole("slider");
-  await expect(slider).toBeEnabled();
-  await slider.focus();
-  await slider.press("End");
-  await expect(showcase.getByText("Trusted review required", { exact: true })).toBeVisible();
-  await expect(showcase.getByText("$250.00 reference value")).toBeVisible();
-  await showcase.getByLabel("Routine limit (USD)").fill("250");
-  await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
+  const assessment = page.getByRole("region", { name: "Check a payment." });
+  await expect(assessment.getByText("Enter an amount and a USD limit")).toBeVisible();
+  await assessment.getByLabel("Payment amount (SOL)").fill("1");
+  await assessment.getByLabel("Routine limit (USD)").fill("249.99");
+  await expect(assessment.getByText("Trusted review required", { exact: true })).toBeVisible();
+  await expect(assessment.getByText("$250.00 reference value")).toBeVisible();
+  await assessment.getByLabel("Routine limit (USD)").fill("250");
+  await expect(assessment.getByText("Within the routine USD limit")).toBeVisible();
 });
 
 test("live HNT inspection shows exposure and holder evidence with sources", async ({ page }) => {

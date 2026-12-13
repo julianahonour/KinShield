@@ -50,3 +50,13 @@ For a local setup with the existing validator script, compile a v0 test binary u
 To exercise USD protection in either workspace, start with familiar-recipient and SOL limits that allow the test payment. Set a lower USD routine limit, complete contact consent, then prepare that payment. Confirm the contact sees the exact recipient, amount and original recorded valuation. Refresh its assessment, complete contact review, wait until eligible and authorize the simulated settlement. Exercise cancellation and the 48-hour owner return on local test state.
 
 The browser first uses the official public devnet RPC. If transport fails, it can retry through the same-origin `/api/chain` path using the identical request or signed transaction. The fallback allows a bounded set of devnet methods, rejects cross-origin browser requests and enforces request, response and per-process rate limits. Both paths still use shared test infrastructure. [Hosted deployment](../evidence/hosted-deployment.json) · [RPC fallback checks](../evidence/hosted-devnet-rpc.json)
+
+### Optional pending-payment observer
+
+Run one process on a persistent Linux host with Node 24+, a private persistent volume and outbound access to Solana devnet plus CoinGecko HTTPS and WebSocket endpoints. Install the lockfile dependencies with `npm ci`, including the WebSocket dependency used by verification tools. Configure `COINGECKO_PRO_API_KEY` in the process's private environment and set `KINSHIELD_MONITOR_STATE` to the journal's private file path on the persistent volume. Set `KINSHIELD_MONITOR_RPC` if the chosen devnet provider permits indexed `getProgramAccounts` with size and memcmp filters. The default is Solana's shared devnet RPC. Set `KINSHIELD_MONITOR_PROGRAM` only when reading a different deployed KinShield program on devnet.
+
+```sh
+node --experimental-strip-types scripts/monitor-pending.ts
+```
+
+Use a service supervisor and one process per journal. Use `--once` for a bounded disk and REST/RPC smoke check. The observer writes a deduplicated journal with seven days of events and a 2,000-event cap. The scan supports up to 200 pending requests and retains the previous snapshot if polling fails. Browser accounts and Vercel do not receive this private journal. It reports off-chain observations and holds no wallet, assessment signer or deployment key. An opt-in delivery channel and a provisioned always-running host are required for hosted background alerts.

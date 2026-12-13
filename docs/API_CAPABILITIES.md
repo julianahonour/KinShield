@@ -53,3 +53,9 @@ The expanded authenticated run observed 20 HTTP 200 responses out of 22 REST che
 | `/onchain/wallets/{wallet}/balances` and `/onchain/wallets/{wallet}/pnl` | Sample requests returned HTTP 400. This result does not establish the entitlement for a valid request. Neither is used in the application. |
 
 Solana mainnet mint information and CoinGecko's market views are read-only. All KinShield funds, proof instructions and application wallets use local Solana or public devnet. [CoinGecko Pro endpoint directory](https://docs.coingecko.com/reference/endpoint-overview)
+
+## Read-only conversion estimate
+
+The exact-mint inspector can request a separate Solana mainnet conversion estimate from [Jupiter Swap Quote V1](https://developers.jup.ag/docs/api-reference/swap/v1/quote) at `GET https://api.jup.ag/swap/v1/quote`. It sends the inspected mint, an exact integer base-unit amount, canonical USDC as the output, `swapMode=ExactIn` and `slippageBps=100`. It sends no wallet identifier or transaction and never requests swap construction. The response binds both mints, the input amount and quote mode. The UI shows the provider’s output and minimum, the mainnet slot when supplied and the retrieval time. No route or a request failure produces an unavailable state. `JUPITER_QUOTE_API_KEY` is an optional server-only setting if anonymous access ceases.
+
+A direct HNT-to-USDC probe on December 13, 2026 returned HTTP 200 without a key. For 100,000,000 HNT base units, the provider reported 181,759 USDC base units at mainnet slot 481072379, with a 179,942 base-unit route minimum. This is historical endpoint verification, independent of CoinGecko reference valuation and unavailable to Solana authorization.

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatUsd, parseSol } from "../lib/assessment";
-import { marketTime, type Asset, type AssetEvidence } from "../lib/market-types";
+import { USDC_MINT, marketTime, type Asset, type AssetEvidence } from "../lib/market-types";
 import { usdMicros } from "../lib/protection";
 
 function share(value: bigint, base: bigint) {
@@ -10,8 +10,44 @@ function share(value: bigint, base: bigint) {
   return hundredths < 1n ? "under 0.01%" : `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, "0")}%`;
 }
 
+function mintUnits(input: string, decimals: number) {
+  const match = /^(\d{1,20})(?:\.(\d{1,20}))?$/.exec(input.trim());
+  if (!match || decimals < 0 || decimals > 20 || (match[2]?.length ?? 0) > decimals) return null;
+  const value = BigInt(match[1] + (match[2] ?? "").padEnd(decimals, "0"));
+  return value > 0n && value < (1n << 64n) ? value.toString() : null;
+}
+
+function usdcUnits(value: string) {
+  const units = BigInt(value);
+  return `${(units / 1_000_000n).toLocaleString("en-US")}.${String(units % 1_000_000n).padStart(6, "0")}`;
+}
+
+type Conversion = { outAmount: string; minimumOut: string; retrievedAt: number; slot: number | null };
+
 export function AssetExposure({ asset }: { asset: Asset }) {
   const [input, setInput] = useState("");
+  const [conversion, setConversion] = useState<{ amount: string; result: Conversion | null }>();
+  const [loading, setLoading] = useState(false);
+  const units = asset.mint.status === "confirmed" && asset.mint.decimals !== null
+    ? mintUnits(input, asset.mint.decimals) : null;
+  const currentConversion = conversion?.amount === units ? conversion : null;
+
+  async function estimate() {
+    if (!units) return;
+    setLoading(true);
+    setConversion(undefined);
+    try {
+      const response = await fetch(`/api/conversion?mint=${encodeURIComponent(asset.address)}&amount=${units}`, {
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (!response.ok) throw new Error("Quote unavailable");
+      setConversion({ amount: units, result: await response.json() });
+    } catch {
+      setConversion({ amount: units, result: null });
+    } finally {
+      setLoading(false);
+    }
+  }
   let value: string | null = null;
   let relative: string | null = null;
   let concentration: string | null = null;
@@ -35,7 +71,20 @@ export function AssetExposure({ asset }: { asset: Asset }) {
       {relative && <p>That value equals {relative} of tracked reserves. A pool’s total reserves do not tell you what you could receive by selling this amount.</p>}
     </div>
     {concentration && <p>The largest listed pool holds {concentration} of the reserves CoinGecko tracks for this mint.</p>}
-    <p>Executable conversion estimate unavailable. This mint is for market inspection only.</p>
+    <p>This mint is for market inspection only.</p>
+    {asset.address !== USDC_MINT && asset.mint.status === "confirmed" && <div className="conversion-check">
+      <button type="button" className="button button-quiet" disabled={!units || loading} onClick={() => void estimate()}>
+        {loading ? "Checking conversion routes…" : "Estimate conversion to USDC"}
+      </button>
+      <div role="status">{currentConversion && (currentConversion.result ? <>
+        <p><strong>{usdcUnits(currentConversion.result.outAmount)} USDC</strong> estimated output.
+          Route minimum at 1% slippage tolerance is {usdcUnits(currentConversion.result.minimumOut)} USDC.</p>
+        <p><small>Retrieved {marketTime(currentConversion.result.retrievedAt)}.
+          {currentConversion.result.slot !== null && ` Mainnet slot ${currentConversion.result.slot}.`}
+          {" "}<a href="https://developers.jup.ag/docs/api-reference/swap/v1/quote">Route estimate from Jupiter</a></small></p>
+        <p>Routes and prices can change. This lookup does not place a swap.</p>
+      </> : <p>A mainnet conversion estimate is unavailable for this amount.</p>)}</div>
+    </div>}
     <a className="source-link" href={asset.quote.link}>Data provided by {asset.quote.source}</a>
   </section>;
 }

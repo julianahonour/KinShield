@@ -1,0 +1,163 @@
+{
+  "baseURL": "http://127.0.0.1:3193",
+  "measurements": [
+    {
+      "width": 1920,
+      "height": 900,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The owner opens a protected payment.",
+          "matrix": "matrix(0, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The contact approves the exact request.",
+          "matrix": "matrix(0.3999, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The exact payment settles after reassessment.",
+          "matrix": "matrix(0.7999, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The owner opens a protected payment.",
+          "matrix": "matrix(0.0001, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The contact approves the exact request.",
+          "matrix": "matrix(0.4001, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The exact payment settles after reassessment.",
+          "matrix": "matrix(0.8001, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The owner opens a protected payment.",
+          "matrix": "matrix(0, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The contact approves the exact request.",
+          "matrix": "matrix(0.3999, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The exact payment settles after reassessment.",
+          "matrix": "matrix(0.7999, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        }
+      ]
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The owner opens a protected payment.",
+          "matrix": "matrix(0.0002, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The contact approves the exact request.",
+          "matrix": "matrix(0.4002, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The exact payment settles after reassessment.",
+          "matrix": "matrix(0.8002, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The owner opens a protected payment.",
+          "matrix": "matrix(0, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The contact approves the exact request.",
+          "matrix": "matrix(0.3998, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        },
+        {
+          "title": "The exact payment settles after reassessment.",
+          "matrix": "matrix(0.7998, 0, 0, 1, 0, 0)",
+          "pinnedTop": 0
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The program rejects early settlement.",
+          "matrix": "none",
+          "pinnedTop": -320
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "height": 844,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The program rejects early settlement.",
+          "matrix": "none",
+          "pinnedTop": -319
+        }
+      ]
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "landingOverflow": false,
+      "routesWithOverflow": [],
+      "states": [
+        {
+          "title": "The program rejects early settlement.",
+          "matrix": "none",
+          "pinnedTop": -363
+        }
+      ]
+    }
+  ],
+  "reduced": {
+    "position": "static",
+    "animationName": "none"
+  }
+}

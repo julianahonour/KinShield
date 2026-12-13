@@ -9,3 +9,5 @@ The owner appoints and can replace a contact with a delayed setting change. The 
 Primary users are adults who want voluntary protection and families supporting them, including older adults and diaspora households. A public visitor can understand and inspect the walkthrough without a wallet. Purchasing, licensing and subscription pricing remain research hypotheses.
 
 The product includes plain-language and voice explanations, large text, transaction simulation, exact-mint impersonation indicators, independent valuation, owner-defined limits, trusted review and optional cooling-off. USD protection binds CoinGecko-backed evidence to Solana’s payment and review state. Long-tail safety and purchasing power are read-only. [Adaptive lifecycle](MARKET_PROTECTION.md)
+
+The public payment check uses current CoinGecko SOL data and a visitor-entered amount and USD limit. The public protection replay follows historical Solana devnet receipts. Read-only mainnet conversion estimates in the mint inspector have no role in program authorization.

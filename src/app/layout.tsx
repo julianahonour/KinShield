@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Footer, Header } from "../components/chrome";
-import "@fontsource-variable/newsreader";
 import "@fontsource-variable/dm-sans";
 import "./styles.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   title: { default: "KinShield — A second look before you send", template: "%s | KinShield" },

@@ -12,3 +12,5 @@
 | Adaptive browser | `KINSHIELD_BROWSER_ADAPTIVE=1 npm run test:browser -- tests/browser/wallet.spec.ts` | Live price assessment service, USD policy setup, separate approval, unchanged refresh and exact settlement |
 
 See [implementation status](IMPLEMENTATION_STATUS.md) and [evidence](../evidence/) for executed checks and environment.
+
+| Reference release | Public Chromium compares both live-price threshold outcomes under a controlled response, replays confirmed and rejected receipts, checks all responsive widths, handles reduced motion and runs WCAG smoke tests. The live app market endpoint and Jupiter conversion endpoint are verified separately. |
