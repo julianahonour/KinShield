@@ -109,7 +109,7 @@ test("separate owner and contact wallets authorize exact payments", async ({ bro
     await q.getByRole("button", { name: "Connect Local test wallet" }).click();
     await q.getByRole("button", { name: "Review acceptance" }).click();
     await authorize(q, "Accept the trusted contact role");
-    await p.getByRole("button", { name: "Refresh" }).click();
+    await p.getByRole("button", { name: "Refresh", exact: true }).click();
     await expect(p.getByText("Trusted contact active")).toBeVisible();
 
     await p.getByLabel("Recipient wallet address", { exact: true }).fill(known.toBase58());
@@ -246,6 +246,11 @@ test("USD protection escalates a familiar payment and settles after separate rev
     await authorize(p, "Review funding transfer");
     await p.getByLabel("Recipient wallet address", { exact: true }).fill(known.publicKey.toBase58());
     await p.getByLabel("Amount (SOL)", { exact: true }).fill("0.01");
+    await p.route("**/api/protection", route => route.fulfill({ status: 503, json: { error: "Assessment unavailable" } }));
+    await p.getByRole("button", { name: "Review payment request" }).click();
+    await expect(p.getByRole("alert").filter({ hasText: "Fresh CoinGecko assessment is unavailable" })).toBeVisible();
+    await expect(p.getByText("Payments you request will appear here.")).toBeVisible();
+    await p.unroute("**/api/protection");
     await p.getByRole("button", { name: "Review payment request" }).click();
     await expect(p.getByText("This payment exceeds your routine USD limit.")).toBeVisible();
     await authorize(p, "Review payment request");
@@ -258,7 +263,7 @@ test("USD protection escalates a familiar payment and settles after separate rev
     await expect(q.getByText("The original reference value exceeded the owner’s USD limit.")).toBeVisible();
     await q.getByRole("button", { name: "Approve this payment" }).click();
     await authorize(q, "Approve this payment");
-    await p.getByRole("button", { name: "Refresh" }).click();
+    await p.getByRole("button", { name: "Refresh", exact: true }).click();
     await p.getByRole("button", { name: "Refresh market assessment" }).click();
     await authorize(p, "Record market reassessment");
     await p.getByRole("button", { name: "Review settlement" }).click();

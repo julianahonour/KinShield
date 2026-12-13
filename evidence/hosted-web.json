@@ -1,0 +1,87 @@
+{
+  "target": "https://kinshield-khaki.vercel.app",
+  "recordedAt": "2026-12-13T09:16:08.527Z",
+  "clientScriptsChecked": 17,
+  "localStaticFilesChecked": 0,
+  "checks": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/app",
+      "status": 200
+    },
+    {
+      "path": "/review",
+      "status": 200
+    },
+    {
+      "path": "/assets",
+      "status": 200
+    },
+    {
+      "path": "/evidence",
+      "status": 200
+    },
+    {
+      "path": "/security",
+      "status": 200
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "network": "devnet",
+      "programConfigured": true
+    },
+    {
+      "path": "/api/protection",
+      "status": 200,
+      "verifierConfigured": true
+    },
+    {
+      "path": "/api/market",
+      "status": 200,
+      "availability": "fresh",
+      "pricedAt": 1797153255
+    },
+    {
+      "path": "/api/market?view=history",
+      "status": 200,
+      "points": 169
+    },
+    {
+      "path": "/api/market?view=discovery",
+      "status": 200,
+      "pools": 5
+    },
+    {
+      "path": "/api/market?mint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "status": 200,
+      "asset": "USDC",
+      "pools": 3
+    },
+    {
+      "path": "/api/market?mint=hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+      "status": 200,
+      "asset": "HNT",
+      "pools": 3
+    },
+    {
+      "path": "/api/market?view=history&mint=hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+      "status": 200,
+      "points": 24
+    },
+    {
+      "path": "/api/market?view=evidence&mint=hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+      "status": 200,
+      "holders": 10,
+      "holderPoints": 592,
+      "trades": 10
+    },
+    {
+      "path": "/api/market?mint=USDC",
+      "status": 400
+    }
+  ]
+}

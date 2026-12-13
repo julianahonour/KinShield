@@ -4,13 +4,14 @@
 
 A technically valid payment can still start with a manipulated decision. KinShield lets families set SOL limits and an optional USD reference limit for a protected account. When a payment crosses those rules, a trusted contact reviews the exact request. The owner signs to send.
 
-![KinShield's public web application, with a clearly labeled illustrated payment review](evidence/screenshots/home.webp)
+![KinShield's public web application, with a clearly labeled illustrated payment review](evidence/screenshots/hosted-home.webp)
 
 ## Try it
 
-The [public app](https://kinshield.vercel.app) uses Solana devnet for all signed workflows. The homepage walkthrough requires no wallet and uses illustrative inputs. The proof page shows actual program outcomes. The asset inspector looks up exact Solana mint addresses, sources market data and shows the token program and authorities. The protected account and contact workspaces use test SOL.
+The [public app](https://kinshield-khaki.vercel.app) uses Solana devnet for all signed workflows. The homepage walkthrough requires no wallet and uses illustrative inputs. The proof page shows actual program outcomes. The asset inspector looks up exact Solana mint addresses, sources market data and shows the token program and authorities. The protected account and contact workspaces use test SOL.
 
 - [Payment walkthrough screenshot](evidence/screenshots/walkthrough.webp)
+- [Market threshold walkthrough screenshot](evidence/screenshots/adaptive.webp)
 - [Exact-mint inspector screenshot](evidence/screenshots/market.webp)
 - [Evidence and reproduction steps](evidence/README.md)
 
@@ -64,7 +65,7 @@ npx playwright install chromium
 npm run test:browser -- tests/browser/public.spec.ts
 ```
 
-Start a local validator against a build configured for local wallet signing, then run `KINSHIELD_BROWSER_WALLETS=1 npm run test:browser -- tests/browser/wallet.spec.ts`. The local runtime passed 47 baseline and 45 adaptive checks. Public devnet evidence includes 24 baseline cases and 14 adaptive transactions, including recorded policy rejections. See the [test matrix](docs/TEST_MATRIX.md) and [implementation checkpoint](docs/IMPLEMENTATION_STATUS.md) for current results and release status.
+Start a local validator against a build configured for local wallet signing, then run `KINSHIELD_BROWSER_WALLETS=1 npm run test:browser -- tests/browser/wallet.spec.ts`. The local runtime passed 47 baseline and 50 adaptive checks. Public devnet evidence includes 24 baseline cases and 14 adaptive transactions, including recorded policy rejections. See the [test matrix](docs/TEST_MATRIX.md) and [implementation checkpoint](docs/IMPLEMENTATION_STATUS.md) for current results and release status.
 
 ## Security and scope
 

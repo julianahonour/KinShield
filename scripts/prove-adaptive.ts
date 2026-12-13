@@ -112,6 +112,10 @@ apply("Assessment cannot be reused across requests", owner, request(0n), 6013, s
 apply("Assessed amount is bound exactly", owner, request(0n), 6013, sign(0n, 120n, { amount: amount - 1n }));
 apply("Assessed recipient is bound exactly", owner, request(0n), 6013, sign(0n, 120n, { recipient: unknown.publicKey }));
 apply("An obsolete policy version is rejected", owner, request(0n), 6013, sign(0n, 120n, { version: 0n }));
+const wrongAsset = Buffer.from(sign(0n, 120n).data.subarray(112));
+wrongAsset[17] = 1;
+apply("Reject authenticated evidence for an unsupported asset", owner, request(0n), 6013,
+  Ed25519Program.createInstructionWithPrivateKey({ privateKey: verifier.secretKey, message: wrongAsset }));
 const damaged = sign(0n, 120n);
 damaged.data[48] ^= 1;
 apply("Corrupt signature is rejected", owner, request(0n), "signature", damaged);
@@ -167,6 +171,20 @@ clock(71 + 172800);
 apply("Owner retains delayed exit during an assessment outage", owner, { kind: "executeExit" });
 apply("Owner explicitly applies a delayed downgrade", owner, { kind: "applyPolicy" });
 assert.equal(readVault(info(vault), program, vault).market, null);
+
+const legacy = (label: string, action: Action, error?: number) =>
+  run(label, otherOwner, instruction(program, otherOwner.publicKey, otherVault, action), error);
+legacy("Initialize an old-layout vault", { kind: "initialize", policy });
+legacy("Extend the old layout and schedule market rules", { kind: "scheduleMarket", policy, market });
+const pending = readVault(info(otherVault), program, otherVault);
+assert(pending.marketCapable && !pending.market && pending.pendingMarket?.verifier.equals(verifier.publicKey));
+assert.equal(pending.policy.paymentLimit, policy.paymentLimit);
+legacy("A migration cannot activate a pending policy early", { kind: "applyPolicy" }, 6005);
+clock(second + 172800);
+legacy("Activate the market policy through the original delay", { kind: "applyPolicy" });
+const migrated = readVault(info(otherVault), program, otherVault);
+assert(migrated.market?.verifier.equals(verifier.publicKey));
+assert.equal(migrated.version, 2n);
 
 const evidence = {
   environment: "Local LiteSVM using controlled price and clock fixtures",

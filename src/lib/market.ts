@@ -304,6 +304,7 @@ export async function inspectAssetEvidence(address: string): Promise<AssetEviden
   const now = Date.now();
   const metadata = attributes(info);
   const holder = attributes(largest);
+  const holdersAt = field(holder.last_updated_at);
   const holderHistory = attributes(history).token_holders_list;
   const trades = object(trading?.value).data;
   const hasFreshSource = [info, largest, history, trading].some(item => item && item.value && now - item.fetchedAt <= CACHE_MS);
@@ -312,7 +313,7 @@ export async function inspectAssetEvidence(address: string): Promise<AssetEviden
     fetchedAt: Math.max(...[info, largest, history, trading].flatMap(item => item ? [item.fetchedAt] : [])),
     coinId: metadata.address === address ? field(metadata.coingecko_coin_id) : null,
     metadataConflict: typeof metadata.address === "string" && metadata.address !== address,
-    holdersAt: field(holder.last_updated_at),
+    holdersAt: holdersAt && Number.isFinite(Date.parse(holdersAt)) ? holdersAt : null,
     holders: Array.isArray(holder.holders) ? holder.holders.slice(0, 10).flatMap(raw => {
       const row = object(raw);
       const percentage = normalizeDecimal(row.percentage);

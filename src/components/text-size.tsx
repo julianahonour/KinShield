@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 
 export function TextSize() {
-  const [large, setLarge] = useState(false);
+  const [large, setLarge] = useState<boolean | null>(null);
   useEffect(() => {
+    let value = false;
     try {
-      const value = localStorage.getItem("kinshield-text-size") === "large";
-      if (value) document.documentElement.dataset.textSize = "large";
-      setLarge(value);
+      value = localStorage.getItem("kinshield-text-size") === "large";
     } catch {}
+    if (value) document.documentElement.dataset.textSize = "large";
+    setLarge(value);
   }, []);
 
   function change() {
@@ -19,5 +20,6 @@ export function TextSize() {
     try { localStorage.setItem("kinshield-text-size", next ? "large" : "standard"); } catch {}
   }
 
-  return <button type="button" className="text-button text-size" onClick={change} aria-pressed={large}>Large text</button>;
+  return <button type="button" className="text-button text-size" onClick={change}
+    disabled={large === null} aria-pressed={large === true}>Large text</button>;
 }

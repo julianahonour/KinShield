@@ -31,7 +31,7 @@ KinShield is available for devnet test funds. Public URL and deployment verifica
 | Feature | Verified scope and boundary |
 | --- | --- |
 | Adaptive protection and USD safeguards | 14 signed adaptive RPC cases with live prices on both local v3 and devnet. An above-USD-limit payment within its SOL limit required trusted approval. EUR, GBP and NGN remain display currencies. |
-| Authenticated attestations and authorization | Rust precompile inspection, canonical payload, signed price, expiry, domain, owner, exact amount, recipient and request validation. [45 controlled cases](../evidence/local-adaptive-runtime.json). |
+| Authenticated attestations and authorization | Rust precompile inspection, canonical payload, signed price, expiry, domain, owner, exact amount, recipient and request validation. [50 controlled cases](../evidence/local-adaptive-runtime.json). |
 | Long-tail safety | Exact-mint identity, pool reserves and age, trading, holder concentration and history, on-chain mint authority, and clear read-only status. [API outputs](../evidence/coingecko-adaptive-capabilities.json). |
 | Purchasing power | A proposed quantity yields a reference value and share of reported pool reserves. Executable conversion and swaps are outside the supported path. |
 | Pending reassessment | Visible workspaces poll chain and display updated prices. An explicit record transaction commits an applicable assessment. Final settlement independently requires a fresh attestation. No background worker or push notification is deployed. |

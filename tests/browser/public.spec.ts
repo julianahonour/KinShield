@@ -109,3 +109,17 @@ test("illustrative reference price switches the requirement at the USD threshold
   await showcase.getByLabel("Routine limit (USD)").fill("250");
   await expect(showcase.getByText("Within the routine USD limit")).toBeVisible();
 });
+
+test("live HNT inspection shows exposure and holder evidence with sources", async ({ page }) => {
+  test.skip(process.env.KINSHIELD_BROWSER_LIVE_MARKET !== "1", "Needs live CoinGecko Analyst access.");
+  await page.goto("/assets");
+  await page.getByRole("button", { name: "Inspect Helium" }).click();
+  await expect(page.getByRole("heading", { name: /Helium Network Token/ })).toBeVisible({ timeout: 15_000 });
+  await page.getByLabel("Amount to inspect").fill("100");
+  await expect(page.getByText("reference market value.", { exact: false })).toBeVisible();
+  await expect(page.getByText("This mint is for market inspection only.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Load holder and trade evidence" }).click();
+  await expect(page.getByRole("heading", { name: "Share of supply by address" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("meter").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Latest sampled trades" })).toBeVisible();
+});

@@ -2,11 +2,11 @@
   "environment": "Local LiteSVM using controlled price and clock fixtures",
   "program": "6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ",
   "artifactSha256": "9d5769583539fb038cda03c3024fd24a2705f865c8ff11c31f4444fd9ebbaefc",
-  "verified": 45,
+  "verified": 50,
   "reports": [
     {
       "label": "Initialize with an owner-pinned assessment verifier",
-      "signature": "3qxq96Bs9SoMYfGjtcgYxWjpfLc4f629KddKLqwHJDgWzbgUMSHksJkF7rrPECohmYvS1a6PESvMRNqx7vVojJwr",
+      "signature": "SeJpyt5JRH8CjMTzCHUaiKdT4Yiqt4jjwjW75GbAwiKSkD7JEDNA5cbeoeGkhJD1eZcMYFLACQZL3CE5fENQZNx",
       "clockUnix": 1800000000,
       "expected": null,
       "vaultBefore": "0",
@@ -17,7 +17,7 @@
     },
     {
       "label": "Trusted contact explicitly accepts",
-      "signature": "ZUAmP71CtTojRuRoYBbvu8FL2b6zrFe7mGW8h5uGxz1TpsSVUX66qMgn5a9duHbDFb6y5iJWyvWdZP5dmUMFrpg",
+      "signature": "4UhVmd3qxBRvPNcuPZpVqdikwuTcfs5Uvh78HhMoD1H8u2F9tGb8VMA6FupDSZjsGoVYUT5nbXXesCHZqDHkVHpL",
       "clockUnix": 1800000000,
       "expected": null,
       "vaultBefore": "3417360",
@@ -28,7 +28,7 @@
     },
     {
       "label": "Fund market-aware vault",
-      "signature": "Q5h7iJsBWSqD6BVEKb5KxudVNfcC52bfX37vsX5vvyzP7CMhc2hJ6frwBWr37VjHntCAoAuoW5hiabK4tuRFhNv",
+      "signature": "4PUotUSuuwaBcmVTkoMrhs7eNSvha4eKm5rw4QjvDKD3exQhDx6KggsrMHJai6QLz7nVnRc39hbCZoas9m3pVn1W",
       "clockUnix": 1800000000,
       "expected": null,
       "vaultBefore": "3417360",
@@ -39,7 +39,7 @@
     },
     {
       "label": "Legacy request without assessment is rejected",
-      "signature": "5T23xqkknXgmmwQRq3jp9yNniKxVMC8kxTBG1UJpdKhdeS3JUjXqB2aurTnEr9hMsAK6UfhLUHWCAAqcicQajjNd",
+      "signature": "3krb41LTo5HAZV2jt7ZFbfufo4SaFDs87nfZRmzid2BJ5qBYYZ3ufhnbr1r7Zy1EXGAqQwAw38FBLbEdBrtBAYVq",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -50,7 +50,7 @@
     },
     {
       "label": "Incorrect signer cannot assess payment",
-      "signature": "34AYxh3aktRAdeZguaxmfkjDA4UxVrzgYzYejEJw5H9dEhYFyPdPAHPBvQbadABbsxRN9D69TUaKFvqosWsmdJ4N",
+      "signature": "hmenVx8tXiTGiv9kmjkKPhPd2JX92EG6JkWvbGPmthZBtpcK18ATYz1rNZ71h4gB1tn8rBYK3QQQUpmLCFNMr8V",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -61,7 +61,7 @@
     },
     {
       "label": "Assessment for another network is rejected",
-      "signature": "n8zFig3Egd2CG61e3oabghrHiERWTFtNeUFXLThTiRKF1cMY2NP4yqbUKjZeK8hK1TPSHVZLij6e9CqvaeRrPbo",
+      "signature": "4qqZdJTLxNKVV3Az1FY88ub7edYUSMnicfDVReLJaQVDH8HxtogA5vhkxmzSbZndyby27F7vhUbfoatuH92eZMQJ",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -72,7 +72,7 @@
     },
     {
       "label": "Assessment for another program is rejected",
-      "signature": "59hZTwriWDpvqqcKdtHeBZzabRTjtLGK76Gkh1UyS53HiiXNxeQfoEX8AUNH26SagNpXAksEPwD1ZtfPi3itop7B",
+      "signature": "3TZmcUmxbCu293BnEBj8PMRBJ7neMvx6AC1JL3V49XAary5kqYpPXFYx4T1Vaybg63jvbuQTHxb3isbfZQy863N9",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -83,7 +83,7 @@
     },
     {
       "label": "Assessment for another owner is rejected",
-      "signature": "81ND2xPfGZDwgodGVmVtRbrrdygDzDicTkdJTNhzgu4nEaR1ekCxmFD3PRH6bD2oqEYt1AkT82BYKyQtTdPZa3B",
+      "signature": "28zS2vtvmov38Gc3BM66NPUX3pQuGA8VMivDT54ctTMMf9YQAqwqVjYFUS2agHrFUaqFRWtqpTCMFMe4kmHiGh5L",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -94,7 +94,7 @@
     },
     {
       "label": "Assessment cannot be reused across vaults",
-      "signature": "4BjAUhCnPLf67MNwbSR7SMaqsWYUg5oj9eDtcAqQTh8GDzSMSVGYmFcH5umgVxc1bw6cGpXcvsoGKBD8EwhobKnS",
+      "signature": "oVJBmpk5DW8sDsyW789a5W2jjLKbkYuqw6t2VYfDHuZfA9VqYjMip8A8kAA3mbYpH6corYF8QtLDZagmjGgCWJM",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -105,7 +105,7 @@
     },
     {
       "label": "Assessment cannot be reused across requests",
-      "signature": "3cUwCYfERULyDTVdJfSjm6GgTr1Za8MinoaBrCZ6GWDjJjn4QKC35NFwVg7biiPy1Eds8dc66NhrF4CBqdAGQiPY",
+      "signature": "4UvNTEegLLTfu3tXvGvB5k4gWfhnYUQYWan81sGtMC8et2GX34To794Gxn2crov1mp5U2UzgHWmgCC2uLCCBo5RP",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -116,7 +116,7 @@
     },
     {
       "label": "Assessed amount is bound exactly",
-      "signature": "be9zR3hycfcKVs9SvBeUXdRnXxRu1nv2C2YgjjVvZvgTAxiZpbJHq7GTN5VJybZTpv8sDkigSvMyYRMzfgyszBM",
+      "signature": "4y6ZvAJmK4iVGgtg5VNd3Y7KP9X2rprzB5aw5M679gerPs7is26Ptvp5u9kXEVP1Vz2pxKAkaUzxDC9tXH9uwu5X",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -127,7 +127,7 @@
     },
     {
       "label": "Assessed recipient is bound exactly",
-      "signature": "4XaUdr7dDmmiFSGGYCdJfCMGYDVdbKRfYZcaF2DHL3yzM4sLTvSzhyBbrHeZXwpWTYAQhxK9ceuUUH9V7gcFzcfU",
+      "signature": "4Udv1LVa6XbTcPsNR9wUScAnRHQeyuZQDSGuPupfdoQBxjnuorYgPG1EQLWd32zLrwcfRND6nk5HxzytAmPsWQbv",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -138,7 +138,18 @@
     },
     {
       "label": "An obsolete policy version is rejected",
-      "signature": "3uTbPKoR28HbV4UukPBawnvyrWoGy42gQtVR7Q1vo2yUBiuDYV45LcPYVRhqh2VfeWqRfY53yMgdsGijMuHNWDoG",
+      "signature": "2GAfZmhfhxecKnT9wDPnjwmNePDxf2xoLDuqKTX4QqqUCMteAyD8kSqthwqbq8bDY48rJdve61PCsMc5GBmhQ6Mv",
+      "clockUnix": 1800000000,
+      "expected": 6013,
+      "vaultBefore": "12003417360",
+      "vaultAfter": "12003417360",
+      "recipientBefore": "100000000000",
+      "recipientAfter": "100000000000",
+      "result": "rejected"
+    },
+    {
+      "label": "Reject authenticated evidence for an unsupported asset",
+      "signature": "yrRT98rzQgS7umJz49C2BPFpFRUdkXCfWTGjvSX3TXo56oMdftn6Vffm7UDXs9oYts5WKnAdC8vgzqNbFKHJgPk",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -149,7 +160,7 @@
     },
     {
       "label": "Corrupt signature is rejected",
-      "signature": "2hv5CWTHEvD4np2dBhozQ9u32Bo62qmtFVSjKoS47GmkNxqXsqFJ5SwNXRPBj7E68pU5mWWvbiDFG97ZdjaJCC3W",
+      "signature": "J1ccBjVzxrmHJzXw2mss84QRnzxD9Jk4DRW7cWXwAGRZAxchidciFJqxi4gcyKbEpNK4KZrejv2oDzeb4Zg8GRx",
       "clockUnix": 1800000000,
       "expected": "signature",
       "vaultBefore": "12003417360",
@@ -160,7 +171,7 @@
     },
     {
       "label": "Create routine payment below the USD limit",
-      "signature": "s9tqPbDiHLzBPMSBadqrVWD9J6AK3GKNKcAd3owiktPYmV8fHdfyA4BtXWNumZcGa3PiuGbA9dNJu9cpxrvqWnJ",
+      "signature": "2ZP2W3BrY4Fbw7TSiCVEBBemy1rXWygLcKWAHTwR2pmrXAoja4R9nhsNLe8zzkFQBjTMFj12zqR8rBFHjmsaVQci",
       "clockUnix": 1800000000,
       "expected": null,
       "vaultBefore": "12003417360",
@@ -171,7 +182,7 @@
     },
     {
       "label": "Legacy settlement cannot bypass market policy",
-      "signature": "5TY2BSzgX8fkC9TG1b4t76QcpAfz2buz8GXJ9HQYdbFSu5zyqj2WAXUqBNZMbpS5T1GmA21SZXgBXRQyKM55USaN",
+      "signature": "5iPhv8HkVj1vbSDr9zKMVXNow5sX1qKemJ5qx8zbtCgH9HEgpfW2iBAW5B9yTTNmwgyeECRE7iem4Q6zkg7JuA3R",
       "clockUnix": 1800000000,
       "expected": 6013,
       "vaultBefore": "12003417360",
@@ -182,7 +193,7 @@
     },
     {
       "label": "Unrelated verifier cannot settle",
-      "signature": "YKLGiPW4WtyiqmGQqiv6MfjE8bMTDMvx4knuPu7j1boZ3rMMg7bJd2WVGp7iD15RznNCqfJecLqrpwRGRwgsAZ3",
+      "signature": "nBA4A7A9bjE6utYeC7CpKShKP7QgDEJCkEXKufCRD832oetYWao1sJQojFAanhofw7eUmQfG5GJQowWymruzkF6",
       "clockUnix": 1800000000,
       "expected": 6001,
       "vaultBefore": "12003417360",
@@ -193,7 +204,7 @@
     },
     {
       "label": "Settle routine payment with authenticated market evidence",
-      "signature": "zxt9rjGSiEtMdmcu31UsvdRmA7rupWmA1U1spjuERNjjDpQoAC3hJ8a7NbmckpY9gXZv1p9cZGWkhnW5KjNTDrS",
+      "signature": "2WymwdNHKqU8UkKQPAYBBMB1cW1SNQVdRLj7jB1iJUdhWuQUsoxE6wbD1MyH4SAZ3zz2nqJMBS4UTS1LDH42U5Kx",
       "clockUnix": 1800000000,
       "expected": null,
       "vaultBefore": "12003417360",
@@ -204,7 +215,7 @@
     },
     {
       "label": "Executed market request cannot settle again",
-      "signature": "4uLW9LT4m7aboVxXqHMoA7jSMWS98q3Lyhehw9Y8t6ffuo9aH4sCDYgnXEuaFHKYyKBVUZzHoJDbMSUBcek7uH3w",
+      "signature": "58vyrQDAPx3666B3eMD9R5QTNq8WgTLwC1mRMnfM2dSkUyVDRtgQV765Mc8BjuYdSVYwDvSmWNX52ucara8zrzy3",
       "clockUnix": 1800000000,
       "expected": 6007,
       "vaultBefore": "11003417360",
@@ -215,7 +226,7 @@
     },
     {
       "label": "USD threshold escalates a familiar payment within the SOL limit",
-      "signature": "9gfVKWtj1h4A8csD1VJyjsLXRqFkwQpE7eMAEKZo1S2bLAKhdvQezjmAF4PbJtTtzSC9YUmiZKxwEgyfDibUc1h",
+      "signature": "41e2mB4MCvFXScTvNyRNYK95wXxtixokiuqz2ouPAJuKSWyfaamNWX5qzy913ZEA75oPstZ1h94AbKWknyeEtseo",
       "clockUnix": 1800000001,
       "expected": null,
       "vaultBefore": "11003417360",
@@ -226,7 +237,7 @@
     },
     {
       "label": "Owner cannot settle an escalated payment directly",
-      "signature": "5PvRU5B5GLShFp67CSVH7XXkziSbannmh3qPdrG8YCeyiJYdQcJGHirkBNcR34P1iPNavYD88WyDaXb5ioQfjjkF",
+      "signature": "5yYeAiPs2osW2ZKqvcDhrNoXvCrVJPw2UoGrqTn3dkCgdGMbRiC6YtbaazLsYmNL3Sd4Hqi4Aj2SzQQzwhQqG9rL",
       "clockUnix": 1800000001,
       "expected": 6004,
       "vaultBefore": "11003417360",
@@ -237,7 +248,7 @@
     },
     {
       "label": "Review must bind the current market generation",
-      "signature": "51jANvqGaBvsFbpGipnPTSwotdYV25ENEVz36D4LLK6rUiXXKiHLDWE9173KzNoMGFv3RJhEisPua5bkGk86Kmv",
+      "signature": "3ztxLFJ4BRqBsHHvijcS4HHxdMCWEfPgKwTjm7VdpAfxpoQdCAgRcEU7iJtb7DrPkwqFEJQggGMyorKVU2P2DiHo",
       "clockUnix": 1800000001,
       "expected": 6014,
       "vaultBefore": "11003417360",
@@ -248,7 +259,7 @@
     },
     {
       "label": "Initial trusted review binds generation zero",
-      "signature": "KGeSqS4vv4HxW5nw9cjyyuHGNb7axzFwAWPsXBgUeyy98E5L1k6dZtHPnKqPpeDQYyh42VKK15o9CRQ3CmxGcYN",
+      "signature": "WbGwqMLa86LqUftvnZvd7vFK65A3RV1FKX818kX3W2fziVUSp8Dvd43sQNagSdn5mUWWKVx9WyYW1eMw79ADzqs",
       "clockUnix": 1800000001,
       "expected": null,
       "vaultBefore": "11003417360",
@@ -259,7 +270,7 @@
     },
     {
       "label": "Escalated payment cannot bypass cooling-off",
-      "signature": "28XWEe2yRtPczJnDTugsRRi7SApvQsLSZGifLtu1z7e2ujoeh74eom5WedTFuYQfHvPHT3q396ti3K5dokjd3K9Z",
+      "signature": "5Mhbu4Qq7jmq9mcxVDF9sqyw3RkvTHnzvE1e8JV1Esv6oJLthYXVKo4bf2pcrRVwLVECjaV1HBQFmZnbAdcAgMUB",
       "clockUnix": 1800000001,
       "expected": 6005,
       "vaultBefore": "11003417360",
@@ -270,7 +281,7 @@
     },
     {
       "label": "Timestamp-only refresh preserves valid approval",
-      "signature": "42LWZYvcU6xYnfFQaDwwYJspLKrCK3T5bYHprAhRJA9VR1am6AA6mcdqmjvBDniBNNnmoeXixdM8Kswyu4YkYM7o",
+      "signature": "3KcFqcJyxrahNeqqafm5ATSV7Fzw8i5qcTfDg4L8pifwYxL4K6VHH3SckPkSehc87SEohcjW9am74UZbEnridpbn",
       "clockUnix": 1800000031,
       "expected": null,
       "vaultBefore": "11003417360",
@@ -281,7 +292,7 @@
     },
     {
       "label": "Settlement with material movement requires recorded reassessment",
-      "signature": "5TEmtoYAeq2vCaWMspaMmLyw2ptTUb4dfB4ZEjsXbBRpgSUgXXczZztAon4741pFmvFaiZtVgjPd6bXGaCNEv6Dk",
+      "signature": "5TC5rJCYrPTdCeDWnpACET5VfBb88P4m2c3QLPWCidHhMaLyuxrd7HKV4v2zPnvzYVLfLLKyfXg1gqbBW3XDEC9Y",
       "clockUnix": 1800000040,
       "expected": 6014,
       "vaultBefore": "11003417360",
@@ -292,7 +303,7 @@
     },
     {
       "label": "A signed material reassessment starts a new review and cooling period",
-      "signature": "2dSYF1VYeRcXx7yGLAR6ShiXEks9nBrknVfVgcFhyGdrGREmwfxbx9TjcrMc6Rf8KvL78Qtcmbqr3Qd1GyPLrQpK",
+      "signature": "29JEygbyRd9kXxJP4T5UQ3qjJWi5ymFSxWKjh2xnANj7LmwsjQV1XFbTtZxbxJZA38BsXUfV54T9szRjw8bhpMZR",
       "clockUnix": 1800000040,
       "expected": null,
       "vaultBefore": "11003417360",
@@ -303,7 +314,7 @@
     },
     {
       "label": "A stale signed review intent cannot approve the new generation",
-      "signature": "5YcJpkEFRcGQvnqCzQuFkHACBJcHQR2mPXd67hD646y4cPDgicQhB4AxCJvFq39Z11uukwLFH9kkj3upW3wDjVES",
+      "signature": "5Ws2z2W72BhoF776Dh8yQQcHTezaUzgqTKr9HcpD7qbRy5cAHrhXKP8bZdaV145VtQxvfzUycRntHMP5yfRGhUsx",
       "clockUnix": 1800000040,
       "expected": 6014,
       "vaultBefore": "11003417360",
@@ -314,7 +325,7 @@
     },
     {
       "label": "A superseded signed assessment cannot settle",
-      "signature": "5bpHb4bLfN2jFu55cXZWB2wnU8Dt32VzUjXcZPBRotikjHriCm8RwcsbUgXevG4WsDK8U2F1jF6seA354iHMiZcs",
+      "signature": "2an8FsbbsuqiQ9JMXFqDdRTYLCLMPQ92LzFRjPLkVhDWDmjh9DG5yefqikJEPEPRQWxkLnH8KP1ArfCDXZiDHka",
       "clockUnix": 1800000040,
       "expected": 6013,
       "vaultBefore": "11003417360",
@@ -325,7 +336,7 @@
     },
     {
       "label": "A favorable quote cannot remove mandatory review",
-      "signature": "3JJz8Gf54kUvvGTxusQn3FPs6ZfBVU6DoUwZEgDz9rQsurpddZ7ZebA76jWyxCr4zXuwaKabtP3uaMdHyCTJfzcU",
+      "signature": "38PbmEZYKsLoaMvTudHVcJpoqCCCXDRrSAZxNhw79eMb3F1rQUtGuWNvjdsPPtEWBLg5CHZG11mcvqpbxS798XyD",
       "clockUnix": 1800000040,
       "expected": 6004,
       "vaultBefore": "11003417360",
@@ -336,7 +347,7 @@
     },
     {
       "label": "Contact records a renewed review for the exact generation",
-      "signature": "3cf8dyzN8Xvkn9KfHCAFucQcupXBro6SnMyoAF8kCTq4p2vE6wtoxXJgDsg6HzZdGcjpeqV6jNEPNZNGA2hjLDqe",
+      "signature": "2zuzU1dyF4ChZxJdHocYLWgtkjUHEZViEzVQXNEqDoG8hXTzAC86RvHaBCfkFPut3oajvv9DrkWpeG5e5sHUZA3f",
       "clockUnix": 1800000040,
       "expected": null,
       "vaultBefore": "11003417360",
@@ -347,7 +358,7 @@
     },
     {
       "label": "Renewed review still requires cooling-off",
-      "signature": "4KKEfAjkR71HETyqZFZGCqYnzdSUq4pzpGRq5uKFJB7oUeydWWw7e6kfnuCmVVoTUeCyiwt7xPsNfCrNaAyuFL68",
+      "signature": "W2mxX3Nag4VoRyQ8LYUJkFDT9a7wULfSretDsTRKndGDPhQxrye9gto5q3BvvTvgkN4qLXFHT4t3JywbuUswqba",
       "clockUnix": 1800000040,
       "expected": 6005,
       "vaultBefore": "11003417360",
@@ -358,7 +369,7 @@
     },
     {
       "label": "Reject expired signed assessment",
-      "signature": "3xhFqDPwN5nVX2q5Eufp3v3K4trt9onxV44T4Hfd4doJXuGxbLfc5HPLmjWuzNyBYFfBgqWhC7BukYmfPPtEdvyN",
+      "signature": "3ECm8715Cz76MD8WgprCXAbGw2WELpueMEFFPphaDB1xeaDsZyAiUCy4JtmpaQ4XAnwjASaiceFHgzL8doEu5Vxb",
       "clockUnix": 1800000070,
       "expected": 6013,
       "vaultBefore": "11003417360",
@@ -369,7 +380,7 @@
     },
     {
       "label": "Settle only after renewed review, time and fresh quote",
-      "signature": "4QCCeyDPSTVp6bW2uuEXdqRAU5JsAZbVa92L8dgQ1h85prYc5zmmwtrWmHssnUh9sr3zTN5mDTeXGkzVFs9Ypw3y",
+      "signature": "5YXNwmi9KKuurGqh3GnS9UEpQESvrgdswcj6v4nthRH7QqYBvZ4MSMx6EMYLYKtmUbMZnqEPHLLynyXicEMQRUyQ",
       "clockUnix": 1800000070,
       "expected": null,
       "vaultBefore": "11003417360",
@@ -380,7 +391,7 @@
     },
     {
       "label": "Unfamiliar recipient still needs review despite favorable quote",
-      "signature": "nZpkiw1HbXLtPtnXoQrzkaBn6zXVDboWKacU5xXDWgVLzSQAPpgYvQf2BSgaC9AhyLu3xekyVjeCzMXfFFakbAi",
+      "signature": "3jgtZkN5ayQwbS3AZeZEFfkzpgYTsnZMgzmfhm77jVb639uBvHGAvwjHkj3CJitTighvhphtsQBpCbjrvypaRioc",
       "clockUnix": 1800000071,
       "expected": null,
       "vaultBefore": "10003417360",
@@ -391,7 +402,7 @@
     },
     {
       "label": "The configured contact may decline",
-      "signature": "3ajap5XZNHQ6EegNDSr2E3qHHeLApkZdiMKxWNEfCu9VVExWj9pHAEuxkA5ar9MsayowmzcqhdMY77XvyV3vmGC1",
+      "signature": "66vLG3zGge7paqGZu7g2UXUbsnaLohE2LH466bSFDmAcarLgnSRH6XjDfqKRCsPRri4J3GJFkJSAJw4KYiKD8emB",
       "clockUnix": 1800000071,
       "expected": null,
       "vaultBefore": "10003417360",
@@ -402,7 +413,7 @@
     },
     {
       "label": "Declined request is terminal",
-      "signature": "4CuXwppY5ZVVpKrRuxtCzU3nbSMERCvx3sJWaG75fkjQxopzTXoRPDPNS37d6zR5a56fjyngzzjs8zJHxsdQ6YXf",
+      "signature": "2jkpUymkNcFKCECUxAVwfbZnzMQkZhiEVsawkrLjAe6jmX52DE3VaRVT4URCDWSW2Ky49LZ24ZBKBQJqwQSKYXRB",
       "clockUnix": 1800000071,
       "expected": 6007,
       "vaultBefore": "10003417360",
@@ -413,7 +424,7 @@
     },
     {
       "label": "Only the owner can schedule a protection downgrade",
-      "signature": "2scWgguyCVAuDnewNhooMjHuMErMEmj6LGrsh7UAtijFGVJk9rrerD4Kqmo6Zj1Sbu342DTFwfCqXVxwpeXNXPiZ",
+      "signature": "3k8r4r21yd1oiyu38D1TtEgaNwam4hwE2WUYmAAg1ituzisUfRf4dGMTtnSZdGHWrAkJDCYqLvVfHw4EaLgnhoyo",
       "clockUnix": 1800000071,
       "expected": 6001,
       "vaultBefore": "10003417360",
@@ -424,7 +435,7 @@
     },
     {
       "label": "Owner schedules a delayed policy downgrade",
-      "signature": "32sDqoqNBPLwy1aJN8iHVgdSiEexPFRDYpecH9uyGFDLibuS3pQp4u6Ge726eau7WarDp6L3quPsYLUFkL8TXjAa",
+      "signature": "A4Qu56piDqNkVpXSpRLpzXzoDt8c5TLdw8vgZ4iE7k6N4nBuuzeNn7XpuVBQk2bKJCihnRB6iDvBWwZzoos2ooZ",
       "clockUnix": 1800000071,
       "expected": null,
       "vaultBefore": "10003417360",
@@ -435,7 +446,7 @@
     },
     {
       "label": "Downgrade cannot apply early",
-      "signature": "52aj9H51KE9QjmzUtJNDGZq1KzTDTMjyrPQMho4zR6qTnkUSauj6FN2hwFay9QveeWkrhgb7qhK3BydBCsEfsJL3",
+      "signature": "5JW2Ehif4DojSHqUxKbLRVHSouTCXGJSWqsy8yfMjGnXPkDLkc9KwZieiGRozSuKyyqcZivTCEeX6DDrZVJDZrtx",
       "clockUnix": 1800000071,
       "expected": 6005,
       "vaultBefore": "10003417360",
@@ -446,7 +457,7 @@
     },
     {
       "label": "Owner schedules a return without assessor participation",
-      "signature": "cS5JBhLsKrpPauJ9zr22ZuMtMz78rR5PdLfkiFxRGpkodXuBRUigge4aBSiHqG3s8hqe118ZDLcpTwDtWiWQvWy",
+      "signature": "3Lou66pbjxB94aPALtqb2TBDa3UaTUoD2dJBhu5a4sW1UBZFDsWrPmAxrBMus299tt4yar7HWPLvGT3Wn2jpwSmo",
       "clockUnix": 1800000071,
       "expected": null,
       "vaultBefore": "10003417360",
@@ -457,7 +468,7 @@
     },
     {
       "label": "Assessment signer cannot execute owner return",
-      "signature": "3G1MWqzNEibbNAxbFZeMYNNk4XwRSYGMqcM9YJVpUYyKiAHbn3kqUgrjAzbzz4BRSTy7Nu6aGjCWuf1ncSRgqc2p",
+      "signature": "5XhXNpfkTX3wbT36L5wzVRxDVK1CMgdMoSJeNFVaoBkiopn5yCcc4RKA6SrTmqhTnJW4dFrrSLY8RwrCBbDcRZ8A",
       "clockUnix": 1800000071,
       "expected": 6001,
       "vaultBefore": "10003417360",
@@ -468,7 +479,7 @@
     },
     {
       "label": "Owner return cannot execute early",
-      "signature": "MGgpGy2RVi5wXRREPjDpsby7A2nEpg9f3gHC2BkfAKhPnSNsgQZccoWZoYj1KUqPk2WSbcKfFNYoftmQZhL3o3Z",
+      "signature": "erUX1EeNMAPcbdYbMWen6W4ChVcsfbTpJSJoTTLf2xv6KUiupZ1dEhLWuthe8eLmJBz4bm2mro4WPKBN4fktNsN",
       "clockUnix": 1800000071,
       "expected": 6005,
       "vaultBefore": "10003417360",
@@ -479,7 +490,7 @@
     },
     {
       "label": "Owner retains delayed exit during an assessment outage",
-      "signature": "4HXtEY5nfsNvNRBptYLSPB4ppv4vJKej2pg1xN7u8kfqVX12r28q4j6CECdU2guVUF1E7XcUbmdvAKQZEHG9TQ78",
+      "signature": "4wRbynpN3CvU1GghUoXUGb9TQvZDPs9BxXTaEkJPFvMTAXT1V47g1WuDjATuHXP39r2cdoZNBrvxSvrTRo1rDtwu",
       "clockUnix": 1800172871,
       "expected": null,
       "vaultBefore": "10003417360",
@@ -490,8 +501,52 @@
     },
     {
       "label": "Owner explicitly applies a delayed downgrade",
-      "signature": "2PE5hqFb5ARWDgjyUj9KU83YYeGGBEgsEfjzG4izFVTJpFQagqsLzWNrmxTtJFsXhdM1ioSvCQPuZcwVHfZQ1asR",
+      "signature": "bsoPNmpDeahNmXXSDPgABDLqfEKm8qkzY65JMaMA3k5Y716dgmc6gcq7FzcyUpSHKZ5p6BjbXUzwHcoth5nRxtn",
       "clockUnix": 1800172871,
+      "expected": null,
+      "vaultBefore": "9003417360",
+      "vaultAfter": "9003417360",
+      "recipientBefore": "102000000000",
+      "recipientAfter": "102000000000",
+      "result": "executed"
+    },
+    {
+      "label": "Initialize an old-layout vault",
+      "signature": "4wdPhEo3EYde9LTRsREvmHrh57d4ZkZR5qmgwi34JXCr7LAjFSC9MF59Epfyb58ARnLhoNmQZBjLsgS44JPEGx8D",
+      "clockUnix": 1800172871,
+      "expected": null,
+      "vaultBefore": "9003417360",
+      "vaultAfter": "9003417360",
+      "recipientBefore": "102000000000",
+      "recipientAfter": "102000000000",
+      "result": "executed"
+    },
+    {
+      "label": "Extend the old layout and schedule market rules",
+      "signature": "QMuq2CmCZVgXCzLKskWU6bL8e4rdLnhdwHc4iDQxog5s1zMSVmxPCPEPZjyGVM8PV6QRTQSW27zGGSVGavyEgva",
+      "clockUnix": 1800172871,
+      "expected": null,
+      "vaultBefore": "9003417360",
+      "vaultAfter": "9003417360",
+      "recipientBefore": "102000000000",
+      "recipientAfter": "102000000000",
+      "result": "executed"
+    },
+    {
+      "label": "A migration cannot activate a pending policy early",
+      "signature": "4YoQDztppux3DH1ThewaHJVN1Ao4ANJH9K3hZwQBFGGVG4zzzwhorVyn45kDdLaYQp4Ne5dEaodanKZcoEi4uoLG",
+      "clockUnix": 1800172871,
+      "expected": 6005,
+      "vaultBefore": "9003417360",
+      "vaultAfter": "9003417360",
+      "recipientBefore": "102000000000",
+      "recipientAfter": "102000000000",
+      "result": "rejected"
+    },
+    {
+      "label": "Activate the market policy through the original delay",
+      "signature": "3V9ZWkAa2cW1L5fe9Hb1cHedewpA8SGJEb2PUuWHd1UwtBfWNnB3Ffs1N7ogkyNKtUkZScfYfSsSbQEtemXAFyAe",
+      "clockUnix": 1800345671,
       "expected": null,
       "vaultBefore": "9003417360",
       "vaultAfter": "9003417360",

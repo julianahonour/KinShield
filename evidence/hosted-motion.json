@@ -1,0 +1,122 @@
+{
+  "baseURL": "https://kinshield-khaki.vercel.app",
+  "motion": [
+    {
+      "width": 1920,
+      "height": 900,
+      "matrices": [
+        "matrix(0.000646252, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "matrices": [
+        "matrix(0.000347982, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1280,
+      "height": 900,
+      "matrices": [
+        "matrix(0, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 1024,
+      "height": 900,
+      "matrices": [
+        "matrix(0.000599852, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 768,
+      "height": 900,
+      "matrices": [
+        "matrix(0, 0, 0, 1, 0, 0)",
+        "matrix(1, 0, 0, 1, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "matrices": [
+        "matrix(1, 0, 0, 0, 0, 0)",
+        "matrix(1, 0, 0, 0.798398, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 375,
+      "height": 844,
+      "matrices": [
+        "matrix(1, 0, 0, 0.000230191, 0, 0)",
+        "matrix(1, 0, 0, 0.766571, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 320,
+      "height": 844,
+      "matrices": [
+        "matrix(1, 0, 0, 0.000255997, 0, 0)",
+        "matrix(1, 0, 0, 0.766596, 0, 0)"
+      ],
+      "moved": true,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "adaptive": [
+    {
+      "width": 1920,
+      "initial": "matrix(0.52, 0, 0, 1, 0, 0)",
+      "escalated": "matrix(1, 0, 0, 1, 0, 0)",
+      "moved": true
+    },
+    {
+      "width": 1440,
+      "initial": "matrix(0.52, 0, 0, 1, 0, 0)",
+      "escalated": "matrix(1, 0, 0, 1, 0, 0)",
+      "moved": true
+    },
+    {
+      "width": 1280,
+      "initial": "matrix(0.52, 0, 0, 1, 0, 0)",
+      "escalated": "matrix(1, 0, 0, 1, 0, 0)",
+      "moved": true
+    },
+    {
+      "width": 768,
+      "initial": "matrix(0.52, 0, 0, 1, 0, 0)",
+      "escalated": "matrix(1, 0, 0, 1, 0, 0)",
+      "moved": true
+    },
+    {
+      "width": 390,
+      "initial": "matrix(0.52, 0, 0, 1, 0, 0)",
+      "escalated": "matrix(1, 0, 0, 1, 0, 0)",
+      "moved": true
+    }
+  ],
+  "reducedMotion": {
+    "hero": "none",
+    "paymentFlow": "none",
+    "adaptive": "0s"
+  }
+}

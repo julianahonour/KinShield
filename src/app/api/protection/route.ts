@@ -47,7 +47,12 @@ export async function POST(request: Request) {
   const key = signer();
   if (!program || !key) return reply({ error: "Market assessment service is unavailable." }, 503);
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return reply({ error: "Unexpected request origin." }, 403);
+  const localHost = request.headers.get("host");
+  const loopbackOrigin = network === "local" && localHost && /^(localhost|127\.0\.0\.1)(:\d{1,5})?$/.test(localHost)
+    ? `http://${localHost}` : null;
+  if (origin && origin !== new URL(request.url).origin && origin !== loopbackOrigin) {
+    return reply({ error: "Unexpected request origin." }, 403);
+  }
   const length = Number(request.headers.get("content-length"));
   if (!request.headers.get("content-type")?.startsWith("application/json") || length > 1024) {
     return reply({ error: "Invalid assessment request." }, 400);
