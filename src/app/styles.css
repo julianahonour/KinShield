@@ -34,7 +34,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 v
 a { color: inherit; text-underline-offset: .24em; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
-button:disabled { opacity: .65; cursor: default; }
+button:disabled { cursor: default; }
 :where(a, button, input, select, summary):focus-visible, dialog:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 :where(input, select) { caret-color: var(--forest); }
 img { display: block; max-width: 100%; }
