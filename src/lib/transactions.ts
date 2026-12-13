@@ -22,7 +22,18 @@ export const rpc = new Connection(
   {
     commitment: "confirmed",
     disableRetryOnRateLimit: true,
-    fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(12_000) }),
+    fetch: async (input, init) => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const response = await fetch(input, { ...init, signal: AbortSignal.timeout(8_000) });
+          if (attempt >= 2 || (response.status !== 429 && response.status < 500)) return response;
+          await response.body?.cancel();
+        } catch (failure) {
+          if (attempt >= 2) throw failure;
+        }
+        await new Promise(resolve => setTimeout(resolve, (attempt + 1) * 700));
+      }
+    },
   },
 );
 
@@ -108,16 +119,22 @@ export async function signAndSend(
 
   // Record the known signature before the network request, which can time out after delivery.
   onSubmitted(signature);
-  const submitted = await rpc.sendRawTransaction(output.signedTransaction, { preflightCommitment: "confirmed", maxRetries: 3 });
-  if (submitted !== signature) throw new Error("The RPC returned an unexpected signature. Check activity.");
+  try {
+    const submitted = await rpc.sendRawTransaction(output.signedTransaction, { preflightCommitment: "confirmed", maxRetries: 3 });
+    if (submitted !== signature) throw new Error("The RPC returned an unexpected signature. Check activity.");
+  } catch (failure) {
+    // An interrupted response can follow delivery. Look up the exact signed bytes' signature.
+    if (!(failure instanceof Error) || !/failed to fetch|timeout|429|fetch failed|network request|\b50[0234]\b/i.test(failure.message)) throw failure;
+  }
   for (let attempt = 0; attempt < 22; attempt++) {
-    const [status, height] = await Promise.all([rpc.getSignatureStatus(signature), rpc.getBlockHeight()]);
-    if (status.value?.err) throw new Error(displayError(status.value.err));
-    if (status.value?.confirmationStatus === "confirmed" || status.value?.confirmationStatus === "finalized") {
+    const status = await rpc.getSignatureStatus(signature).catch(() => null);
+    if (status?.value?.err) throw new Error(displayError(status.value.err));
+    if (status?.value?.confirmationStatus === "confirmed" || status?.value?.confirmationStatus === "finalized") {
       return signature;
     }
     // A processed record may still confirm after the transaction's blockhash has aged out.
-    if (!status.value && height > prepared.blockHeight) {
+    const height = status && !status.value && attempt % 3 === 0 ? await rpc.getBlockHeight().catch(() => null) : null;
+    if (height !== null && height > prepared.blockHeight) {
       throw new Error("The transaction expired before confirmation. Check activity before preparing another.");
     }
     await new Promise(resolve => setTimeout(resolve, 1200));

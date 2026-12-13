@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Clock3, Fingerprint, LockKeyhole, Wallet } from "lucide-react";
 import { Flow, FraudCounter, Walkthrough } from "../components/walkthrough";
 import { SolMarketPanel } from "../components/market-panels";
@@ -23,7 +22,7 @@ export default function Home() {
           <h1>Protect your loved ones before their money reaches a scammer.</h1>
           <p>Set your own crypto payment limits using independent CoinGecko prices. Solana can pause an unusual payment so someone you trust can review it before you send.</p>
           <div className="actions hero-actions">
-            <Link href="/app" className="button">Explore KinShield <ArrowUpRight size={19} aria-hidden="true" /></Link>
+            <a href="/app" className="button">Explore KinShield <ArrowUpRight size={19} aria-hidden="true" /></a>
             <a href="#demo" className="button button-quiet">Try the walkthrough <ArrowDown size={17} aria-hidden="true" /></a>
           </div>
           <div className="integration-line"><span>Solana authorization</span><span>CoinGecko market data</span></div>
@@ -72,7 +71,7 @@ export default function Home() {
         <div>
           <h2>You decide who helps. You decide when to send.</h2>
           <p>A trusted contact can approve or decline a request you share. Their approval covers the amount and destination you chose. You still sign to send.</p>
-          <Link className="source-link" href="/review">Open the trusted contact workspace <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <a className="source-link" href="/review">Open the trusted contact workspace <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
         <div className="role-comparison">
           <div><Wallet size={25} aria-hidden="true" /><strong>Account owner</strong><span>Sets rules, requests payments and signs settlement.</span></div>
@@ -85,7 +84,7 @@ export default function Home() {
     <section className="container section-space details-split">
       <div><h2>See the asset behind the symbol.</h2>
         <p>CoinGecko puts an independent reference value beside the payment. The mint inspector checks the exact address and shows the available pool liquidity and trading activity.</p>
-        <Link className="button button-quiet" href="/assets">Inspect a Solana mint <ArrowRight size={17} aria-hidden="true" /></Link>
+        <a className="button button-quiet" href="/assets">Inspect a Solana mint <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       <SolMarketPanel />
     </section>
@@ -93,7 +92,7 @@ export default function Home() {
     <section className="forest-section proof-section">
       <div className="container details-split">
         <div><h2>See what Solana actually enforced.</h2><p>Follow the records from a routine settlement to a rejected execution and the eventual authorized transfer.</p>
-          <Link href="/evidence" className="button button-light">Inspect proof <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
+          <a href="/evidence" className="button button-light">Inspect proof <ArrowUpRight size={18} aria-hidden="true" /></a></div>
         <ul className="proof-ticks">
           <li><Check size={22} aria-hidden="true" /><span>Routine settlement reconciles to the recipient balance.</span></li>
           <li><Check size={22} aria-hidden="true" /><span>A reviewed payment waits for the required approval.</span></li>
@@ -104,13 +103,13 @@ export default function Home() {
 
     <section className="container section-space faq-layout">
       <div><h2>Questions before you begin?</h2><p>KinShield is available for test SOL. The owner’s wallet remains required for settlement and for a delayed exit.</p>
-        <Link className="source-link" href="/security">Security, privacy and limits <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+        <a className="source-link" href="/security">Security, privacy and limits <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       <div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
 
     <section className="final-cta">
       <div className="container details-split"><h2>Put your own rules around the next payment.</h2>
-        <Link className="button" href="/app">Open the protected account app <ArrowUpRight size={19} aria-hidden="true" /></Link></div>
+        <a className="button" href="/app">Open the protected account app <ArrowUpRight size={19} aria-hidden="true" /></a></div>
     </section>
   </>;
 }

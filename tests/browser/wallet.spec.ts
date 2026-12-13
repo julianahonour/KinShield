@@ -65,7 +65,7 @@ test("separate owner and contact wallets authorize exact payments", async ({ bro
     if (!devnetPayer) throw new Error("A dedicated funded test-signer path is required.");
     const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(devnetPayer, "utf8"))));
     const funding = new Transaction().add(...[owner.publicKey, contact.publicKey, known, other].map((key, index) =>
-      SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: key, lamports: [120_000_000, 6_000_000, fundedRecipient, fundedRecipient][index] }),
+      SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: key, lamports: [100_000_000, 4_000_000, fundedRecipient, fundedRecipient][index] }),
     ));
     await sendAndConfirmTransaction(connection, funding, [payer], { commitment: "confirmed" });
   } else {
@@ -195,7 +195,7 @@ test("USD protection escalates a familiar payment and settles after separate rev
   const vault = vaultAddress(program, owner.publicKey);
   const fundedRecipient = 2_000_000;
   const accounts = [owner, contact, known];
-  const funding = [80_000_000, 4_000_000, fundedRecipient];
+  const funding = [34_000_000, 3_000_000, fundedRecipient];
   if (devnet) {
     expect(await connection.getGenesisHash()).toBe("EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG");
     const path = process.env.KINSHIELD_DEVNET_TEST_PAYER;

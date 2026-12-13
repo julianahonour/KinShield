@@ -42,15 +42,20 @@ test("asset inspector validates input and explains unavailable upstream data", a
 });
 
 test("responsive flow changes with scroll and stays stable for reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const flow = page.getByTestId("payment-flow");
+  const progress = () => flow.evaluate(el => el instanceof HTMLElement ? el.style.getPropertyValue("--payment-progress") : "");
+  await expect.poll(progress).not.toBe("");
   for (const width of [1920, 1440, 1280, 1024, 768, 390, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const dimensions = await page.evaluate(() => ({
       visible: document.documentElement.clientWidth, actual: document.documentElement.scrollWidth,
     }));
     expect(dimensions.actual).toBe(dimensions.visible);
-    const flow = page.getByTestId("payment-flow");
     await flow.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.91, behavior: "instant" }));
+    await expect.poll(progress).toBe("0");
     const before = await flow.locator(".flow-fill").evaluate(el => getComputedStyle(el).transform);
     await flow.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.32, behavior: "instant" }));
     await expect.poll(() => flow.locator(".flow-fill").evaluate(el => getComputedStyle(el).transform)).not.toBe(before);
