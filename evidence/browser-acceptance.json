@@ -1,0 +1,49 @@
+{
+  "hostedTarget": "https://kinshield-khaki.vercel.app",
+  "deploymentId": "dpl_CKeuzjGb9gv3c9akzJoaVSeqpCui",
+  "publicChromiumResults": [
+    {
+      "case": "public visitor can review both payment paths and inspect verifiable receipts",
+      "duration": "7.7s",
+      "status": "passed"
+    },
+    {
+      "case": "asset inspector validates input and explains unavailable upstream data",
+      "duration": "2.2s",
+      "status": "passed"
+    },
+    {
+      "case": "responsive flow changes with scroll and stays stable for reduced motion",
+      "duration": "7.6s",
+      "status": "passed"
+    },
+    {
+      "case": "key signed-out surfaces pass the WCAG smoke checks",
+      "duration": "33.0s",
+      "status": "passed"
+    },
+    {
+      "case": "large text persists and voice plays, stops and replays when a local voice is present",
+      "duration": "6.9s",
+      "status": "passed"
+    },
+    {
+      "case": "illustrative reference price switches the requirement at the USD threshold",
+      "duration": "3.7s",
+      "status": "passed"
+    },
+    {
+      "case": "live HNT inspection shows exposure and holder evidence with sources",
+      "duration": "13.0s",
+      "status": "passed"
+    }
+  ],
+  "localAdaptiveWallet": "passed, including assessment outage, contact review, assessment recording and exact settlement",
+  "hostedWallet": "incomplete after recorded RPC interruptions and insufficient devnet test balance for another complete run",
+  "nativeSpeech": "manual confirmation pending",
+  "finalDeploymentAccessibility": {
+    "deploymentId": "dpl_5D73UjAAvrkxiymUDDhMtyzpUCu2",
+    "status": "passed",
+    "scope": "six signed-out surfaces in Chromium"
+  }
+}

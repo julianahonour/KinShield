@@ -1,6 +1,6 @@
 {
   "target": "https://kinshield-khaki.vercel.app",
-  "recordedAt": "2026-12-13T09:35:48.443Z",
+  "recordedAt": "2026-12-13T15:05:14.043Z",
   "clientScriptsChecked": 16,
   "localStaticFilesChecked": 0,
   "checks": [
@@ -43,7 +43,7 @@
       "path": "/api/market",
       "status": 200,
       "availability": "fresh",
-      "pricedAt": 1797154496
+      "pricedAt": 1797174295
     },
     {
       "path": "/api/market?view=history",
@@ -76,7 +76,7 @@
       "path": "/api/market?view=evidence&mint=hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
       "status": 200,
       "holders": 10,
-      "holderPoints": 592,
+      "holderPoints": 588,
       "trades": 10
     },
     {

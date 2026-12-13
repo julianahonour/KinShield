@@ -1,0 +1,894 @@
+{
+  "environment": "Local LiteSVM. Clock advancement is controlled by the test. Signatures are local and have no public explorer.",
+  "program": "6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ",
+  "sha256": "9d5769583539fb038cda03c3024fd24a2705f865c8ff11c31f4444fd9ebbaefc",
+  "vault": "3bmHVMp9L1jzyAkQ6eZxU9LBJMn8AxHEs51P21BesAXH",
+  "accounts": {
+    "owner": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+    "contact": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+    "known": "DzfjqycsB2NtXDgCufCDP957mPkxfWiXAoHwqBswq3hM",
+    "newRecipient": "G76gugoYbpXs28oeJuwdD6f5rmVEktwTj6sgHvuvKXSZ",
+    "replacement": "2qAQuFpA6PKHh3Vn3y5AvWy94PEBTwtr9Mzay3spCcZf"
+  },
+  "policy": {
+    "paymentLimitLamports": "1000000000",
+    "dailyLimitLamports": "2000000000",
+    "cooldownSeconds": 60
+  },
+  "instructionsVerified": 47,
+  "finalVaultLamports": "8002790960",
+  "reports": [
+    {
+      "label": "Prefund a vault address before setup",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "4TJoJrZeYosjfDCPpXmZ6GoUCZgCbnTAekngSH8X7dqkXsDmAf6XUrPrxa37ckWsVTt9inUWgxWBbba7TYVzzmhH",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "0",
+      "vaultAfter": "500000",
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ]
+    },
+    {
+      "label": "Create protected account",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "PQFCA5JRuSAAyU35UiQGGeopALvzZUyoPVi5YC1eUYThYZJALgZduet1RQ6ChVcN9iTwh5W6PcS4tArdEMKcohf",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "500000",
+      "vaultAfter": "2790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 12766 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject a different invitation signer",
+      "signer": "G76gugoYbpXs28oeJuwdD6f5rmVEktwTj6sgHvuvKXSZ",
+      "signature": "2vJc6P4zKJPvakJqGJzhXffui3VQRGTDopuU1f2BA7HRYnq9kAuWEeosRBdUEsZKCcP5TVBEKR9oL3FDpwpeSZkj",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "vaultBefore": "2790960",
+      "vaultAfter": "2790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6116 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Reject the wrong invitation version",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "2ynfhwE8UtQYS4jSVgYjhXLNayXziKTDSiBkgLCkcR67Ecod5UqSHnUeXdHNiDVAfCrkRjduwY9bCwusFbWRhyWo",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6008,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6008 } }",
+      "vaultBefore": "2790960",
+      "vaultAfter": "2790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6128 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1778"
+      ]
+    },
+    {
+      "label": "Accept trusted role",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "6479sjtBXgs171NAtWKcJfryLY9fJ1fQtLrW92bs4AbnvBPm7rxJPZKwKRtzp6GETzKSmn8qsUve6nUYMCF6vLAv",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "2790960",
+      "vaultAfter": "2790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6761 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject repeated acceptance",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "5mjvG3525nws9MXqVRVjcHUwKcy21MuohGRwf3adp6KTuxpKXT6Rh4JVuyxjpP5g3wHGo2sYZj2Rfq85wxsakX9",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6007,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6007 } }",
+      "vaultBefore": "2790960",
+      "vaultAfter": "2790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6132 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    },
+    {
+      "label": "Deposit test SOL",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "3idUNP8Xx1G7tg9XgRk4vke9mJ6G6FLmfS3KgCCjDrBwA86NmbNYPEE5x9LRCj1c1s9X2ZcZBFhtR6DuD2FAHkuZ",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "2790960",
+      "vaultAfter": "13002790960",
+      "logs": [
+        "Program 11111111111111111111111111111111 invoke [1]",
+        "Program 11111111111111111111111111111111 success"
+      ]
+    },
+    {
+      "label": "Contact cannot create a payment",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "3BzME7d6QmKxQ7kRuGT8S1maPv5NJYj71ahpLYiZ3pMqQj6PtNhxbd5wv9hjLqbRMXxifZk5gczQFm5ruo2y2HmG",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "13002790960",
+      "vaultAfter": "13002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6655 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Insufficient protected balance",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "dWKXE8y6kMW4qAB3F2cBW3dUPiVTtSCbpVTrjFaAXdL6s9ohypDo2UJJxT9x2JJYUtQCjPBPR2oZ3X9SwFyKtHp",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6009,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6009 } }",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "13002790960",
+      "vaultAfter": "13002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 7120 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1779"
+      ]
+    },
+    {
+      "label": "Create routine payment",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "b88XBsreAhiuhvCX1vXELZm5F3Vn7i6hGnoT8Bk4ySJBiG54La4GLnpZbZfdiVCMSUY1QUDeTtaB26dYcVRfuGY",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "13002790960",
+      "vaultAfter": "13002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 17380 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject a different destination",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "4ggoBhbxJdSySvuvpP2qp3W19wunyxKXsEi8ZQEGoWCmjnSUL7q7ByM4qiwcs3Jvrr9KLxUwGRwTWubSnDpwaaTV",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6000,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6000 } }",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "13002790960",
+      "vaultAfter": "13002790960",
+      "observedRecipient": "G76gugoYbpXs28oeJuwdD6f5rmVEktwTj6sgHvuvKXSZ",
+      "recipientBefore": "19999995000",
+      "recipientAfter": "19999995000",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9806 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1770"
+      ]
+    },
+    {
+      "label": "Settle routine payment",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "3QshvY9s1ZznkAEFnPMkGBCo7Hr5sM3Wj7qvbedc8qgpEqMa219EASM8WBo3oUYcE9w91bL3MHHdr69jPhmh6TRd",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "13002790960",
+      "vaultAfter": "12002790960",
+      "observedRecipient": "DzfjqycsB2NtXDgCufCDP957mPkxfWiXAoHwqBswq3hM",
+      "recipientBefore": "20000000000",
+      "recipientAfter": "21000000000",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 11375 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject second execution of routine payment",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5Ck4hz9JPUkXA3v7zNRGkLatzxoBuPgHd9nBMBaWESLqQ9nzdoxBcoFbxqvJRg1X86gCgFkrKMkA1fdeRQxMRqhR",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6007,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6007 } }",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "observedRecipient": "DzfjqycsB2NtXDgCufCDP957mPkxfWiXAoHwqBswq3hM",
+      "recipientBefore": "21000000000",
+      "recipientAfter": "21000000000",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9750 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    },
+    {
+      "label": "Reject previously used request ID",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5vuvnew1uWhopKrbnbAH4MJHUdjhFy6SHuqdtxJeSnpF59xT9twaGt6Zr1pTXMnNboj2kbWFT12JS7Y8wnMnvd5x",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6003,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6003 } }",
+      "request": "DFaAsokAYkveDHUbGrKStNY8cfvoY6YGq88UJhjXZZEC",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6672 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1773"
+      ]
+    },
+    {
+      "label": "Create a payment above the per-payment limit",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "3zKg7DXsbqacC6zJ3VjzkZpy9drze4c6UXsCBxCzh8CUP5ZMNMgb1roUzPkZy3B7yNZRSuQUsUZQVo9Uzskj6tMK",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 15866 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject settlement without review",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "2jceaqEPK5VD1EdS7cCty3vB4zahaR6YurLZ4Q8ah4SBKnmKk9ZqLJUEWM18mfU1RDP7us2eT8mfMw5bz2rLS92w",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6004,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6004 } }",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "observedRecipient": "G76gugoYbpXs28oeJuwdD6f5rmVEktwTj6sgHvuvKXSZ",
+      "recipientBefore": "19999995000",
+      "recipientAfter": "19999995000",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8324 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1774"
+      ]
+    },
+    {
+      "label": "Reject owner acting as reviewer",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "2Ath38qvQAGKC4kTmSfL43cUcK3eamMsi1YmRVEdJfWfiKcC48BoY7q6gqzcyyB8rMEbGEATbKnLCm7B9nFhEg5R",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8116 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Record trusted contact approval",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "341DNXn5YjBkbBhiuUM7CTeqJ5ghCi9okSAbkMuQ2Z9xYYBg1wwYT7b4qCvbAbSEyh9sAYg6n64EjoTrKtHkbPAm",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8440 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject repeated approval of the same request",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "2FSK8yRoowYDJXFGMcfKkzwDC9suzVpnm9BBpXKDCnLjqgA8WHkfthqwTtRe8MECyu28LrsFakenMC2SsaS8ckUH",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6003,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6003 } }",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8129 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1773"
+      ]
+    },
+    {
+      "label": "Reject contact settlement",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "2Tfh7amFxSuNfJuXWsNnzE6Tc5tZ2B3ukr4MWfpyCuvjGLRXqvcjJYu7o4hiMrVzefJ5HigNtG4Pxzkp4worm8Qh",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8291 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Reject settlement before cooling-off",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "2gYG6BUinnev45UZ7ZwFgh5xTuh3xkjLx54LtVBSEk84YGNWyq3koVUHHUSSD3LpNmuzLJK1fF3eF1jDHZ2rUVrV",
+      "clockUnix": "1800000000",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6005,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6005 } }",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "12002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8324 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1775"
+      ]
+    },
+    {
+      "label": "Settle approved payment after cooling-off",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5KkrM4PtnJGDJP1njtaV3RB3nG2ZbmhJ6zZGsSgwh5naLUD1JBcDcZmTKCMpgVSsvdP1uJBZshcQnvhngGRK2hSy",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "4D2DR7rSjoBr3SNgjZEw8AqGcvNTZGDT8FBxWHDrBATD",
+      "vaultBefore": "12002790960",
+      "vaultAfter": "10002790960",
+      "observedRecipient": "G76gugoYbpXs28oeJuwdD6f5rmVEktwTj6sgHvuvKXSZ",
+      "recipientBefore": "19999995000",
+      "recipientAfter": "21999995000",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9170 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Queue first routine payment against remaining allowance",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "3SfmPpzAJYPheznxRpehqRL5HQHtJ3qXuGjdXumsEkPhEGrmMD4zD86zXLmnz9cTgAJoJm5ycH9VdQsfDwYsk7sg",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "9wQgZzWLzyigcPyT3WLdZt8QfZtV5ncdkEmrPb9qwGK1",
+      "vaultBefore": "10002790960",
+      "vaultAfter": "10002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 15880 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Queue another payment against the same allowance",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "4FgToQbie5pXxk8LDZra69oHKzW1USCRPp4h1FeXm6qWKwh9hvfWkU9c5LxjhFAnxrC7AhmuArjLcsn7HBuaGorH",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "AZQxG4uZtA71JtfgarZs4ZxgC9QKgW47wNhVoQkRCuEy",
+      "vaultBefore": "10002790960",
+      "vaultAfter": "10002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 18880 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Consume remaining routine allowance",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5X3MGJPPdkvJq9GJXprp9QykHXzcUQDU33vkeoFgftt6cKU2izAhDqpy8SYcvBimC1DxstkoPAQHD8LTcSvjUeEj",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "9wQgZzWLzyigcPyT3WLdZt8QfZtV5ncdkEmrPb9qwGK1",
+      "vaultBefore": "10002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 9875 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject spending over daily routine allowance",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "b48JR5KWvK8kYKczKvrfLBuy9ub68ZHjBH2ZeYz5uxprKw8ZfyJ8yUK1JeGXqe4GtRDaH8yLHgZbrUnDsf7F3JL",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6010,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6010 } }",
+      "request": "AZQxG4uZtA71JtfgarZs4ZxgC9QKgW47wNhVoQkRCuEy",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 11365 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x177a"
+      ]
+    },
+    {
+      "label": "Above remaining daily allowance requires review",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "2BjLKQckCwEHy1VY9CkYF9aQjEaSWxNq4MhKuHdcj8m86m67FnTiN4fgi5va5w7Q9rYiHTVF6UKr1r4W7JyQS2i9",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "AP6M4xDFBwmpQqUGHXsbSDtc6Q2HHMtJhGyG7Freh23p",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 21893 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Decline the request",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "28TDoUhX88AA9DqJg5UsJX93wrq4TUif4SzGMfh1wSjUWm8vL99sBcnpB8ou8L3B4W2y5yGPnxVeTT51ePekikN9",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "AP6M4xDFBwmpQqUGHXsbSDtc6Q2HHMtJhGyG7Freh23p",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 14443 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Rejected after decline",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "4hC5bzerzxmGmHAeFdU1b4Dh9vvq3ervKGK4vUgnFxhMYynSZTK7s5ApJVrxxn8uSgqL3RSspLCqsKrKoTYQVYc7",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6007,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6007 } }",
+      "request": "AP6M4xDFBwmpQqUGHXsbSDtc6Q2HHMtJhGyG7Freh23p",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 14250 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    },
+    {
+      "label": "A new recipient requires review below the limit",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5NVAm9yHe2S4maZcJocgJXsS8mhfa3pcNQVxCU6vH9tzVRQEEiVt1fNtQSHYqhwYYs2XoZ695nCMhh5v7JmFeAFr",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "3TtFv8MnyUEoJQCCsiW5fdAuDLuu2z4LdDbw5YUPG3P7",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 15866 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Cancel the request as owner",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "2v8Quxf1xXonSwWg3CemTQkvQupwHUYYoGeT5ZtxBb5VCDELesBqC5S84CQDkcdMz8PARMgBGw9UYyiHMBLtPzER",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "3TtFv8MnyUEoJQCCsiW5fdAuDLuu2z4LdDbw5YUPG3P7",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8400 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Rejected after cancellation",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5ZeA19VcYB9ZNBZ9e1kUraYfyoPG7NB5dB3Z2AZQxNt2ZhRSd2dukunS6R49bmvWaXL2sthPPdVPQdcoCRKSjsKH",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6007,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6007 } }",
+      "request": "3TtFv8MnyUEoJQCCsiW5fdAuDLuu2z4LdDbw5YUPG3P7",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8250 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1777"
+      ]
+    },
+    {
+      "label": "Reject a contact policy change",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "4NwhjhQCMVMFiQ5nEanZ7PZHCJCLSEbJ6YDCsNkQnUxHv9eWfdyXQxLwu3Yny6xhSq2h6Ci3i2zsDJLvQAkKKKz9",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6233 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Schedule change to limits and contact",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "47JtxnWp7N7bYbr1F5tKHxXJmSvUY6r6pHy3VhwiTaFnddWi9QUfCv5za8FWfuYRgwszQwxLqBm1PQxyqyV36xbu",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 7032 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject early policy change",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "3FSxp4vtPpBZ2nHZFXc87aLdUBYHwrYaL2mpkcx9uvBGtsvkRmJ2wr7ge3iGfpmBFufZNs1mBJmYo6QwFoCFQie4",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6005,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6005 } }",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6130 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1775"
+      ]
+    },
+    {
+      "label": "Reject contact-controlled exit",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "3dmh8nCSQMypmdKksR41Tt15o3oY7hosSMG66WDwZXE1CF5gxG34mcxfUXRFm3AG6VPwViiSpdxPCe5Fh1G2gH6Z",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6126 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Schedule exact owner exit amount",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "36Nj5vfPxVtxNxCuDujSmL5xsBpXkP4gcrPkvrkHLh9sPENphpFzLmTkZQ2pPSvPRSMkpyTZL9k7ZfTR2QAEpxZ4",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 7224 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Contact cannot execute the owner's scheduled exit",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "41YJurUQNFBDc2j2hqhyU2616cjc1Pbpzg1Vq5Xemh5WBMWDXtZe1mv5YpDJtyhEQvTLV32s2Tt6xpeBxftXfY5J",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "observedRecipient": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "recipientBefore": "6986639040",
+      "recipientAfter": "6986639040",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6118 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Reject early owner exit",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "4jGknXTrYvcBiX9e2FGRBBuHXSiUJAUJ3RswgMPqv7pvPi55H9QuTqGCY8AnYLPsqUGx29bio1TJEux7sX8P7ZsB",
+      "clockUnix": "1800000060",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6005,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6005 } }",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "9002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6133 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1775"
+      ]
+    },
+    {
+      "label": "Execute owner exit after 48 hours",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5rMu7YhRq2YhHMXCZKKL9Qb82Pxm3Hpv3Tini5pRoc4pQ9LGXgY172V4kQFsJYcumxuQBuipJ9j78ccaix5NC5b4",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "9002790960",
+      "vaultAfter": "8002790960",
+      "observedRecipient": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "recipientBefore": "6986634040",
+      "recipientAfter": "7986629040",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 7309 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject replay of owner exit",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "5BnnosLekJcuFkzoUhXx6UpGC1YtAceH4ArxWB8cjx8gmUtHqDhD2kJNneUYvQseKPFuWmGEkno8CFazHsuC3CGK",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6003,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6003 } }",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6131 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1773"
+      ]
+    },
+    {
+      "label": "Apply replacement policy after 48 hours",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "SCCxWTsFnzaLJQjcLJsc8bRWAzyQVAKEWpSGeRBxtS3NWZDJaV8zQTq6hYjR7RTK6TdTPyBJKPTqgaFtecT2XQo",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6801 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject settlement under superseded policy",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "3EzcBRjUb4ptj7v7BEXo3S3uww5BMZD4zZVoHe2CTwsN6cgVC9cRGU4XpV4r6MtsaMZ6Hfa4feZ1PkYXkPD3QF4m",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6008,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6008 } }",
+      "request": "AZQxG4uZtA71JtfgarZs4ZxgC9QKgW47wNhVoQkRCuEy",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 11255 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1778"
+      ]
+    },
+    {
+      "label": "Former contact cannot consent to replacement",
+      "signer": "9sNgWJ4aukyL5khkHuyp8gcmxMQcWDSj63KZbTqrEyT2",
+      "signature": "65FQEojBZvac9JUMz22uxNdaCcH9gJVxWuo7tYMa9h9q8sdnub8kup5ZqdLwfjrdaSwJ2ppZPNJbrWBsjyLEXmR2",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6001,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6001 } }",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6118 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1771"
+      ]
+    },
+    {
+      "label": "Replacement contact consents",
+      "signer": "2qAQuFpA6PKHh3Vn3y5AvWy94PEBTwtr9Mzay3spCcZf",
+      "signature": "44k57N314oxEPFwFR6gWfyMGFcYjmtMfTL8AA7W3ppwCZTMVhQAPmjqCDuRUhR3mvxqYeyshAhU937vmTEDJ2UnM",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 6763 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Create new-version routine request",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "2dpU8KpEub4qmz7yfcDPLbQ24mUCsQNhiQ9SCSynP3FuEo3ydm8GwKEMUSMJ6cJ2mp6YUasnATSsrEYoK2eATooi",
+      "clockUnix": "1800172860",
+      "runtimeSlot": "0",
+      "status": "executed",
+      "outcome": "success",
+      "request": "vBvXBLcULT8BAPZufDL5hGmag5xnHyorKeRCXpVgQa4",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 15883 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ success"
+      ]
+    },
+    {
+      "label": "Reject settlement after request expires",
+      "signer": "H4Qci73rvERweZxUmMEV4kwioKQHnapNRozwzajvDYuB",
+      "signature": "4L5MyruxjSVPDkL9FJ7hQXwHxzmmb1rk6TF3En8Upky55rRnhdAMA8xCaRgpA7K8ubtyBWeanMehBYpgpk2pHu2g",
+      "clockUnix": "1800777660",
+      "runtimeSlot": "0",
+      "status": "rejected",
+      "expectedCode": 6006,
+      "outcome": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 6006 } }",
+      "request": "vBvXBLcULT8BAPZufDL5hGmag5xnHyorKeRCXpVgQa4",
+      "vaultBefore": "8002790960",
+      "vaultAfter": "8002790960",
+      "logs": [
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ invoke [1]",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ consumed 8260 of 200000 compute units",
+        "Program 6xorMR7yNcc7atYUgyaMoGiWdXiEB8AThbsX4Asv76ZQ failed: custom program error: 0x1776"
+      ]
+    }
+  ]
+}

@@ -1,13 +1,17 @@
 # Pre-demo product review
 
-KinShield is available for devnet test funds. Public URL and deployment verification are recorded below after inspection. Promotional production requires explicit product acceptance.
+KinShield is available for devnet test funds. The original and adaptive Solana mechanisms have signed public evidence. The final hosted two-wallet run remains incomplete. Promotional production requires explicit product acceptance.
 
 ## Product access
 
 | Item | Value |
 | --- | --- |
+| Public application | [kinshield-khaki.vercel.app](https://kinshield-khaki.vercel.app) |
+| Vercel deployment | `dpl_5D73UjAAvrkxiymUDDhMtyzpUCu2` |
+| Deployed source | `94c0aea5d1cf518bd50067d53549ad62ecaf0e3a` |
 | Source | [julianahonour/KinShield](https://github.com/julianahonour/KinShield/tree/development/adaptive-protection) |
-| Local browser | [http://localhost:3000](http://localhost:3000) after `npm run dev` |
+| Local browser | [http://127.0.0.1:3104](http://127.0.0.1:3104) during verification |
+| Local startup | Configure the test environment and start the validator, then run `npm run dev -- --hostname 127.0.0.1 --port 3000` |
 | Public network | Solana devnet |
 | Public program | `C9nBhqezbcGNpyvuatn81NJGDVnYPYsKW5M5edFFDSzx` |
 | Local setup and roles | [Deployment runbook](DEPLOYMENT.md) |
@@ -43,9 +47,9 @@ KinShield is available for devnet test funds. Public URL and deployment verifica
 
 ## Evidence and operational limits
 
-- [Original runtime](../evidence/local-runtime.json), [adaptive runtime](../evidence/local-adaptive-runtime.json) and [local v3 live-price RPC](../evidence/local-v3-adaptive-rpc.json) are local proof.
+- [Original runtime regression](../evidence/local-regression-runtime.json), [adaptive runtime](../evidence/local-adaptive-runtime.json) and [local v3 live-price RPC](../evidence/local-v3-adaptive-rpc.json) are local proof.
 - [Original devnet receipts](../evidence/devnet.json) and [adaptive devnet receipts](../evidence/devnet-adaptive.json) include confirmed transfers and recorded program rejections.
-- Initial devnet upload and deployment spent 0.304044975 test SOL. Program and ProgramData rent account for 0.303419975 SOL of that total. [Deployment record](../evidence/devnet-deployment.json).
+- Initial devnet upload and deployment spent 0.304044975 test SOL. The dedicated payer had 0.0120987 devnet SOL at finalized slot `532659465` after the proof and browser attempts. Program and ProgramData rent account for 0.303419975 SOL of that total. [Deployment record](../evidence/devnet-deployment.json).
 - [API capabilities](API_CAPABILITIES.md) distinguish what was called from what the product uses. The signer, provider and chain have distinct trust responsibilities. [Protocol](ATTESTATION_PROTOCOL.md).
 - The npm audit returned zero findings after the Jayson correction. Audit results are limited to the queried advisories. The program retains a devnet upgrade authority and has no independent security audit.
 
@@ -54,3 +58,13 @@ KinShield is available for devnet test funds. Public URL and deployment verifica
 Use a Chromium or Safari session with an installed local voice and active sound output. Open the home walkthrough, use Tab to reach **Listen to explanation**, and activate it. Confirm the explanation is audible and corresponds to the selected route. Use **Stop playback** and **Replay explanation**. Resize to phone width, turn on large text, and complete the same actions with keyboard or device accessibility controls. Automatic tests stub the speech API and do not confirm audible output.
 
 Commercial hypotheses, participant interviews, background monitoring and production-grade key custody remain unvalidated. The product runs on devnet. Demo production remains gated.
+
+## Hosted verification and acceptance status
+
+The production app and exact source revision are recorded in the [hosted deployment record](../evidence/hosted-deployment.json). The production HTTP and credential checks cover the public routes, market endpoints, current signer configuration and served JavaScript. The [hosted attestation check](../evidence/hosted-attestation.json) independently verified the Ed25519 signature and binding to the exact amount. The browser measured both payment-flow motion and the illustrative threshold transition across the required viewports. [HTTP evidence](../evidence/hosted-web.json) · [Motion evidence](../evidence/hosted-motion.json) · [Browser acceptance](../evidence/browser-acceptance.json) · [RPC fallback checks](../evidence/hosted-devnet-rpc.json)
+
+Ten unit tests, 47 original runtime checks and 50 adaptive runtime checks passed. Seven public Chromium cases passed before the contrast-only refinement. The WCAG smoke suite then passed on the exact published release with the contrast correction. [GitHub verification run](https://github.com/julianahonour/KinShield/actions/runs/49125317774).
+
+The local browser completed owner setup, an assessment outage, contact consent, a USD escalation, unchanged refresh and exact settlement. Hosted signed browser attempts reached protected account setup and contact approval. Public RPC timeouts and rate limits interrupted completion. The application retries the same signed bytes and can use a bounded same-origin devnet RPC fallback. The payer balance is below a fresh hosted test allocation and a devnet airdrop request returned HTTP 410. The [signed devnet evidence](../evidence/devnet-adaptive.json) independently covers the on-chain market, approval, cooling-off and settlement cases. The hosted workflow remains an open acceptance item.
+
+Additional work includes manual audible playback and evaluation with target households. A persistent monitoring worker and production WebSocket processing remain outside the implemented browser refresh model. Mainnet and SPL custody are outside this devnet release. No final product approval has been requested.
