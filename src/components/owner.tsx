@@ -13,7 +13,7 @@ import {
 import { displayError, network, programId, rpc, simulate, transactionLink, verifyNetwork } from "../lib/transactions";
 import { QuoteDetail, useQuote } from "./market-panels";
 import { marketTime } from "../lib/market-types";
-import { fetchAssessment, materialChange, usdMicros, usdText } from "../lib/protection";
+import { fetchAssessment, materialChange, usdMicros, usdText, validateHostedVerifier } from "../lib/protection";
 import { MarketSettings, MarketTimeline, SignedAssessment } from "./protection-detail";
 import { RecipientContext } from "./recipient-context";
 import { Voice } from "./voice";
@@ -51,16 +51,16 @@ function PolicyFields({ policy }: { policy?: Policy }) {
 }
 
 function PolicySummary({ policy }: { policy: Policy }) {
-  return <dl className="data-grid">
+  return <><dl className="data-grid">
     <div><dt>Known recipient</dt><dd className="address">{policy.knownRecipient.toBase58()}</dd></div>
     <div><dt>Trusted contact</dt><dd className="address">{policy.contact.toBase58()}</dd></div>
     <div><dt>Per payment</dt><dd>{formatSol(policy.paymentLimit)} SOL</dd></div>
     <div><dt>Daily routine allowance</dt><dd>{formatSol(policy.dailyLimit)} SOL</dd></div>
     <div><dt>Cooling-off period</dt><dd>{policy.cooldownSeconds ? `${policy.cooldownSeconds / 60} minutes` : "None"}</dd></div>
-  </dl>;
+  </dl><p>The daily routine allowance resets at 00:00 UTC. Requests that need review do not spend this routine allowance.</p></>;
 }
 
-function MarketFields({ rules, verifier }: { rules?: MarketRules | null; verifier: string }) {
+function MarketFields({ rules, verifier, verifierStatus }: { rules?: MarketRules | null; verifier: string; verifierStatus: "loading" | "ready" | "unavailable" | "network-mismatch" }) {
   return <details open={Boolean(rules)}>
     <summary>Optional USD protection</summary>
     <p>A payment above your USD limit needs trusted review even if it fits your SOL limits. If fresh evidence is unavailable, payments wait. Your scheduled owner return still works.</p>
@@ -72,7 +72,13 @@ function MarketFields({ rules, verifier }: { rules?: MarketRules | null; verifie
     <label>Maximum quote age (seconds)<input name="maxAge" type="number" min="30" max="300" step="1" defaultValue={rules?.maxAge ?? 180} /></label>
     <label>Assessment verifier address<input name="verifier" maxLength={44} spellCheck={false}
       defaultValue={rules?.verifier.toBase58()} placeholder={verifier || "Enter the service's public key"} /></label>
-    <p>KinShield’s service signs market evidence using this key. The verifier cannot move your funds. A key change takes 48 hours.</p>
+    {verifierStatus === "loading" && <p role="status">Checking the hosted market assessment service…</p>}
+    {verifierStatus === "unavailable" && <p role="alert">The hosted market assessment signer is not configured or could not be reached. USD protection cannot be enabled until it is available.</p>}
+    {verifierStatus === "network-mismatch" && <p role="alert">The hosted assessment service is configured for another Solana network. Check your selected network before enabling USD protection.</p>}
+    {verifierStatus === "ready" && verifier && <p>Hosted verifier for this network: <code className="address">{verifier}</code>. KinShield signs market evidence with this key. It cannot move your funds. If an existing account has another verifier, enter this address to schedule a change; the current setting remains active during the 48-hour delay.</p>}
+    {rules && verifierStatus === "ready" && verifier && rules.verifier.toBase58() !== verifier && <p role="alert">
+      This account’s verifier differs from the hosted signer. Fresh USD assessments will be rejected until you enter the hosted address above and authorize the scheduled policy change. The existing setting stays active until the 48-hour delay ends; after it applies, cancel requests created under the old policy and prepare new ones.
+    </p>}
   </details>;
 }
 
@@ -103,14 +109,24 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
   const [simulating, setSimulating] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [verifier, setVerifier] = useState("");
+  const [verifierStatus, setVerifierStatus] = useState<"loading" | "ready" | "unavailable" | "network-mismatch">("loading");
   const activityLabels = useRef(new Map<string, string>());
   const privateLabelKey = "kinshield-recipient-labels-" + vaultKey;
   const { quote } = useQuote();
 
   useEffect(() => {
-    fetch("/api/protection").then(response => response.ok ? response.json() : null)
-      .then(value => { if (value?.verifier && value.network === network) setVerifier(value.verifier); })
-      .catch(() => {});
+    let live = true;
+    fetch("/api/protection", { cache: "no-store", signal: AbortSignal.timeout(8_000) }).then(async response => {
+      if (!response.ok) throw new Error("unavailable");
+      return response.json();
+    }).then(value => {
+      if (!live) return;
+      if (value?.network !== network) { setVerifierStatus("network-mismatch"); return; }
+      if (typeof value?.verifier !== "string" || !value.verifier) { setVerifierStatus("unavailable"); return; }
+      setVerifier(value.verifier);
+      setVerifierStatus("ready");
+    }).catch(() => { if (live) setVerifierStatus("unavailable"); });
+    return () => { live = false; };
   }, []);
 
   useEffect(() => {
@@ -205,6 +221,9 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
       const usd = String(form.get("usdLimit") ?? "").trim();
       let market: MarketRules | null = null;
       if (usd) {
+        if (verifierStatus === "loading") throw new Error("Wait while KinShield checks the hosted assessment verifier.");
+        if (verifierStatus === "unavailable") throw new Error("The hosted market assessment signer is unavailable. USD protection cannot be enabled until its verifier is confirmed.");
+        if (verifierStatus === "network-mismatch") throw new Error("The hosted market assessment service is configured for another Solana network. Select the matching network before enabling USD protection.");
         const usdLimit = /^\d+(?:\.\d{1,2})?$/.test(usd) && usdMicros(usd);
         const percentage = String(form.get("changePercent") ?? "");
         const [whole, fraction = ""] = percentage.split(".");
@@ -216,7 +235,12 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
         }
         market = {
           usdLimit, maxAge, changeBps, network: network === "local" ? 1 : 2,
-          verifier: walletAddress(String(form.get("verifier") ?? "").trim() || verifier),
+          verifier: validateHostedVerifier(
+            String(form.get("verifier") ?? "").trim() || verifier,
+            verifier || null,
+            network,
+            network,
+          ),
         };
       }
       const action: Action = mode === "initialize"
@@ -384,7 +408,7 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
       <p>Use your connected wallet to create a separate account. Test SOL placed in this account follows the rules you choose here. Your trusted contact accepts separately and can review a payment you share.</p>
       <form className="form-stack" onSubmit={event => configure(event, "initialize")}>
         <PolicyFields />
-        <MarketFields verifier={verifier} />
+        <MarketFields verifier={verifier} verifierStatus={verifierStatus} />
         <label className="check-label"><input type="checkbox" required />I am creating an experimental test account. I understand that returning funds to my connected wallet takes 48 hours and requires access to my owner wallet.</label>
         <button className="button" disabled={auth.busy}>Review account setup <ArrowRight size={17} aria-hidden="true" /></button>
       </form>
@@ -446,7 +470,7 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
               </div>
             </> : <form className="form-stack" onSubmit={event => configure(event, "schedulePolicy")}>
               <PolicyFields key={String(state.vault.version)} policy={state.vault.policy} />
-              <MarketFields key={`market-${state.vault.version}`} rules={state.vault.market} verifier={verifier} />
+              <MarketFields key={`market-${state.vault.version}`} rules={state.vault.market} verifier={verifier} verifierStatus={verifierStatus} />
               <button className="button" disabled={auth.busy || Boolean(loadError)}>Review policy change</button>
             </form>}
           </details>
@@ -482,6 +506,9 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
               {(status === "Awaiting review" || status === "Cooling off") && <small className="request-time">
                 Earliest settlement {marketTime(item.executeAfter * 1000)}.
                 {estimatedNow != null && item.executeAfter > estimatedNow && <> Approximately {Math.ceil((item.executeAfter - estimatedNow) / 60)} min remaining.</>}
+              </small>}
+              {item.review && item.version === state.vault.version && <small className="request-time">
+                The wait starts when this request is created. A material market change can start it again. Trusted approval remains required; if approval arrives after the end time, no additional wait is added. You must still sign after fresh checks pass.
               </small>}
             </div>
             <div className="request-controls"><span className="tag">{status}</span>

@@ -151,3 +151,15 @@ Wallet PnL is deferred because it adds no necessary evidence to the payment deci
 
 
 The clarity release explains who controls the money, which funds the account protects, and what to do when a payment needs review. The preview returned a live CoinGecko Pro quote and passed the WCAG smoke check. Browser checks covered 320–1440 CSS pixels. At 320–768 px, the receipt remained below the photograph. The 38 historical signed cases and 11 recorded rejections each have a single accessible counter value. The previously verified 12 hosted receipts are a separate evidence set. [Desktop homepage](../evidence/screenshots/restored/hero-desktop.webp) · [Mobile homepage](../evidence/screenshots/restored/hero-mobile.webp)
+
+## Urgent release hardening
+
+The owner workspace now validates an enabled USD policy against the hosted assessment signer and selected network before preparing account setup or a policy change. Missing service configuration, network mismatch, malformed keys and a different verifier produce separate explanations. Existing verifier values remain unchanged until the owner explicitly schedules and applies the delayed policy change. The assessment endpoint remains fail-closed, and the program was not changed.
+
+Trusted-contact review state refreshes on opening, tab focus/return, before simulation, and again immediately before the wallet-signing handoff. The second refresh invalidates a prepared decision if request amount, recipient, request state, policy, contact eligibility, waiting time or market generation/evidence has changed. Old requests do not reconstruct review reasons from current settings; the interface says when an immutable original reason was not stored.
+
+Waiting periods start when a reviewed request is created. Recording a material market reassessment can start the configured period again. Trusted-contact approval remains required. If approval arrives after the recorded wait ends, the program allows immediate settlement eligibility once the other checks pass; the owner must still sign settlement. Daily routine allowance resets at 00:00 UTC.
+
+CoinGecko holder, metadata, holder-count history and trade sources now show separate retrieval times and fresh, stale or unavailable states. The observer gateway has a bearer-protected health response, and the public health endpoint uses bounded cached RPC, price, signer-configuration and gateway checks without exposing secrets. Production still has no persistent worker or gateway configured; the product makes no claim of hosted background monitoring or alerts. Browser refresh and mandatory fresh pre-settlement assessment remain the fallback.
+
+Canonical USDC protected custody remains deferred. Native SOL is the only protected settlement asset. Voice controls have browser coverage but audible playback still needs the manual device check documented above. The release MP4 and English captions are available at [the public demo release](https://github.com/julianahonour/KinShield/releases/tag/kinshield-demo-2026).

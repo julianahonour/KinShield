@@ -40,6 +40,7 @@ const faqs = [
   ["Do I need a crypto wallet?", "You can use the public calculator, token checker and recorded examples without a wallet. Creating and using a protected account requires a compatible Solana wallet."],
   ["Can my trusted contact take my money?", "Your trusted contact can approve or decline an applicable request. You authorize the payment from your own wallet. Your contact cannot withdraw your protected funds."],
   ["What happens if my payment exceeds my spending limit?", "Your protection rules can require additional review before the payment is ready to send. Your recipient rules and any required waiting period still apply."],
+  ["When does a waiting period begin?", "It begins when a reviewed payment is created. If your trusted contact approves after the wait has ended, there is no extra wait. A material market reassessment can restart the wait. The owner still signs the payment after all current checks pass."],
   ["Can I cancel a payment?", "Use your owner wallet to cancel a pending request before it is sent. A completed transfer is final."],
   ["Can I return my money to my own wallet?", "Schedule a specific amount from your protected balance. After 48 hours, use your owner wallet to complete the return. You can cancel it before completion."],
   ["Does KinShield protect all my cryptocurrency?", "The safeguards apply to supported funds held in your KinShield account. Other wallets, exchanges and traditional financial accounts are outside the account’s protection."],

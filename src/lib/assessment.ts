@@ -96,7 +96,7 @@ export function paymentExplanation(input: {
 }) {
   const recipient = input.known ? "the wallet you marked as known" : "a wallet outside your known-recipient setting";
   const waiting = input.review && input.cooldownSeconds > 0
-    ? " Your waiting period also applies." : "";
+    ? " The waiting period starts when you create the request. If it has already ended when your contact approves, no extra wait is added. A material market reassessment can start a new wait." : "";
   const authorization = input.settlement
     ? "This signature authorizes the transfer. Confirmed cryptocurrency transfers generally cannot be reversed."
     : input.review

@@ -40,6 +40,12 @@ export type Asset = {
 
 export type AssetEvidence = {
   fetchedAt: number | null;
+  freshness: {
+    metadata: { status: "fresh" | "stale" | "unavailable"; retrievedAt: number | null };
+    holders: { status: "fresh" | "stale" | "unavailable"; retrievedAt: number | null };
+    holderHistory: { status: "fresh" | "stale" | "unavailable"; retrievedAt: number | null };
+    trades: { status: "fresh" | "stale" | "unavailable"; retrievedAt: number | null };
+  };
   coinId: string | null;
   metadataConflict: boolean;
   metadata: { name: string | null; symbol: string | null; decimals: number | null; warnings: string[] } | null;

@@ -270,6 +270,14 @@ export function normalizeAsset(
   };
 }
 
+export function sourceFreshness(retrievedAt: number | null, now = Date.now()) {
+  return {
+    status: retrievedAt === null ? "unavailable" as const
+      : now - retrievedAt <= CACHE_MS && retrievedAt <= now + 30_000 ? "fresh" as const : "stale" as const,
+    retrievedAt,
+  };
+}
+
 export async function inspectMint(address: string) {
   if (!isMint(address)) throw new Error("Enter a complete Solana mint address.");
   const config = onchainRoute();
@@ -309,8 +317,10 @@ export async function inspectAssetEvidence(address: string): Promise<AssetEviden
   const trades = object(trading?.value).data;
   const hasFreshSource = [info, largest, history, trading].some(item => item && item.value && now - item.fetchedAt <= CACHE_MS);
   if (!hasFreshSource) throw Error("Evidence is unavailable.");
+  const freshness = (item: typeof info) => sourceFreshness(item?.value ? item.fetchedAt : null, now);
   return {
     fetchedAt: Math.max(...[info, largest, history, trading].flatMap(item => item ? [item.fetchedAt] : [])),
+    freshness: { metadata: freshness(info), holders: freshness(largest), holderHistory: freshness(history), trades: freshness(trading) },
     coinId: metadata.address === address ? field(metadata.coingecko_coin_id) : null,
     metadataConflict: typeof metadata.address === "string" && metadata.address !== address,
     metadata: metadata.address === address ? {

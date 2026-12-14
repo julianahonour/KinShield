@@ -46,6 +46,14 @@ export function createObservationServer(options: {
     const denied = () => reply(403, { error: "Observation access could not be authorized." });
     const bearer = Buffer.from(req.headers.authorization ?? "");
     if (bearer.length !== secret.length || !timingSafeEqual(bearer, secret)) return denied();
+    if (req.method === "GET" && req.url === "/health") {
+      const observations = Object.values(options.journal().current);
+      return reply(200, {
+        ready: true,
+        lastObservationAt: observations.length ? Math.max(...observations.map(item => item.checkedAt)) : null,
+        watchedRequests: observations.length,
+      });
+    }
     if (req.method !== "POST" || !["/challenge", "/read"].includes(req.url ?? "")) return reply(404, {});
     if (inFlight >= 12) return reply(429, {});
     inFlight++;

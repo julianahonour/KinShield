@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { formatSol, paymentState } from "../lib/assessment";
 import { instruction, readPayment, readVault, type Payment, type Vault } from "../lib/chain";
@@ -12,6 +12,7 @@ import { MarketTimeline } from "./protection-detail";
 import { RecipientContext } from "./recipient-context";
 import { Voice } from "./voice";
 import { useAuthorization, WalletAccess, type Session } from "./wallet";
+import { contactReviewFingerprint } from "../lib/contact-review";
 
 type Locator = { vault: string; request: string; version: string };
 type Loaded = { vault: Vault; key: PublicKey; payment: Payment | null; now: number; inviteVersion?: bigint };
@@ -23,6 +24,7 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [shareNotice, setShareNotice] = useState("");
+  const loadedRef = useRef<Loaded | null>(null);
   const { quote } = useQuote();
 
   useEffect(() => {
@@ -65,8 +67,11 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
         inviteVersion = BigInt(selected.version);
         if (inviteVersion !== vault.version) throw new Error("This nomination has been replaced. Ask the owner for a current link.");
       }
-      setLoaded({ vault, key, payment, now, inviteVersion });
+      const fresh = { vault, key, payment, now, inviteVersion };
+      loadedRef.current = fresh;
+      setLoaded(fresh);
     } catch (failure) {
+      loadedRef.current = null;
       setLoaded(null);
       setError(displayError(failure));
     } finally {
@@ -75,6 +80,15 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
   }, [program, selected, session.pubkey]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    const recheck = () => { if (!document.hidden) void refresh(); };
+    window.addEventListener("focus", recheck);
+    document.addEventListener("visibilitychange", recheck);
+    return () => {
+      window.removeEventListener("focus", recheck);
+      document.removeEventListener("visibilitychange", recheck);
+    };
+  }, [refresh]);
   const auth = useAuthorization(session, refresh);
 
   function lookup(event: FormEvent) {
@@ -86,7 +100,7 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
   const payment = loaded?.payment;
   const states = payment && loaded ? paymentState(payment.status, payment.review, payment.version,
     loaded.vault.version, loaded.now, payment.executeAfter, payment.expires) : null;
-  const why = payment && loaded
+  const why = payment && loaded && payment.version === loaded.vault.version
     ? [
         ...(!payment.recipient.equals(loaded.vault.policy.knownRecipient) ? ["The recipient is outside the owner’s known-recipient setting."] : []),
         ...(payment.amount > loaded.vault.policy.paymentLimit ? ["The amount exceeds the owner’s per-payment limit."] : []),
@@ -97,11 +111,71 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
     }
     if (payment.market.generation > 0n) why.push("A material change to the reference value requires a renewed decision.");
   }
-  if (payment && why.length === 0) why.push("The amount exceeded the routine allowance available when the request was created.");
+  if (payment && why.length === 0 && payment.version === loaded?.vault.version) why.push("This request requires review under the rules active when it was created. The original review reason was not permanently recorded.");
   const decision = (payment: Payment, approve: boolean) => payment.market
     ? { kind: "reviewMarket", request: payment.account, generation: payment.market.generation, approve } as const
     : { kind: approve ? "approve" : "decline", request: payment.account } as const;
   const activeRequest = states === "Awaiting review" && payment && loaded;
+
+  function reviewFingerprint(value: Loaded) {
+    const item = value.payment;
+    return contactReviewFingerprint({
+      vault: {
+        address: value.key.toBase58(), version: value.vault.version.toString(), active: value.vault.active,
+        contact: value.vault.policy.contact.toBase58(), knownRecipient: value.vault.policy.knownRecipient.toBase58(),
+        paymentLimit: value.vault.policy.paymentLimit.toString(), dailyLimit: value.vault.policy.dailyLimit.toString(),
+        cooldownSeconds: value.vault.policy.cooldownSeconds, verifier: value.vault.market?.verifier.toBase58() ?? null,
+        usdLimit: value.vault.market?.usdLimit.toString() ?? null,
+      },
+      payment: item ? {
+        address: item.account.toBase58(), id: item.id.toString(), amount: item.amount.toString(),
+        recipient: item.recipient.toBase58(), status: item.status, version: item.version.toString(),
+        review: item.review, executeAfter: item.executeAfter, expires: item.expires,
+        market: item.market ? {
+          generation: item.market.generation.toString(), initialPrice: item.market.initialPrice.toString(),
+          anchor: item.market.anchor.toString(), latest: item.market.latest.toString(), marketAt: item.market.marketAt,
+          issued: item.market.issued, expires: item.market.expires, evidence: item.market.evidence,
+        } : null,
+      } : null,
+    });
+  }
+
+  async function decide(approve: boolean) {
+    if (!loaded || !payment || auth.busy) return;
+    try {
+      const shown = reviewFingerprint(loaded);
+      await refresh();
+      const latest = loadedRef.current;
+      if (!latest?.payment) throw new Error("This payment is no longer available for review.");
+      if (reviewFingerprint(latest) !== shown) throw new Error("The payment or account rules changed. Review the updated information before deciding.");
+      if (!latest.vault.active || !latest.vault.policy.contact.equals(session.pubkey)) throw new Error("This wallet no longer has permission to review this account.");
+      const latestState = paymentState(latest.payment.status, latest.payment.review, latest.payment.version,
+        latest.vault.version, latest.now, latest.payment.executeAfter, latest.payment.expires);
+      if (latestState !== "Awaiting review" || latest.payment.status !== "Pending") {
+        throw new Error(`This payment is ${latestState.toLowerCase()} and cannot be reviewed again.`);
+      }
+      const requestFingerprint = reviewFingerprint(latest);
+      const beforeSubmit = async () => {
+        await refresh();
+        const current = loadedRef.current;
+        if (!current?.payment || reviewFingerprint(current) !== requestFingerprint) {
+          throw new Error("The payment changed after simulation. Review the latest request and prepare a new decision.");
+        }
+        if (!current.vault.active || !current.vault.policy.contact.equals(session.pubkey)
+          || paymentState(current.payment.status, current.payment.review, current.payment.version,
+            current.vault.version, current.now, current.payment.executeAfter, current.payment.expires) !== "Awaiting review"
+          || current.payment.status !== "Pending") {
+          throw new Error("This request is no longer eligible for trusted-contact review.");
+        }
+      };
+      const item = latest.payment;
+      const title = approve ? "Approve this payment" : "Decline this payment";
+      const description = approve
+        ? <p>Approve the owner’s request for <strong>{formatSol(item.amount)} SOL</strong> to <span className="address">{item.recipient.toBase58()}</span>. {item.market && `This approval applies to market review generation ${item.market.generation + 1n}. `}The owner signs to send.</p>
+        : <p>Decline this exact request for <strong>{formatSol(item.amount)} SOL</strong>. The account keeps the funds.</p>;
+      await auth.prepare(title, description, instruction(program, session.pubkey, latest.key, decision(item, approve)), [], undefined, beforeSubmit);
+    } catch (failure) { auth.fail(failure); }
+  }
   return <>
     <div className="account-bar"><div><span className="tag">Solana {network === "local" ? "local validator" : "devnet"}</span><p className="address">Review wallet {session.pubkey.toBase58()}</p></div>
       <button className="button button-quiet" onClick={session.disconnect} disabled={auth.busy}>Disconnect</button></div>
@@ -144,6 +218,9 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
           <div><dt>Earliest settlement</dt><dd>{marketTime(payment.executeAfter * 1000)}</dd></div>
           <div><dt>Request and policy</dt><dd>{String(payment.id)} / version {String(payment.version)}</dd></div>
         </dl>
+        {payment.review && payment.version === loaded.vault.version && <p className="notice">
+          The waiting period starts when the request is created, or when a material market change is recorded. Your approval is still required. If you approve after the displayed end time, no extra wait is added; the owner may send only after all current checks pass and they sign.
+        </p>}
         <QuoteDetail quote={quote} amount={payment.amount} />
         <MarketTimeline payment={payment} now={loaded.now} rules={payment.version === loaded.vault.version ? loaded.vault.market : null} reference={quote} session={session} />
         <RecipientContext key={payment.recipient.toBase58()} address={payment.recipient.toBase58()} known={payment.recipient.equals(loaded.vault.policy.knownRecipient)} />
@@ -162,12 +239,8 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
         }}>Copy a request to call</button>}
         {shareNotice && <p role="status">{shareNotice}</p>}
         {activeRequest && <div className="actions">
-          <button className="button" disabled={auth.busy} onClick={() => void auth.prepare("Approve this payment",
-            <p>Approve the owner’s request for <strong>{formatSol(payment.amount)} SOL</strong> to <span className="address">{payment.recipient.toBase58()}</span>. {payment.market && `This approval applies to market review generation ${payment.market.generation + 1n}. `}The owner signs to send.</p>,
-            instruction(program, session.pubkey, loaded.key, decision(payment, true)))}>Approve this payment</button>
-          <button className="button button-quiet" disabled={auth.busy} onClick={() => void auth.prepare("Decline this payment",
-            <p>Decline this exact request for <strong>{formatSol(payment.amount)} SOL</strong>. The account keeps the funds.</p>,
-            instruction(program, session.pubkey, loaded.key, decision(payment, false)))}>Decline this payment</button>
+          <button className="button" disabled={auth.busy || states !== "Awaiting review" || payment.status !== "Pending"} onClick={() => void decide(true)}>Approve this payment</button>
+          <button className="button button-quiet" disabled={auth.busy || states !== "Awaiting review" || payment.status !== "Pending"} onClick={() => void decide(false)}>Decline this payment</button>
         </div>}
       </section>}
     </div>

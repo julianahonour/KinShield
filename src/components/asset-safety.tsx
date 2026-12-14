@@ -131,7 +131,12 @@ export function AssetSafety({ address, decimals }: { address: string; decimals: 
       {evidence.metadata?.decimals != null && decimals !== null && evidence.metadata.decimals !== decimals &&
         <p role="status">CoinGecko precision differs from the Solana mint. The on-chain precision is {decimals}.</p>}
       {evidence.metadata?.warnings.map(warning => <p key={warning}>{warning}</p>)}
-      <small>Evidence retrieved {marketTime(evidence.fetchedAt)}. Coverage varies by source.</small>
+      <small>Sources are checked separately; a fresh timestamp for one does not refresh the others. Coverage varies by source.</small>
+      <dl className="data-grid" aria-label="Evidence retrieval times">
+        {([['Metadata', evidence.freshness.metadata], ['Holder sample', evidence.freshness.holders],
+          ['Holder-count history', evidence.freshness.holderHistory], ['Recent trades', evidence.freshness.trades]] as const).map(([label, item]) =>
+          <div key={label}><dt>{label}</dt><dd>{item.status === "unavailable" ? "Unavailable" : `${item.status === "stale" ? "Stale · " : "Retrieved "}${marketTime(item.retrievedAt)}`}</dd></div>)}
+      </dl>
       <h3>Share of supply by address</h3>
       {evidence.holders.length ? <ol className="holder-list">{evidence.holders.map(row => <li key={row.address}>
         <a href={`https://explorer.solana.com/address/${row.address}`} target="_blank" rel="noreferrer">{row.label || `Address ${row.rank}`} <span className="address">{row.address.slice(0, 6)}…{row.address.slice(-4)}</span></a>

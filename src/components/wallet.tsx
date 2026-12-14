@@ -85,7 +85,7 @@ export function WalletAccess({ children }: { children: (session: Session) => Rea
   </section>;
 }
 
-type Review = { title: string; description: ReactNode; simulation: Simulation; onConfirmed?: () => void };
+type Review = { title: string; description: ReactNode; simulation: Simulation; onConfirmed?: () => void; beforeSubmit?: () => Promise<void> };
 
 export function useAuthorization(session: Session, refresh: () => Promise<void>) {
   const [review, setReview] = useState<Review | null>(null);
@@ -106,7 +106,7 @@ export function useAuthorization(session: Session, refresh: () => Promise<void>)
     setNotice("");
   }, []);
 
-  async function prepare(title: string, description: ReactNode, ix: TransactionInstruction | TransactionInstruction[], observe: PublicKey[] = [], onConfirmed?: () => void) {
+  async function prepare(title: string, description: ReactNode, ix: TransactionInstruction | TransactionInstruction[], observe: PublicKey[] = [], onConfirmed?: () => void, beforeSubmit?: () => Promise<void>) {
     if (inProgress.current) return;
     inProgress.current = true;
     setError("");
@@ -115,7 +115,7 @@ export function useAuthorization(session: Session, refresh: () => Promise<void>)
     setBusy(true);
     try {
       const result = await simulate(session.pubkey, ix, observe);
-      setReview({ title, description, simulation: result, onConfirmed });
+      setReview({ title, description, simulation: result, onConfirmed, beforeSubmit });
       setNotice("");
     } catch (failure) {
       fail(failure);
@@ -132,6 +132,7 @@ export function useAuthorization(session: Session, refresh: () => Promise<void>)
     setNotice("Confirm the exact transaction in your wallet.");
     setError("");
     try {
+      await review.beforeSubmit?.();
       await signAndSend(session.wallet, session.account, review.simulation, value => {
         setSignature(value);
         setNotice("Waiting for Solana confirmation…");

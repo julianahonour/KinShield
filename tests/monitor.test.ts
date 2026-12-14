@@ -46,6 +46,9 @@ test("observer verifies an exact, one-use challenge and current on-chain role", 
     const call = (path: string, body: unknown) => fetch(`http://127.0.0.1:${address.port}/${path}`, {
       method: "POST", headers: { Authorization: "Bearer " + "local-test-secret".repeat(3) }, body: JSON.stringify(body),
     });
+    const health = await fetch(`http://127.0.0.1:${address.port}/health`, { headers: { Authorization: "Bearer " + "local-test-secret".repeat(3) } });
+    assert.deepEqual(await health.json(), { ready: true, lastObservationAt: 1, watchedRequests: 1 });
+    assert.equal((await fetch(`http://127.0.0.1:${address.port}/health`)).status, 403);
     const challenge = async (wallet: ReturnType<typeof identity>) => {
       const result = await call("challenge", { wallet: wallet.publicKey.toBase58(), request: payment.toBase58() });
       assert.equal(result.status, 200);

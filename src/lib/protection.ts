@@ -1,5 +1,5 @@
 import { Buffer } from "buffer";
-import { Ed25519Program, type PublicKey } from "@solana/web3.js";
+import { Ed25519Program, PublicKey } from "@solana/web3.js";
 import { formatUsd, normalizeDecimal } from "./assessment.ts";
 import type { MarketRules, MarketState } from "./chain.ts";
 
@@ -57,6 +57,28 @@ export type MarketEvidence = {
   evidence: string;
 };
 
+/** Refuse to create USD protection unless its on-chain verifier is this deployment's signer. */
+export function validateHostedVerifier(
+  selected: string,
+  hosted: string | null,
+  serviceNetwork: string,
+  expectedNetwork: string,
+): PublicKey {
+  if (!hosted) throw new Error("The hosted market assessment signer is not configured. USD protection cannot be enabled right now.");
+  if (serviceNetwork !== expectedNetwork) throw new Error("The hosted assessment service is configured for a different Solana network. Check the selected network before enabling USD protection.");
+  let configured: PublicKey;
+  try { configured = new PublicKey(selected); }
+  catch { throw new Error("Enter a valid assessment verifier address, or use the hosted verifier shown here."); }
+  let expected: PublicKey;
+  try { expected = new PublicKey(hosted); }
+  catch { throw new Error("The hosted assessment service returned an invalid verifier address. USD protection is unavailable."); }
+  if (!configured.equals(expected)) {
+    throw new Error(`This account's assessment verifier does not match the hosted service. Enter ${hosted} to schedule a compatible policy change; the current verifier remains active until that change is authorized and its delay ends.`);
+  }
+  return configured;
+}
+
+
 export function assessmentBytes(binding: AssessmentBinding, evidence: MarketEvidence) {
   const bytes = Buffer.alloc(267);
   bytes.write("KINSHIELD-MKT-01", "ascii");
@@ -86,10 +108,16 @@ export async function fetchAssessment(
       ...(draft && { id: String(draft.id), recipient: binding.recipient.toBase58(), amount: String(binding.amount) }),
     }),
   });
-  if (!response.ok) throw new Error(
-    response.status === 409 ? "The request or policy changed. Refresh before using market evidence."
-      : "Fresh CoinGecko assessment is unavailable. You can cancel or use the scheduled owner return.",
-  );
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({})) as { error?: unknown };
+    const message = typeof body.error === "string" ? body.error : "";
+    if (response.status === 409 && /verifier/i.test(message)) {
+      throw new Error("This protected account's verifier does not match the hosted assessment service. The owner must schedule a compatible policy change; the current policy remains in effect during its delay.");
+    }
+    if (response.status === 409) throw new Error("The request or policy changed. Refresh before using market evidence.");
+    if (response.status === 429) throw new Error("The market assessment service is busy. Try again shortly; the payment remains protected until fresh evidence is available.");
+    throw new Error("Fresh CoinGecko assessment is unavailable. No market-aware settlement is allowed without fresh evidence. You can cancel or use the scheduled owner return.");
+  }
   const payload: MarketEvidence & { signature: string; verifier: string } = await response.json();
   if (payload.verifier !== verifier.toBase58()) throw new Error("The assessment signer does not match your active policy.");
   return {

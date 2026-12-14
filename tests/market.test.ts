@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isMint, normalizeAsset, normalizeMint, normalizeSolQuote } from "../src/lib/market.ts";
+import { isMint, normalizeAsset, normalizeMint, normalizeSolQuote, sourceFreshness } from "../src/lib/market.ts";
 import { HNT_MINT, TOKEN_PROGRAM, USDC_MINT } from "../src/lib/market-types.ts";
 
 const now = 1800000000000;
@@ -24,6 +24,13 @@ test("availability uses source timestamp for native SOL and never assumes a miss
   assert.equal(normalizeSolQuote({ solana: { usd: 10.25, last_updated_at: now / 1000 } }, now, now).availability, "fresh");
   assert.equal(normalizeSolQuote({ solana: { usd: 10.25, last_updated_at: now / 1000 - 301 } }, now, now).availability, "stale");
   assert.equal(normalizeSolQuote({ solana: { usd: null } }, now, now).price, null);
+});
+
+test("source freshness is reported per provider retrieval and rejects future timestamps", () => {
+  assert.deepEqual(sourceFreshness(null, now), { status: "unavailable", retrievedAt: null });
+  assert.deepEqual(sourceFreshness(now - 89_000, now), { status: "fresh", retrievedAt: now - 89_000 });
+  assert.deepEqual(sourceFreshness(now - 91_000, now), { status: "stale", retrievedAt: now - 91_000 });
+  assert.equal(sourceFreshness(now + 31_000, now).status, "stale");
 });
 
 test("mint program, initialization and provider identity are checked separately", () => {

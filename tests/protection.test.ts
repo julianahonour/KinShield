@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PublicKey } from "@solana/web3.js";
 import { parseAssessmentQuote } from "../src/lib/market.ts";
-import { assessmentBytes, exceedsReferenceLimit, materialChange, usdMicros } from "../src/lib/protection.ts";
+import { assessmentBytes, exceedsReferenceLimit, materialChange, usdMicros, validateHostedVerifier } from "../src/lib/protection.ts";
 import type { MarketRules, MarketState } from "../src/lib/chain.ts";
 
 test("CoinGecko protected quotes preserve decimals before fixed-point conversion", () => {
@@ -42,4 +42,13 @@ test("attestation serialization has the documented domain, lengths and little-en
   assert.equal(bytes.readBigUInt64LE(195), 16_000_000n);
   assert.equal(bytes.readBigUInt64LE(203), 57_800_000n);
   assert.equal(bytes.subarray(235).toString("hex"), "ab".repeat(32));
+});
+
+test("USD protection only accepts the hosted verifier for the selected network", () => {
+  const hosted = PublicKey.default.toBase58();
+  assert.equal(validateHostedVerifier(hosted, hosted, "devnet", "devnet").toBase58(), hosted);
+  assert.throws(() => validateHostedVerifier(hosted, null, "devnet", "devnet"), /signer is not configured/);
+  assert.throws(() => validateHostedVerifier("not-a-key", hosted, "devnet", "devnet"), /valid assessment verifier/);
+  assert.throws(() => validateHostedVerifier(hosted, hosted, "mainnet", "devnet"), /different Solana network/);
+  assert.throws(() => validateHostedVerifier(new PublicKey(new Uint8Array(32).fill(2)).toBase58(), hosted, "devnet", "devnet"), /does not match the hosted service/);
 });
