@@ -483,3 +483,14 @@ button:disabled { background: var(--wash); border-color: var(--line); color: var
 .plot-canvas { position: relative; }
 .plot-tooltip { position: absolute; pointer-events: none; z-index: 1; max-width: 9rem; padding: .32rem .5rem; display: grid; gap: .1rem; background: var(--deep); color: var(--sheet); border-radius: .35rem; font-size: .8rem; line-height: 1.35; }
 .plot-tooltip small { font-size: .72rem; }
+
+/* Keep one text value for assistive technology. The animated copy is visual only. */
+.count-visual::before { content: attr(data-count); }
+.hero-copy > .hero-audience { font-size: 1rem; margin-top: .8rem; }
+.hero-copy > .hero-technology { font-size: .87rem; margin-top: .7rem; }
+.hero-receipt-caption { display: block; color: var(--muted); margin-bottom: .65rem; }
+.flow-example { margin: 1.7rem 0 0; max-width: 70ch; color: var(--soft-ink); }
+.start-steps { margin: 1rem 0 0; padding-left: 1.35rem; }
+.start-steps li { margin-block: .4rem; }
+.receipt-rail details code { display: block; }
+.receipt-rail details summary { color: var(--soft-ink); cursor: pointer; }

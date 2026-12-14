@@ -23,24 +23,43 @@ const cases = [
   { name: "Repeated payment rejected", label: "Reject double execution", detail: "Solana rejected a second settlement of an executed request." },
 ] as const;
 
+const receiptTitles: Record<string, string> = {
+  "Missing market evidence is a recorded rejection": "Payment blocked: market check missing",
+  "Settle routine payment using live CoinGecko evidence": "Payment sent within the owner’s rules",
+  "Open a payment above the USD limit within the SOL limit": "Payment exceeds the owner’s financial limit",
+  "Direct settlement without contact approval is a recorded rejection": "Payment blocked: trusted approval missing",
+  "Approve the exact market generation": "Trusted contact approves the payment",
+  "Settle exact payment after approval and cooling-off": "Approved payment successfully sent",
+  "Cancel the request as owner": "Owner cancels the payment",
+  "Cancelled request cannot settle": "Payment blocked after cancellation",
+};
+const paymentTitle = (label: string) => receiptTitles[label] ?? label;
+
 export default function Evidence() {
   const devnetEvidence = devnet as DevnetEvidence | null;
   const receipts = devnetEvidence ?? local;
   return <div className="container inner-page">
     <div className="page-intro"><h1>Evidence and receipts</h1>
-      <p>These records come from dedicated demonstration accounts. Read the actual settlement, rejection and balance changes.</p></div>
+      <p>These real Solana test-network records show when KinShield’s rules let a payment go through or stopped it.</p></div>
     <section className="paper-panel">
       <span className="tag">Solana devnet</span>
-      <h2>Market-aware payment receipts</h2>
+      <h2>Payments checked against market value</h2>
       <p>CoinGecko supplied the reference data. KinShield signed the assessments. Solana checked the evidence, amount, policy and authorization.</p>
       <dl className="data-grid">
         <div><dt>Program</dt><dd className="address">{deployment.program}</dd></div>
         <div><dt>Deployment slot</dt><dd>{deployment.slot}</dd></div>
       </dl>
       <a className="source-link" href={deployment.explorer} target="_blank" rel="noreferrer">View finalized deployment <ArrowUpRight size={16} aria-hidden="true" /></a>
-      <ul className="lined-list">{adaptive.reports.filter(record => /settle|rejection|cancel/i.test(record.label)).map(record =>
-        <li key={record.signature}><div><strong>{record.label}</strong>
-          <small>Vault balance {formatSol(BigInt(record.vaultBefore))} → {formatSol(BigInt(record.vaultAfter))} SOL</small></div>
+      <ul className="lined-list">{adaptive.reports.filter(record => /settle|rejection|cancel|generation|above the USD limit/i.test(record.label)).map(record =>
+        <li key={record.signature}><div><strong>{paymentTitle(record.label)}</strong>
+          <small>{record.error ? "Recorded rejection" : "Confirmed on Solana devnet"}</small>
+          <details><summary>Technical details</summary>
+            <small>{record.label}</small>
+            <small>Slot {record.slot} · {marketTime(record.blockTime === null ? null : record.blockTime * 1000)}</small>
+            <small>Protected balance {formatSol(BigInt(record.vaultBefore))} → {formatSol(BigInt(record.vaultAfter))} SOL</small>
+            <code className="address">{record.signature}</code>
+            {record.error && <small>Program error {JSON.stringify(record.error)}</small>}
+          </details></div>
           <a className="source-link" href={record.explorer} target="_blank" rel="noreferrer">View receipt <ArrowUpRight size={16} aria-hidden="true" /></a>
         </li>)}</ul>
       <a className="source-link" href="/proof/devnet-adaptive.json"><Download size={17} aria-hidden="true" />Download market-aware receipts</a>

@@ -28,14 +28,14 @@ export function MarketTimeline({ payment, now, rules, reference, session }: {
   const price = active && reference?.availability === "fresh" && reference.price ? usdMicros(reference.price, true) : null;
   const change = rules && price && materialChange(rules, market, price, payment.amount);
   return <details className="market-timeline">
-    <summary>Market assessment timeline</summary>
+    <summary>Protection continues while your payment waits</summary>
     <dl className="data-grid">
       <div><dt>At request</dt><dd>{assessedValue(market.initialPrice, payment.amount)} <small>{marketTime(market.initialMarketAt * 1000)}</small></dd></div>
       <div><dt>Latest recorded assessment</dt><dd>{assessedValue(market.latest, payment.amount)} <small>{marketTime(market.marketAt * 1000)}</small></dd></div>
       <div><dt>Review generation</dt><dd>{(market.generation + 1n).toString()} {market.generation > 0n && "after a material change"}</dd></div>
       <div><dt>Evidence validity</dt><dd>{now >= market.expires ? "Fresh assessment required" : `Until ${marketTime(market.expires * 1000)}`}</dd></div>
     </dl>
-    {change && <p role="status">The displayed reference price moved enough to merit reassessment. Record fresh evidence before relying on the current review status.</p>}
+    {change && <p role="status">The reference value changed enough to need a new assessment. Record the updated assessment before relying on the current review. A new review and waiting period may apply.</p>}
     <p>CoinGecko supplies the price. KinShield signs the assessment. Solana records the result and decides whether the payment needs review.</p>
     <p className="address">Latest evidence digest {market.evidence}</p>
     {active && session && <MonitorObservations key={payment.account.toBase58()} session={session} request={payment.account.toBase58()} amount={payment.amount} />}

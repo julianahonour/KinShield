@@ -10,7 +10,7 @@ test("public visitor can review both payment paths and inspect verifiable receip
   await expect(page.getByRole("heading", { name: "Protect your loved ones before their money reaches a scammer." })).toBeVisible();
   await expect(page.getByRole("banner").locator('img[src="/brand/mark.svg"]')).toBeVisible();
   await expect(page.locator('.portrait img[src="/media/family.webp"]')).toBeVisible();
-  await expect(page.getByRole("link", { name: "Try the walkthrough" })).toHaveAttribute("href", "#protection");
+  await expect(page.getByRole("link", { name: "See how a payment is reviewed" })).toHaveAttribute("href", "#protection");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -19,11 +19,11 @@ test("public visitor can review both payment paths and inspect verifiable receip
   await replay.getByRole("button", { name: "Next receipt" }).click();
   await expect(replay.getByText("Recorded rejection", { exact: true })).toBeVisible();
   await replay.getByRole("button", { name: "Next receipt" }).click();
-  await expect(replay.getByText("The contact approves the exact request.")).toBeVisible();
+  await expect(replay.getByText("Trusted contact approves the payment")).toBeVisible();
   await replay.getByRole("button", { name: "Next receipt" }).click();
-  await expect(replay.getByText("A separate receipt proves the waiting rule.")).toBeVisible();
+  await expect(replay.getByText("Payment blocked: waiting period not over")).toBeVisible();
   await replay.getByRole("button", { name: "Next receipt" }).click();
-  await expect(replay.getByText("The exact payment settles after reassessment.")).toBeVisible();
+  await expect(replay.getByText("Approved payment successfully sent")).toBeVisible();
   await expect(replay.getByRole("link", { name: "View transaction" })).toHaveAttribute("href", /^https:\/\/explorer\.solana\.com\/tx\//);
   const evidence = page.getByRole("region", { name: "Protection you can verify." });
   await expect(evidence.getByText("Recorded transactions", { exact: true })).toBeVisible();
@@ -43,9 +43,9 @@ test("public visitor can review both payment paths and inspect verifiable receip
 
 test("asset inspector validates input and explains unavailable upstream data", async ({ page }) => {
   await navigate(page, "/assets");
-  await page.getByLabel("Solana mint address").fill("USDC");
-  await page.getByRole("button", { name: "Inspect mint", exact: true }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "complete Solana mint address" })).toBeVisible();
+  await page.getByLabel("Solana token address").fill("USDC");
+  await page.getByRole("button", { name: "Check token", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "complete Solana token address" })).toBeVisible();
   await page.route("**/api/market?mint=**", route => route.fulfill({
     status: 503, json: { error: "Market information is temporarily unavailable." },
   }));
@@ -127,18 +127,18 @@ test("payment check tests both sides of the USD threshold using a controlled pri
   }));
   await navigate(page, "/");
   const assessment = page.getByRole("region", { name: "Check a payment." });
-  await expect(assessment.getByText("Enter an amount and a USD limit")).toBeVisible();
+  await expect(assessment.getByText("Enter an amount and your spending limit")).toBeVisible();
   await assessment.getByLabel("Payment amount (SOL)").fill("1");
-  await assessment.getByLabel("Routine limit (USD)").fill("249.99");
-  await expect(assessment.getByText("Trusted review required", { exact: true })).toBeVisible();
+  await assessment.getByLabel("Your spending limit ($)").fill("249.99");
+  await expect(assessment.getByText("Additional review required", { exact: true })).toBeVisible();
   await expect(assessment.getByText("$250.00 reference value")).toBeVisible();
-  await assessment.getByLabel("Routine limit (USD)").fill("250");
-  await expect(assessment.getByText("Within the routine USD limit")).toBeVisible();
-  await expect(assessment.getByText("At your USD limit.")).toBeVisible();
+  await assessment.getByLabel("Your spending limit ($)").fill("250");
+  await expect(assessment.getByText("Within your spending limit")).toBeVisible();
+  await expect(assessment.getByText("At your spending limit.")).toBeVisible();
   await assessment.getByText("Check additional payment conditions").click();
-  await assessment.getByLabel("Recipient familiarity").selectOption("new");
-  await assessment.getByLabel("Optional SOL payment limit").fill("0.5");
-  await expect(assessment.getByText(/unfamiliar recipient also requires trusted review/i)).toBeVisible();
+  await assessment.getByLabel("Is this your configured known recipient?").selectOption("new");
+  await assessment.getByLabel("Optional SOL spending limit").fill("0.5");
+  await expect(assessment.getByText(/unfamiliar recipient also needs a trusted contact/i)).toBeVisible();
   await expect(assessment.getByText("This amount also exceeds your entered SOL limit.")).toBeVisible();
 });
 
@@ -187,9 +187,53 @@ test("interactive SOL chart shares fresh quotes with the payment check", async (
   await expect(page.getByText("$1,670,000,000.00", { exact: true })).toBeVisible();
   const calculator = page.getByRole("region", { name: "Check a payment." });
   await calculator.getByLabel("Payment amount (SOL)").fill("1");
-  await calculator.getByLabel("Routine limit (USD)").fill("105");
-  await expect(calculator.getByText("Within the routine USD limit")).toBeVisible();
+  await calculator.getByLabel("Your spending limit ($)").fill("105");
+  await expect(calculator.getByText("Within your spending limit")).toBeVisible();
   price = "110";
   await page.locator("#intelligence").getByRole("button", { name: "Refresh SOL quote" }).click();
-  await expect(calculator.getByText("Trusted review required", { exact: true })).toBeVisible();
+  await expect(calculator.getByText("Additional review required", { exact: true })).toBeVisible();
+});
+
+test("payment checker distinguishes loading, stale prices and unavailable market information", async ({ page }) => {
+  const observed = Math.floor(Date.now() / 1000) - 720;
+  let release: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  let state: "stale" | "unavailable" = "stale";
+  await page.route(/\/api\/market$/, async route => {
+    await hold;
+    return state === "stale"
+      ? route.fulfill({ json: { source: "CoinGecko", link: "https://www.coingecko.com", availability: "stale", price: "90", updatedAt: observed } })
+      : route.fulfill({ status: 503, json: { error: "Temporarily unavailable." } });
+  });
+  await navigate(page, "/");
+  const calculator = page.getByRole("region", { name: "Check a payment." });
+  await expect(calculator.getByRole("status")).toContainText("Fetching the current CoinGecko price");
+  release!();
+  await expect(calculator.getByRole("status")).toContainText("An updated assessment is needed");
+  await calculator.getByLabel("Payment amount (SOL)").fill("1");
+  await calculator.getByLabel("Your spending limit ($)").fill("50");
+  await expect(calculator.getByRole("status")).not.toContainText("Additional review required");
+  state = "unavailable";
+  // A prior observed quote survives an upstream interruption as explicitly stale.
+  await calculator.getByRole("button", { name: "Refresh SOL quote" }).click();
+  await expect(calculator.getByRole("status")).toContainText("An updated assessment is needed");
+  await navigate(page, "/");
+  await expect(calculator.getByRole("status")).toContainText("Current market information is unavailable");
+  await expect(calculator.getByRole("button", { name: "Refresh SOL quote" })).toBeEnabled();
+});
+
+test("evidence statistics have one textual count and keep the visual count separate", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await navigate(page, "/");
+  const evidence = page.getByRole("region", { name: "Protection you can verify." });
+  const counters = await evidence.locator(".evidence-count").evaluateAll(elements => elements.map(el => ({
+    value: el.textContent?.trim(), displayed: el.querySelector("[data-count]")?.getAttribute("data-count"),
+    hidden: el.querySelector("[data-count]")?.getAttribute("aria-hidden"),
+  })));
+  expect(counters).toHaveLength(2);
+  for (const counter of counters) {
+    expect(counter.value).toMatch(/^\d+$/);
+    expect(counter.displayed).toBe(counter.value);
+    expect(counter.hidden).toBe("true");
+  }
 });

@@ -15,12 +15,12 @@ function stage(reports: typeof adaptive.reports | typeof original.reports, label
   return { actor, title, detail, receipt };
 }
 
-const reviewed = stage(adaptive.reports, "Open a payment above the USD limit within the SOL limit", "Owner · request", "The owner opens a protected payment.", "The request binds the exact recipient and amount. The payment fits the SOL limit but crosses the owner's USD ceiling at the CoinGecko reference price.");
-const blocked = stage(adaptive.reports, "Direct settlement without contact approval is a recorded rejection", "Solana · policy", "The program rejects early settlement.", "The owner attempts settlement before contact approval. The transaction is recorded as a rejection and the vault balance stays the same.");
-const approved = stage(adaptive.reports, "Approve the exact market generation", "Trusted contact · review", "The contact approves the exact request.", "The approval applies to this recipient, amount and market assessment generation. Only the owner can authorize the transfer.");
-const waiting = stage(original.reports, "Reject settlement before cooling-off", "Solana · cooling-off", "A separate receipt proves the waiting rule.", "In the original SOL protection run, the program rejected settlement after approval while the cooling-off period was still active.");
-const settled = stage(adaptive.reports, "Settle exact payment after approval and cooling-off", "Owner · settlement", "The exact payment settles after reassessment.", "CoinGecko supplied fresh evidence for the final check. The program enforced that evidence, approval, the completed wait and the owner's signature.");
-const cancelled = stage(adaptive.reports, "Cancel the request as owner", "Owner · cancellation", "The owner cancels a second request.", "The owner revokes a different reviewed payment before it settles. A later execution of that request was rejected.");
+const reviewed = stage(adaptive.reports, "Open a payment above the USD limit within the SOL limit", "Owner · request", "Payment exceeds the owner’s financial limit", "The payment fits the SOL limit. At the CoinGecko price, it crosses the owner’s dollar limit and needs review.");
+const blocked = stage(adaptive.reports, "Direct settlement without contact approval is a recorded rejection", "Solana · policy", "Payment blocked: trusted approval missing", "The owner tries to send before the contact approves. Solana records the rejection and the protected balance stays the same.");
+const approved = stage(adaptive.reports, "Approve the exact market generation", "Trusted contact · review", "Trusted contact approves the payment", "The approval applies to this recipient, amount and market assessment. Only the owner can send the payment.");
+const waiting = stage(original.reports, "Reject settlement before cooling-off", "Solana · cooling-off", "Payment blocked: waiting period not over", "In a separate test, the contact had approved the payment. Solana still blocked sending while the waiting period was active.");
+const settled = stage(adaptive.reports, "Settle exact payment after approval and cooling-off", "Owner · settlement", "Approved payment successfully sent", "Before the owner signed to send, Solana checked the fresh CoinGecko-based assessment, the approval and the completed wait.");
+const cancelled = stage(adaptive.reports, "Cancel the request as owner", "Owner · cancellation", "Owner cancels a separate payment", "The owner cancels a different request before sending. Solana blocks a later attempt to send that payment.");
 
 const journeyAmount = BigInt(settled.receipt.vaultBefore) - BigInt(settled.receipt.vaultAfter);
 const openingQuote = adaptive.quotes[2];
@@ -35,14 +35,17 @@ const journey = {
 };
 
 const faqs = [
-  ["What does KinShield protect?", "KinShield applies the rules you choose to test SOL in a KinShield vault. Your connected wallet and traditional accounts are separate."],
-  ["Can my trusted contact move my money?", "Your contact can approve or decline a specific request. You sign settlement. The contact cannot withdraw or redirect the transfer."],
-  ["Does KinShield detect every scam?", "KinShield checks your payment rules and shows independent context. A trusted review gives you a chance to check the story and recipient before you decide."],
-  ["What if a payment needs review?", "Send the review link to your contact. They can approve or decline the exact recipient and amount. After approval and the waiting period, you decide whether to send."],
-  ["Can I change my settings or exit?", "You can schedule a policy change or an exact return of SOL to your owner wallet. Both take 48 hours to become available. You can cancel a pending payment at any time before settlement."],
-  ["What if my contact is unavailable?", "Wait for them, cancel the payment, or schedule a policy change or owner exit. Those account controls use your own signature."],
-  ["Does this cover banks or exchange withdrawals?", "Protection applies to supported transfers from the KinShield account. Bank accounts, cash, exchange withdrawals and ordinary wallet transfers stay outside the vault rules."],
-  ["Which assets and networks can I use?", "Protected payments support native test SOL. The asset inspector reads mainnet mint information independently. Test funds have no cash value."],
+  ["What is KinShield?", "KinShield is a protected crypto account on Solana that lets you set payment safeguards and appoint someone you trust to review unusual payments before you send."],
+  ["Who is KinShield for?", "Individuals and families who want additional financial protection while keeping control of their own money."],
+  ["Do I need a crypto wallet?", "You can use the public calculator, token checker and recorded examples without a wallet. Creating and using a protected account requires a compatible Solana wallet."],
+  ["Can my trusted contact take my money?", "Your trusted contact can approve or decline an applicable request. You authorize the payment from your own wallet. Your contact cannot withdraw your protected funds."],
+  ["What happens if my payment exceeds my spending limit?", "Your protection rules can require additional review before the payment is ready to send. Your recipient rules and any required waiting period still apply."],
+  ["Can I cancel a payment?", "Use your owner wallet to cancel a pending request before it is sent. A completed transfer is final."],
+  ["Can I return my money to my own wallet?", "Schedule a specific amount from your protected balance. After 48 hours, use your owner wallet to complete the return. You can cancel it before completion."],
+  ["Does KinShield protect all my cryptocurrency?", "The safeguards apply to supported funds held in your KinShield account. Other wallets, exchanges and traditional financial accounts are outside the account’s protection."],
+  ["Which assets can I protect?", "Native SOL is the supported payment asset. You can check market information for eligible tokens such as USDC and HNT. The protected account holds test SOL only."],
+  ["Is KinShield live on mainnet?", "KinShield runs on Solana devnet and uses test SOL only."],
+  ["Can KinShield guarantee that I will never be scammed?", "KinShield provides information and a chance to pause and review unusual payments. It cannot guarantee fraud prevention."],
 ] as const;
 
 export default function Home() {
@@ -51,12 +54,14 @@ export default function Home() {
       <div className="container hero-layout">
         <div className="hero-copy">
           <h1>Protect your loved ones before their money reaches a scammer.</h1>
-          <p>Set your own crypto payment limits using independent CoinGecko prices. Solana can pause an unusual payment so someone you trust can review it before you send.</p>
+          <p>KinShield is a protected crypto account on Solana that lets you set spending limits and have unusual payments reviewed by someone you trust before you send.</p>
+          <p className="hero-audience">For individuals and families who want an extra layer of financial protection without giving up control of their money.</p>
           <div className="actions hero-actions">
-            <a href="/app" className="button">Explore KinShield <ArrowUpRight size={19} aria-hidden="true" /></a>
-            <a href="#protection" className="button button-quiet">Try the walkthrough <ArrowDown size={17} aria-hidden="true" /></a>
+            <a href="/app" className="button">Try the protected account <ArrowUpRight size={19} aria-hidden="true" /></a>
+            <a href="#protection" className="button button-quiet">See how a payment is reviewed <ArrowDown size={17} aria-hidden="true" /></a>
           </div>
-          <div className="integration-line"><span>Experimental Solana devnet vault. Test SOL only.</span></div>
+          <div className="integration-line"><span>Solana devnet · Test SOL only</span></div>
+          <p className="hero-technology">Independent market intelligence from CoinGecko. Payment safeguards enforced on Solana.</p>
         </div>
         <div className="hero-visual">
           <div className="portrait"><img src="/media/family.webp" width="1200" height="900" alt="An older woman and her adult daughter looking at the older woman's phone together" fetchPriority="high" /></div>
@@ -64,7 +69,8 @@ export default function Home() {
             <div className="slip-head"><span>Protected payment</span><small>Devnet receipt</small></div>
             <div className="slip-value">{journey.amount} <span>SOL</span></div>
             <small className="receipt-hero-value">{journey.referenceValue} CoinGecko reference at request</small>
-            <div className="slip-status"><span className="result-icon"><Check size={17} aria-hidden="true" /></span><div><strong>Settled after review</strong><small><a href={settled.receipt.explorer}>View the Solana transaction</a></small></div></div>
+            <small className="hero-receipt-caption">A real test-network payment reviewed before it was sent.</small>
+            <div className="slip-status"><span className="result-icon"><Check size={17} aria-hidden="true" /></span><div><strong>Sent after trusted review</strong><small><a href={settled.receipt.explorer}>View the Solana transaction</a></small></div></div>
           </div>
         </div>
       </div>
@@ -73,11 +79,12 @@ export default function Home() {
     <section className="container problem-section" aria-labelledby="problem-heading">
       <div>
         <h2 id="problem-heading">A valid payment can still be part of a scam.</h2>
-        <p>A wallet can show exactly where the money goes. It can’t tell whether the person asking you to send it is really your adviser, your bank, or someone you know.</p>
+        <p>For example, someone pretending to be a financial adviser asks your parent to send cryptocurrency. The transaction may be valid even though the person making the request is dishonest.</p>
+        <p>KinShield creates an opportunity to review the payment before protected funds are sent.</p>
       </div>
       <div className="fraud-stat">
         <FraudCounter />
-        <p>Reported fraud losses among U.S. adults aged 60 and older in 2025, across payment methods.</p>
+        <p>Reported fraud losses among Americans aged 60 and above in 2025, across payment methods including cryptocurrency.</p>
         <a className="source-link" href="https://www.ftc.gov/reports/protecting-older-consumers-2025-2026-report-federal-trade-commission">FTC report <ArrowUpRight size={15} aria-hidden="true" /></a>
       </div>
     </section>
@@ -87,6 +94,7 @@ export default function Home() {
         <div className="section-lead"><h2>Your money. Your rules. Someone you trust.</h2>
           <p>Give yourself extra time and support when a crypto payment doesn't look right.</p></div>
         <Flow />
+        <p className="flow-example"><strong>Spending limit example.</strong> If you set a $50 limit and prepare a $200 payment, KinShield can require your trusted contact’s approval before you can send it. Recipient rules and any waiting period still apply.</p>
       </div>
     </section>
 
@@ -94,7 +102,7 @@ export default function Home() {
 
     <section className="container section-space details-split" id="assessment" aria-labelledby="check-payment">
       <div><h2 id="check-payment">Check a payment.</h2>
-        <p>Enter a SOL amount and a USD limit. See whether the amount crosses your limit at the current CoinGecko price. This is a read-only check.</p>
+        <p>Enter a payment amount and your personal spending limit to see whether additional review may be required. This preview uses the current CoinGecko price and never sends money.</p>
       </div>
       <PaymentPreview />
     </section>
@@ -107,7 +115,7 @@ export default function Home() {
           <a className="source-link" href="/review">Open the trusted contact workspace <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
         <div className="role-comparison">
-          <div><Wallet size={25} aria-hidden="true" /><strong>Account owner</strong><span>Sets rules, requests payments and signs settlement.</span></div>
+          <div><Wallet size={25} aria-hidden="true" /><strong>Account owner</strong><span>Sets the rules and decides when to send.</span></div>
           <div><Fingerprint size={25} aria-hidden="true" /><strong>Trusted contact</strong><span>Reviews one request at a time.</span></div>
           <div><LockKeyhole size={25} aria-hidden="true" /><strong>Solana program</strong><span>Checks limits, the destination, timing and signatures.</span></div>
         </div>
@@ -115,9 +123,9 @@ export default function Home() {
     </section>
 
     <section className="container section-space details-split" id="intelligence">
-      <div><h2>See the asset behind the symbol.</h2>
-        <p>CoinGecko puts an independent reference value beside the payment. The mint inspector checks the exact address and shows the available pool liquidity and trading activity.</p>
-        <a className="button button-quiet" href="/assets">Inspect a Solana mint <ArrowRight size={17} aria-hidden="true" /></a>
+      <div><h2>Check a token before trusting it.</h2>
+        <p>Fake tokens can copy familiar names and symbols. Check the exact token address, CoinGecko’s reference price, and the available market activity.</p>
+        <a className="button button-quiet" href="/assets">Check a token <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       <SolMarketPanel />
     </section>
@@ -134,20 +142,24 @@ export default function Home() {
       </div>
     </section>
 
-    <EvidenceRail receipts={[reviewed, blocked, approved, waiting, settled, cancelled].map(({receipt}) => receipt)}
+    <EvidenceRail receipts={[reviewed, blocked, approved, waiting, settled, cancelled]}
       receiptCount={original.reports.length + adaptive.reports.length}
       rejectionCount={[...original.reports, ...adaptive.reports].filter(receipt => receipt.error !== null).length} />
     <TechnologyMarquee />
 
     <section className="container section-space faq-layout">
-      <div><h2>Questions before you begin?</h2><p>KinShield is available for test SOL. The owner’s wallet remains required for settlement and for a delayed exit.</p>
+      <div><h2>Questions before you begin?</h2><p>You can explore the examples without a wallet. Sending test SOL or returning funds requires the owner’s wallet.</p>
         <a className="source-link" href="/security">Security, privacy and limits <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       <div>{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
     </section>
 
     <section className="final-cta">
-      <div className="container details-split"><h2>Put your own rules around the next payment.</h2>
-        <a className="button" href="/app">Open the protected account app <ArrowUpRight size={19} aria-hidden="true" /></a></div>
+      <div className="container details-split"><div><h2>Get started in four steps.</h2>
+        <ol className="start-steps"><li>Create your protected account with a compatible Solana wallet.</li>
+          <li>Choose your trusted contact and set your payment safeguards.</li>
+          <li>Ask your contact to accept, then add test SOL.</li>
+          <li>Prepare a payment and follow any required review.</li></ol></div>
+        <a className="button" href="/app">Create your protected account <ArrowUpRight size={19} aria-hidden="true" /></a></div>
     </section>
   </PublicQuoteProvider>;
 }

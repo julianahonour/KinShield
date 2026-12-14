@@ -107,12 +107,16 @@ export function ProofReplay({ stages, journey }: { stages: ProofStage[]; journey
             </div>
             <div className="execution-paper" key={stage.receipt.signature}>
               <div className="execution-meta"><span>{marketTime(stage.receipt.blockTime === null ? null : stage.receipt.blockTime * 1000)}</span><span>Slot {stage.receipt.slot.toLocaleString("en-US")}</span></div>
-              <strong>{stage.receipt.label}</strong>
+              <strong>{stage.receipt.error ? "Protection rule enforced" : "Confirmed on Solana"}</strong>
               <span className={stage.receipt.error ? "receipt-denied" : "receipt-confirmed"}>
                 {stage.receipt.error ? <CircleMinus size={18} /> : <CircleCheck size={18} />}
                 {stage.receipt.error ? "Recorded rejection" : "Confirmed transaction"}
               </span>
-              <p className="execution-signature">{stage.receipt.signature}</p>
+              <details><summary>Technical details</summary>
+                <p className="execution-signature">{stage.receipt.signature}</p>
+                <small>{stage.receipt.label}</small>
+                {stage.receipt.error != null && <small> · Program error {JSON.stringify(stage.receipt.error)}</small>}
+              </details>
               <a className="source-link" href={stage.receipt.explorer}>View transaction <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
           </div>

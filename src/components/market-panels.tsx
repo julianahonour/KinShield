@@ -87,7 +87,7 @@ export function SolMarketPanel() {
         <RefreshCw size={18} aria-hidden="true" />
       </button>
     </div>
-    <QuoteDetail quote={quote} />
+    <div role="status">{loading && !quote ? <small>Fetching the current CoinGecko price…</small> : <QuoteDetail quote={quote} />}</div>
     <div className="market-facts">
       <div><span>24-hour change</span><strong>{quote?.change24h ? `${quote.change24h}%` : "Unavailable"}</strong></div>
       <div><span>24-hour volume</span>{quote?.volume ? <details className="volume-detail">
@@ -164,7 +164,7 @@ export function AssetInspector() {
     setData(null);
     setNotice("");
     if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address.trim())) {
-      setNotice("Enter a complete Solana mint address.");
+      setNotice("Enter a complete Solana token address.");
       return;
     }
     setPending(true);
@@ -206,10 +206,10 @@ export function AssetInspector() {
   const stable = data?.address === USDC_MINT ? stablecoinDeviation(data.quote.price) : null;
   return <>
     <form className="paper-panel asset-form" onSubmit={submit}>
-      <label htmlFor="mint">Solana mint address</label>
+      <label htmlFor="mint">Solana token address</label>
       <div className="input-row">
-        <input id="mint" disabled={!ready} value={mint} onChange={event => setMint(event.target.value)} maxLength={50} required spellCheck={false} autoComplete="off" placeholder="Paste the complete mint address" />
-        <button className="button" disabled={!ready || pending}><Search size={18} aria-hidden="true" />Inspect mint</button>
+        <input id="mint" disabled={!ready} value={mint} onChange={event => setMint(event.target.value)} maxLength={50} required spellCheck={false} autoComplete="off" placeholder="Paste the exact token address" />
+        <button className="button" disabled={!ready || pending}><Search size={18} aria-hidden="true" />Check token</button>
       </div>
       <div className="actions">
         <button className="outline-chip" type="button" disabled={!ready || pending} onClick={() => void inspect(USDC_MINT)}>Inspect USDC</button>
@@ -220,7 +220,7 @@ export function AssetInspector() {
     </form>
     <details className="discovery-panel">
       <summary>Discover recently tracked Solana pools</summary>
-      <p>New listings can have limited liquidity. Select a mint to inspect its available information.</p>
+      <p>New listings can have limited liquidity. Choose a token to see its available market information.</p>
       <label>Pool coverage<select value={scope} onChange={event => { setScope(event.target.value); setDiscovery(null); }} disabled={discovering}>
         <option value="">New pools</option><option value="recent">Active pools up to 7 days old</option><option value="established">Active pools at least 7 days old</option>
       </select></label>
@@ -230,7 +230,7 @@ export function AssetInspector() {
       {!!discovery?.pools.length && <>
         <ul className="lined-list">{discovery.pools.map(pool => <li key={pool.address}>
           <div><strong>{pool.name}</strong><small>{pool.reserve ? formatUsd(pool.reserve) : "Unavailable"} tracked reserves</small>{pool.volume && <small>{formatUsd(pool.volume)} volume in 24 hours</small>}{pool.created && Number.isFinite(Date.parse(pool.created)) && <small>Created {marketTime(Date.parse(pool.created))}</small>}</div>
-          <button className="text-button" disabled={pending} onClick={() => void inspect(pool.mint)}>Inspect mint</button>
+          <button className="text-button" disabled={pending} onClick={() => void inspect(pool.mint)}>Check token</button>
         </li>)}</ul>
         <p>Retrieved {marketTime(discovery.fetchedAt)}. <a href={discovery.source === "CoinGecko" ? "https://www.coingecko.com/en/api" : "https://www.geckoterminal.com/"}>Data provided by {discovery.source}</a></p>
       </>}
@@ -253,21 +253,22 @@ export function AssetInspector() {
         {data.concerns.length > 0 && <div className="assessment"><h3>What to check</h3><ul>{data.concerns.map(concern => <li key={concern}>{concern}</li>)}</ul></div>}
       </section>
       <section className="paper-panel">
-        <h2>On-chain mint</h2>
+        <h2>Token details on Solana</h2>
         <p>{data.mint.status === "confirmed" ? `Confirmed on Solana mainnet at slot ${data.mint.slot}.` :
           data.mint.status === "not-found" ? "No account exists at this address." :
           data.mint.status === "unsupported" ? "This is not an initialized SPL token mint." : "Solana mint data is temporarily unavailable."}</p>
         {data.mint.status === "confirmed" && <dl className="data-grid">
           <div><dt>Token program</dt><dd className="address">{data.mint.program === TOKEN_2022 ? "Token-2022" : "SPL Token"}<br />{data.mint.program}</dd></div>
           <div><dt>Decimals</dt><dd>{data.mint.decimals ?? "Unavailable"}</dd></div>
-          <div><dt>Mint authority</dt><dd className="address">{data.mint.mintAuthority ?? "None"}</dd></div>
-          <div><dt>Freeze authority</dt><dd className="address">{data.mint.freezeAuthority ?? "None"}</dd></div>
+          <div><dt>Who can create more tokens (mint authority)</dt><dd className="address">{data.mint.mintAuthority ?? "None"}</dd></div>
+          <div><dt>Who can freeze token accounts (freeze authority)</dt><dd className="address">{data.mint.freezeAuthority ?? "None"}</dd></div>
           {data.mint.extensions.length > 0 && <div><dt>Reported extensions</dt><dd>{data.mint.extensions.join(", ")}</dd></div>}
         </dl>}
         <a className="source-link" href={`https://explorer.solana.com/address/${data.address}`} target="_blank" rel="noreferrer">View mainnet mint <ArrowUpRight size={15} aria-hidden="true" /></a>
       </section>
       <section className="paper-panel asset-pools">
-        <h2>Tracked pools</h2>
+        <h2>Trading pools and liquidity</h2>
+        <p>Pool liquidity helps indicate how easily a token may be bought or sold. Actual prices and available routes can change.</p>
         {data.pools.length ? <ul className="lined-list">{data.pools.map(pool => <li key={pool.address}>
           <div><strong>{pool.name}</strong><small className="address">{pool.address}</small>
             {pool.created && Number.isFinite(Date.parse(pool.created)) && <small>Pool created {marketTime(Date.parse(pool.created))}</small>}</div>

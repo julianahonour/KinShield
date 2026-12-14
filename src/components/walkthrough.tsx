@@ -6,9 +6,9 @@ import { assessPayment, formatSol, parseSol } from "../lib/assessment";
 import { Voice } from "./voice";
 
 const stage = [
-  { icon: KeyRound, title: "Set your own safety limits", text: "Choose how much you can send and when a payment needs an extra review." },
-  { icon: ScanSearch, title: "Know what you're sending", text: "KinShield checks the current market value and highlights important information before you pay." },
-  { icon: UsersRound, title: "Ask someone you trust", text: "Unusual payments can wait while your chosen family member or trusted person reviews them." },
+  { icon: KeyRound, title: "Set your own safety limits", text: "Choose how much you can send without needing an additional review." },
+  { icon: ScanSearch, title: "Know what you're sending", text: "KinShield checks the current market value and explains important information about your payment." },
+  { icon: UsersRound, title: "Ask someone you trust", text: "If a payment falls outside your limits or other rules, your trusted contact can review the exact request." },
   { icon: Route, title: "Stay in control", text: "Once your safety conditions are met, you decide whether to complete or cancel the payment." },
 ];
 
@@ -50,7 +50,7 @@ export function Flow() {
 
 export function FraudCounter() {
   const ref = useRef<HTMLSpanElement>(null);
-  const [count, setCount] = useState("3.0");
+  const [count, setCount] = useState("3");
   useEffect(() => {
     const node = ref.current;
     if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -61,7 +61,7 @@ export function FraudCounter() {
       const start = performance.now();
       const render = (time: number) => {
         const progress = Math.min(1, (time - start) / 950);
-        setCount((3 * (1 - (1 - progress) ** 4)).toFixed(1));
+        setCount(progress === 1 ? "3" : (3 * (1 - (1 - progress) ** 4)).toFixed(1));
         if (progress < 1) frame = requestAnimationFrame(render);
       };
       frame = requestAnimationFrame(render);
@@ -69,7 +69,7 @@ export function FraudCounter() {
     observer.observe(node);
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, []);
-  return <span className="fraud-number"><span ref={ref} aria-hidden="true">${count}B</span><span className="screen-reader">About 3 billion U.S. dollars</span></span>;
+  return <span className="fraud-number"><span ref={ref} aria-hidden="true" className="count-visual" data-count={`$${count} billion`} /><span className="screen-reader">$3 billion</span></span>;
 }
 
 export function Walkthrough() {

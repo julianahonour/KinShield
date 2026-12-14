@@ -34,9 +34,9 @@ export function RecipientContext({ address, known }: { address: string; known: b
   }
 
   return <details>
-    <summary>Recipient context</summary>
-    <p>{known ? "This address matches the known recipient selected in the account policy." : "This address is unfamiliar under the account policy."}</p>
-    <p>A lookup sends this address to Solana RPC and CoinGecko. Private labels stay in your browser.</p>
+    <summary>Check who you’re sending to</summary>
+    <p>{known ? "Your protection rules recognize this address as your known recipient." : "Your protection rules treat this address as an unfamiliar recipient."}</p>
+    <p>Check the public wallet activity available from Solana and CoinGecko. Private labels stay in your browser.</p>
     <button type="button" className="button button-quiet" onClick={() => void load()} disabled={loading}>{loading ? "Checking public activity…" : "Check public activity"}</button>
     {chain !== undefined && <p role="status">{chain === null ? "Solana activity unavailable." :
       `Solana ${network === "local" ? "local validator" : "devnet"} returned ${chain} recent records in a 10-record lookup.`}</p>}

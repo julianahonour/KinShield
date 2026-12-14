@@ -25,11 +25,11 @@ function EvidenceCount({ value }: { value: number }) {
     observer.observe(node.current);
     return () => { observer.disconnect(); cancelAnimationFrame(frame); };
   }, [value]);
-  return <strong className="evidence-count"><span aria-hidden="true" ref={node}>{shown}</span><span className="screen-reader">{value}</span></strong>;
+  return <strong className="evidence-count"><span aria-hidden="true" ref={node} className="count-visual" data-count={shown} /><span className="screen-reader">{value}</span></strong>;
 }
 
 export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
-  receipts: ProofStage["receipt"][]; receiptCount: number; rejectionCount: number;
+  receipts: Pick<ProofStage, "receipt" | "title">[]; receiptCount: number; rejectionCount: number;
 }) {
   const rail = useRef<HTMLUListElement>(null);
   const [paused, setPaused] = useState(false);
@@ -63,7 +63,7 @@ export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
   return <section className="forest-section evidence-carousel" aria-labelledby="evidence-carousel-title">
     <div className="container">
       <div className="evidence-carousel-heading">
-        <div><h2 id="evidence-carousel-title">Protection you can verify.</h2><p>Historical Solana devnet records from dedicated test accounts.</p></div>
+        <div><h2 id="evidence-carousel-title">Protection you can verify.</h2><p>These are real transactions and recorded protection outcomes from Solana’s test network, showing how KinShield’s payment rules work.</p></div>
         <div className="evidence-metrics">
           <div><EvidenceCount value={receiptCount} /><span>Recorded transactions</span></div>
           <div><EvidenceCount value={rejectionCount} /><span>Recorded rejections</span></div>
@@ -74,11 +74,16 @@ export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
         onPointerUp={() => { interactingUntil.current = performance.now() + 4500; }}
         onPointerCancel={() => { interactingUntil.current = performance.now() + 4500; }}
         onWheel={() => { interactingUntil.current = performance.now() + 4500; }}>
-        {receipts.map(receipt => <li key={receipt.signature}>
+        {receipts.map(({receipt, title}) => <li key={receipt.signature}>
           <small>{receipt.error ? "Recorded rejection" : "Confirmed"} · {marketTime(receipt.blockTime === null ? null : receipt.blockTime * 1000)}</small>
-          <strong>{receipt.label}</strong>
-          <code>{receipt.signature}</code>
+          <strong>{title}</strong>
           <a className="source-link" href={receipt.explorer}>Open Solana devnet receipt <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <details><summary>Technical details</summary>
+            <small>Solana devnet · Slot {receipt.slot.toLocaleString("en-US")}</small>
+            <code>{receipt.signature}</code>
+            <small>{receipt.label}</small>
+            {receipt.error != null && <small>Program error {JSON.stringify(receipt.error)}</small>}
+          </details>
         </li>)}
       </ul>
       <div className="actions evidence-carousel-actions">

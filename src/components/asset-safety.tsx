@@ -71,7 +71,8 @@ export function AssetExposure({ asset }: { asset: Asset }) {
   const gap = reference !== null && estimatedUsd !== null ? estimatedUsd - reference : null;
 
   return <section className="paper-panel">
-    <h2>Value and liquidity</h2>
+    <h2>Know what your tokens are really worth.</h2>
+    <p>CoinGecko’s displayed value estimates what the tokens are worth. An available Jupiter estimate shows what a conversion could return. The actual proceeds can differ.</p>
     <label>Amount to inspect<input inputMode="decimal" maxLength={22} value={input} onChange={event => setInput(event.target.value)} /></label>
     <div role="status">
       <p>{value ? <><strong>{value}</strong> reference market value.</> : "Enter a token quantity to check its reference value."}</p>
@@ -120,7 +121,7 @@ export function AssetSafety({ address, decimals }: { address: string; decimals: 
   const sampledShare = evidence?.holders.reduce((sum, holder) => sum + Number(holder.percentage), 0) ?? 0;
   return <section className="paper-panel">
     <h2>Who holds it, and who trades it?</h2>
-    <p>See how much supply the largest reported addresses hold and whether trades are recent.</p>
+    <p>See how much of the reported supply is held by a small number of addresses and whether trades are recent.</p>
     <button className="button button-quiet" type="button" disabled={loading} onClick={() => void load()}>{loading ? "Checking sources…" : "Load holder and trade evidence"}</button>
     {error && <p role="alert">Holder and trade evidence is temporarily unavailable.</p>}
     {evidence && <>

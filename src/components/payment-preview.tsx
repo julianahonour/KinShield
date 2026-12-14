@@ -29,42 +29,46 @@ export function PaymentPreview() {
   const meterFill = Number(ratio > 150n ? 150n : ratio) / 150;
   const solLimit = enteredAmount(tokenLimit);
   const exceedsSolLimit = solLimit !== null && amount !== null && amount > solLimit;
+  const stale = Boolean(quote?.price && quote.availability === "stale");
+  const needsReview = compared !== null && (compared > 0n || exceedsSolLimit || recipient === "new");
   const outcome = price === null
-    ? loading ? "Loading CoinGecko price" : "Current market evidence unavailable"
+    ? loading ? "Fetching the current CoinGecko price…" : stale ? "An updated assessment is needed" : "Current market information is unavailable"
     : amount === null || limit === null
-      ? "Enter an amount and a USD limit"
-      : compared !== null && compared > 0n ? "Trusted review required" : "Within the routine USD limit";
+      ? "Enter an amount and your spending limit"
+      : needsReview ? "Additional review required" : "Within your spending limit";
 
   return <div className="price-console">
     <div className="console-header">
       <div><span className="console-kicker">CoinGecko reference · SOL / USD</span>
-        <strong>{quote?.price ? formatUsd(quote.price) : "Unavailable"}</strong>
-        <small>{quote?.updatedAt ? (quote.availability === "stale" ? "Stale · " : "") + marketTime(quote.updatedAt * 1000) : "Price timestamp unavailable"}</small>
+        <strong>{quote?.price ? formatUsd(quote.price) : loading ? "Fetching price…" : "Price unavailable"}</strong>
+        {quote?.updatedAt != null && <small>{stale ? "Last observed " : "Observed "}{marketTime(quote.updatedAt * 1000)}</small>}
+        {!loading && !quote?.price && <small>Try refreshing for a current price.</small>}
       </div>
       <button type="button" className="icon-button" aria-label="Refresh SOL quote" disabled={loading} onClick={() => void refresh()}><RefreshCw size={18} aria-hidden="true" /></button>
     </div>
     <div className="console-fields">
       <label>Payment amount (SOL)<input value={quantity} onChange={event => setQuantity(event.target.value)} inputMode="decimal" maxLength={21} aria-invalid={quantity.length > 0 && amount === null} /></label>
-      <label>Routine limit (USD)<input value={ceiling} onChange={event => setCeiling(event.target.value)} inputMode="decimal" maxLength={17} aria-invalid={ceiling.length > 0 && limit === null} /></label>
+      <label>Your spending limit ($)<input value={ceiling} onChange={event => setCeiling(event.target.value)} inputMode="decimal" maxLength={17} aria-invalid={ceiling.length > 0 && limit === null} /></label>
     </div>
     <details className="preview-conditions">
       <summary>Check additional payment conditions</summary>
       <div className="console-fields">
-        <label>Recipient familiarity<select value={recipient} onChange={event => setRecipient(event.target.value)}>
-          <option value="">Choose if applicable</option><option value="known">Previously approved</option><option value="new">Unfamiliar</option>
+        <label>Is this your configured known recipient?<select value={recipient} onChange={event => setRecipient(event.target.value)}>
+          <option value="">Choose if applicable</option><option value="known">Yes, known under my rules</option><option value="new">No, unfamiliar</option>
         </select></label>
-        <label>Optional SOL payment limit<input value={tokenLimit} onChange={event => setTokenLimit(event.target.value)} inputMode="decimal" maxLength={21} aria-invalid={tokenLimit.length > 0 && solLimit === null} /></label>
+        <label>Optional SOL spending limit<input value={tokenLimit} onChange={event => setTokenLimit(event.target.value)} inputMode="decimal" maxLength={21} aria-invalid={tokenLimit.length > 0 && solLimit === null} /></label>
       </div>
     </details>
     <div className="console-outcome" role="status">
       <strong>{outcome}</strong>
       {value && <span>{value} reference value</span>}
-      {recipient === "new" && <small>An unfamiliar recipient also requires trusted review under the protected account policy.</small>}
+      {recipient === "new" && <small>An unfamiliar recipient also needs a trusted contact’s review.</small>}
+      {compared !== null && compared > 0n && <small>Payment exceeds your configured dollar limit.</small>}
       {exceedsSolLimit && <small>This amount also exceeds your entered SOL limit.</small>}
     </div>
     {compared !== null && <div className="payment-threshold">
       <div className="payment-threshold-bar" aria-hidden="true"><i className={compared > 0n ? "threshold-above" : ""} style={{ transform: `scaleX(${meterFill})` }} /><span /></div>
-      <small>{compared === 0n ? "At your USD limit." : `${difference} ${compared > 0n ? "above" : "below"} your USD limit.`}</small>
+      <small>{compared === 0n ? "At your spending limit." : `${difference} ${compared > 0n ? "above" : "below"} your spending limit.`}</small>
     </div>}
     <p>This check uses the limits you enter. Your protected account also applies its saved rules, including any waiting period.</p>
     <div className="actions">
