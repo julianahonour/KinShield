@@ -6,10 +6,10 @@ import { assessPayment, formatSol, parseSol } from "../lib/assessment";
 import { Voice } from "./voice";
 
 const stage = [
-  { icon: KeyRound, title: "Protected account", text: "You decide which wallet and amounts can follow your routine policy." },
-  { icon: ScanSearch, title: "Market check", text: "CoinGecko adds independent information about the asset and its reference value." },
-  { icon: UsersRound, title: "Trusted review", text: "When a payment falls outside your rules, your contact reviews that exact request." },
-  { icon: Route, title: "Owner settlement", text: "Solana checks authorization before your signature can release the payment." },
+  { icon: KeyRound, title: "Set your own safety limits", text: "Choose how much you can send and when a payment needs an extra review." },
+  { icon: ScanSearch, title: "Know what you're sending", text: "KinShield checks the current market value and highlights important information before you pay." },
+  { icon: UsersRound, title: "Ask someone you trust", text: "Unusual payments can wait while your chosen family member or trusted person reviews them." },
+  { icon: Route, title: "Stay in control", text: "Once your safety conditions are met, you decide whether to complete or cancel the payment." },
 ];
 
 export function Flow() {

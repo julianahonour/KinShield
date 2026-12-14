@@ -16,3 +16,13 @@ Chromium captures of TailSwipe and OpenRail informed the timing of the chapter p
 No stage depicts notification delivery. The public proof does not establish a complete hosted signed browser run. Native SOL is the only supported protected settlement asset.
 
 [Restored desktop hero](../evidence/screenshots/restored/hero-desktop.webp) · [Restored mobile hero](../evidence/screenshots/restored/hero-mobile.webp) · [Payment journey](../evidence/screenshots/restored/payment-journey.webp) · [Nine-width measurements](../evidence/restored-widths.json)
+
+## Targeted frontend corrections
+
+The mobile receipt follows the family photograph in document flow. The original image uses its natural aspect ratio on phones, and mobile entrance motion leaves the image and receipt stationary. The desktop overlap and original assets remain as restored. The four-step family protection explanation uses plain-language owner and contact roles.
+
+The technology strip uses unmodified marks from the official [CoinGecko brand kit](https://brand.coingecko.com/resources/brand-kit), [Solana brand assets](https://solana.com/branding) and [Jupiter integration brand kit](https://developers.jup.ag/docs/resources/brand-kit). The marks identify the technologies used. The technology strip and historical evidence carousel start automatically for visitors who enable motion and provide individual pause controls. The evidence rail retains keyboard buttons, native touch scrolling and Explorer links.
+
+The public SOL chart supports 1, 7 and 30 days, UTC axes, pointer crosshairs, keyboard price inspection and current-price markers. Its latest fresh quote is shared with the read-only calculator. CoinGecko history refreshes every five minutes and the reference quote every minute while the page is visible. The volume disclosure shows exact figures alongside compact notation.
+
+[Desktop homepage](../evidence/screenshots/restored/hero-desktop.webp) · [Mobile homepage](../evidence/screenshots/restored/hero-mobile.webp) · [Protected Payment Journey](../evidence/screenshots/restored/payment-journey.webp) · [Family review](../evidence/screenshots/restored/trusted-contact.webp) · [Interactive market chart](../evidence/screenshots/restored/coingecko-chart.webp) · [Verified evidence](../evidence/screenshots/restored/verified-evidence.webp) · [Family protection explanation](../evidence/screenshots/restored/customer-explanation.webp)

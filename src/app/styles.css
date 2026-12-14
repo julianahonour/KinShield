@@ -438,3 +438,48 @@ button:disabled { background: var(--wash); border-color: var(--line); color: var
   background: var(--dark-line);
   transform: translateX(-50%);
 }
+
+/* Keep the mobile receipt in document flow so it cannot travel over the photograph. */
+@media (max-width: 860px) {
+  .hero-layout { grid-template-columns: minmax(0, 1fr); }
+  .hero-visual .portrait { aspect-ratio: 4 / 3; }
+  .hero-visual .portrait img { object-fit: contain; animation: none; }
+  .hero-visual .hero-slip { position: relative; inset: auto; margin: .6rem 0 0 auto; width: min(17rem, 100%); animation: none; }
+}
+#how .section-lead p { max-width: 52ch; }
+#how .payment-flow h3 { text-wrap: balance; }
+#how .flow-icon { border-color: var(--gold); }
+.evidence-carousel-actions { align-items: center; }
+.evidence-carousel-actions .rail-control { min-width: 44px; min-height: 44px; color: var(--sheet); border-color: var(--dark-line); }
+.evidence-carousel-actions .rail-control:hover { border-color: var(--gold); color: var(--gold); }
+.technology-controls .icon-button { min-width: 44px; min-height: 44px; }
+.technology-track li { grid-template-columns: 2rem auto; column-gap: .7rem; align-items: center; }
+.technology-mark { grid-row: span 2; display: grid; place-items: center; }
+.technology-mark img { display: block; object-fit: contain; }
+.volume-detail summary { width: fit-content; cursor: pointer; }
+.volume-detail summary strong { display: inline; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.volume-detail small { display: block; overflow-wrap: anywhere; }
+.sol-history > .history-ranges { justify-content: start; gap: .35rem; margin: .45rem 0 .65rem; flex-wrap: wrap; }
+.history-ranges button { padding: .3rem .62rem; min-height: 44px; border: 1px solid var(--line); background: var(--sheet); color: var(--forest); border-radius: .35rem; cursor: pointer; }
+.history-ranges button[aria-pressed="true"] { background: var(--forest); color: var(--sheet); border-color: var(--forest); }
+.sol-history > .sol-plot { display: block; min-width: 0; }
+.sol-plot svg { display: block; width: 100%; color: var(--forest); touch-action: pan-y; }
+.plot-readout { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: .6rem; }
+.plot-readout strong { font-variant-numeric: tabular-nums; color: var(--ink); }
+.plot-readout span { font-size: .8rem; }
+.sol-plot text { fill: var(--muted); font-size: .74rem; font-family: var(--font-body); }
+.plot-grid { stroke: var(--line); }
+.sol-plot-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.plot-latest, .plot-point { fill: var(--forest); stroke: var(--sheet); stroke-width: 1.5; }
+.plot-latest { transition: cx .25s var(--ease), cy .25s var(--ease); }
+.plot-crosshair { stroke: var(--muted); stroke-dasharray: 3 4; }
+.chart-scrubber { display: block; font-size: .82rem; }
+.chart-scrubber input[type="range"] { width: 100%; padding: 0; accent-color: var(--forest); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-playback { display: none; }
+  .plot-latest { transition: none; }
+}
+
+.plot-canvas { position: relative; }
+.plot-tooltip { position: absolute; pointer-events: none; z-index: 1; max-width: 9rem; padding: .32rem .5rem; display: grid; gap: .1rem; background: var(--deep); color: var(--sheet); border-radius: .35rem; font-size: .8rem; line-height: 1.35; }
+.plot-tooltip small { font-size: .72rem; }

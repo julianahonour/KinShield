@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Fingerprint, LockKeyhole, Wallet } from "lucide-react";
 import { Flow, FraudCounter } from "../components/walkthrough";
-import { SolMarketPanel } from "../components/market-panels";
+import { PublicQuoteProvider, SolMarketPanel } from "../components/market-panels";
 import { EvidenceRail, TechnologyMarquee } from "../components/public-evidence";
 import { PaymentPreview } from "../components/payment-preview";
 import { ProofReplay, type ProofStage } from "../components/protection-replay";
@@ -46,7 +46,7 @@ const faqs = [
 ] as const;
 
 export default function Home() {
-  return <>
+  return <PublicQuoteProvider>
     <section className="hero">
       <div className="container hero-layout">
         <div className="hero-copy">
@@ -84,8 +84,8 @@ export default function Home() {
 
     <section className="forest-section" id="how">
       <div className="container">
-        <div className="section-lead"><h2>One payment. A clear path to permission.</h2>
-          <p>See where a transfer can pause and who can move it forward.</p></div>
+        <div className="section-lead"><h2>Your money. Your rules. Someone you trust.</h2>
+          <p>Give yourself extra time and support when a crypto payment doesn't look right.</p></div>
         <Flow />
       </div>
     </section>
@@ -149,5 +149,5 @@ export default function Home() {
       <div className="container details-split"><h2>Put your own rules around the next payment.</h2>
         <a className="button" href="/app">Open the protected account app <ArrowUpRight size={19} aria-hidden="true" /></a></div>
     </section>
-  </>;
+  </PublicQuoteProvider>;
 }

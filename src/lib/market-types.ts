@@ -56,6 +56,7 @@ export function marketTime(timestamp: number | null) {
 }
 
 export type MarketHistory = {
+  stale?: boolean;
   fetchedAt: number | null;
   points: { time: number; usd: string }[];
   link: string;

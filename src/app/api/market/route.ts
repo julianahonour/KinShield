@@ -22,7 +22,11 @@ export async function GET(request: Request) {
     } else if (view === "recipient" && wallet !== null) {
       if (!isMint(wallet)) return Response.json({ error: "Enter a complete Solana address." }, { status: 400 });
       data = await recipientMarketContext(wallet);
-    } else if (view === "history") data = await marketHistory();
+    } else if (view === "history") {
+      const days = query.get("days") ?? "7";
+      if (days !== "1" && days !== "7" && days !== "30") return Response.json({}, { status: 400 });
+      data = await marketHistory(Number(days) as 1 | 7 | 30);
+    }
     else if (view === "discovery") {
       const scope = query.get("scope");
       if (scope !== null && scope !== "recent" && scope !== "established") return Response.json({}, { status: 400 });

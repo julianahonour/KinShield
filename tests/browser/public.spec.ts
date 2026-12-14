@@ -27,8 +27,10 @@ test("public visitor can review both payment paths and inspect verifiable receip
   await expect(replay.getByRole("link", { name: "View transaction" })).toHaveAttribute("href", /^https:\/\/explorer\.solana\.com\/tx\//);
   const evidence = page.getByRole("region", { name: "Protection you can verify." });
   await expect(evidence.getByText("Recorded transactions", { exact: true })).toBeVisible();
-  await evidence.getByRole("button", { name: "Play evidence carousel" }).click();
+  await expect(evidence.getByRole("button", { name: "Pause evidence carousel" })).toBeHidden();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await evidence.getByRole("button", { name: "Pause evidence carousel" }).click();
+  await expect(evidence.getByRole("button", { name: "Play evidence carousel" })).toBeVisible();
   await page.getByRole("link", { name: "Inspect proof" }).click();
   const denied = page.locator("details").filter({ has: page.locator("summary", { hasText: "Missing approval" }) });
   await denied.locator("summary").click();
@@ -152,4 +154,42 @@ test("live HNT inspection shows exposure and holder evidence with sources", asyn
   await expect(page.getByRole("heading", { name: "Share of supply by address" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("meter").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Latest sampled trades" })).toBeVisible();
+});
+
+
+test("interactive SOL chart shares fresh quotes with the payment check", async ({ page }) => {
+  let price = "100";
+  await page.route(/\/api\/market$/, route => route.fulfill({ json: {
+    price, updatedAt: Math.floor(Date.now() / 1000) - 1, volume: "1670000000", change24h: "1.2",
+    source: "CoinGecko", link: "https://www.coingecko.com/en/coins/solana", availability: "fresh",
+  } }));
+  const observedRanges: string[] = [];
+  await page.route(/\/api\/market\?view=history&days=/, route => {
+    observedRanges.push(new URL(route.request().url()).searchParams.get("days") ?? "");
+    return route.fulfill({ json: {
+      fetchedAt: Date.now(), link: "https://www.coingecko.com/en/coins/solana", points: [
+        { time: Date.now() - 12_000_000, usd: "91" },
+        { time: Date.now() - 6_000_000, usd: "96" },
+        { time: Date.now() - 3_000_000, usd: "98" },
+      ],
+    } });
+  });
+  await navigate(page, "/");
+  const chart = page.getByRole("figure", { name: "SOL price history" });
+  await expect(chart.getByRole("img")).toBeVisible();
+  await chart.getByRole("button", { name: "30 days" }).click();
+  await expect.poll(() => observedRanges).toContain("30");
+  const slider = chart.getByRole("slider");
+  await slider.focus();
+  await slider.press("Home");
+  await expect(slider).toHaveAttribute("aria-valuetext", /^\$91\.00 at/);
+  await page.getByText("$1.67B", { exact: true }).click();
+  await expect(page.getByText("$1,670,000,000.00", { exact: true })).toBeVisible();
+  const calculator = page.getByRole("region", { name: "Check a payment." });
+  await calculator.getByLabel("Payment amount (SOL)").fill("1");
+  await calculator.getByLabel("Routine limit (USD)").fill("105");
+  await expect(calculator.getByText("Within the routine USD limit")).toBeVisible();
+  price = "110";
+  await page.locator("#intelligence").getByRole("button", { name: "Refresh SOL quote" }).click();
+  await expect(calculator.getByText("Trusted review required", { exact: true })).toBeVisible();
 });

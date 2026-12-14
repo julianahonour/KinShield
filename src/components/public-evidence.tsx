@@ -32,17 +32,22 @@ export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
   receipts: ProofStage["receipt"][]; receiptCount: number; rejectionCount: number;
 }) {
   const rail = useRef<HTMLUListElement>(null);
-  const [paused, setPaused] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const interactingUntil = useRef(0);
   useEffect(() => {
     if (paused) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const track = rail.current;
     if (!track) return;
+    let visible = false;
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { threshold: .25 });
+    observer.observe(track);
     const timer = setInterval(() => {
-      if (motion.matches || document.hidden || track.matches(":hover, :focus-within")) return;
+      if (!visible || motion.matches || document.hidden || performance.now() < interactingUntil.current ||
+        track.parentElement?.matches(":focus-within") || track.matches(":hover")) return;
       advance(1);
     }, 3500);
-    return () => clearInterval(timer);
+    return () => { clearInterval(timer); observer.disconnect(); };
   }, [paused]);
 
   function advance(direction: number) {
@@ -64,7 +69,11 @@ export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
           <div><EvidenceCount value={rejectionCount} /><span>Recorded rejections</span></div>
         </div>
       </div>
-      <ul className="receipt-rail" ref={rail}>
+      <ul className="receipt-rail" ref={rail} aria-label="Verified devnet receipts"
+        onPointerDown={() => { interactingUntil.current = performance.now() + 10_000; }}
+        onPointerUp={() => { interactingUntil.current = performance.now() + 4500; }}
+        onPointerCancel={() => { interactingUntil.current = performance.now() + 4500; }}
+        onWheel={() => { interactingUntil.current = performance.now() + 4500; }}>
         {receipts.map(receipt => <li key={receipt.signature}>
           <small>{receipt.error ? "Recorded rejection" : "Confirmed"} · {marketTime(receipt.blockTime === null ? null : receipt.blockTime * 1000)}</small>
           <strong>{receipt.label}</strong>
@@ -73,9 +82,11 @@ export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
         </li>)}
       </ul>
       <div className="actions evidence-carousel-actions">
-        <button type="button" className="button button-light" aria-label="Previous evidence record" onClick={() => advance(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
-        <button type="button" className="button button-light" aria-label="Next evidence record" onClick={() => advance(1)}><ChevronRight size={20} aria-hidden="true" /></button>
-        <button type="button" className="button button-light" onClick={() => setPaused(!paused)}>{paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}{paused ? "Play evidence carousel" : "Pause evidence carousel"}</button>
+        <button type="button" className="icon-button rail-control" aria-label="Previous evidence record" onClick={() => advance(-1)}><ChevronLeft size={20} aria-hidden="true" /></button>
+        <button type="button" className="icon-button rail-control" aria-label="Next evidence record" onClick={() => advance(1)}><ChevronRight size={20} aria-hidden="true" /></button>
+        <button type="button" className="icon-button rail-control motion-playback"
+          aria-label={paused ? "Play evidence carousel" : "Pause evidence carousel"}
+          onClick={() => setPaused(!paused)}>{paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}</button>
         <a className="button button-light" href="/evidence">Browse all evidence <ArrowUpRight size={16} aria-hidden="true" /></a>
       </div>
     </div>
@@ -83,20 +94,25 @@ export function EvidenceRail({ receipts, receiptCount, rejectionCount }: {
 }
 
 const technologies = [
-  ["CoinGecko", "Independent market and token data"],
-  ["Solana", "Payment authorization and settlement"],
-  ["Jupiter", "Read-only conversion estimates"],
+  ["CoinGecko", "Independent market and token data", "coingecko", "https://www.coingecko.com/"],
+  ["Solana", "Checks the payment rules before money moves", "solana", "https://solana.com/"],
+  ["Jupiter", "Read-only conversion estimates", "jupiter", "https://jup.ag/"],
 ];
 
 export function TechnologyMarquee() {
   const [paused, setPaused] = useState(false);
   return <section className="technology-marquee" aria-label="Technologies used" data-paused={paused}>
-    <div className="container technology-controls"><button className="button button-quiet" type="button" onClick={() => setPaused(!paused)}>
-      {paused ? "Resume technology movement" : "Pause technology movement"}
+    <div className="container technology-controls"><button className="icon-button motion-playback" type="button"
+      aria-label={paused ? "Play technology marquee" : "Pause technology marquee"} onClick={() => setPaused(!paused)}>
+      {paused ? <Play size={17} aria-hidden="true" /> : <Pause size={17} aria-hidden="true" />}
     </button></div>
     <div className="technology-track">
       {[0, 1].map(copy => <ul key={copy} aria-hidden={copy === 1}>
-        {technologies.map(([name, use]) => <li key={name}><strong>{name}</strong><span>{use}</span></li>)}
+        {technologies.map(([name, use, file, link]) => <li key={name}>
+          {copy === 0 ? <a href={link} className="technology-mark"><img src={`/brand/technology/${file}.svg`} width={32} height={32} alt={name} /></a>
+            : <span className="technology-mark"><img src={`/brand/technology/${file}.svg`} width={32} height={32} alt="" /></span>}
+          <strong>{name}</strong><span>{use}</span>
+        </li>)}
       </ul>)}
     </div>
   </section>;

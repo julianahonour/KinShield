@@ -389,19 +389,19 @@ export function normalizeRecipientMarket(address: string, transfers: unknown, tr
   return { transfers: sample(transfers, "transfers"), trades: sample(trades, "trades"), holdings };
 }
 
-export async function marketHistory() {
+export async function marketHistory(days: 1 | 7 | 30 = 7) {
   const config = coinRoute();
-  const response = await cached(`sol-history-${config.base}-${config.authenticated}`, () =>
-    get(config.base + "/coins/solana/market_chart?vs_currency=usd&days=7", {
+  const response = await cached(`sol-history-${config.base}-${config.authenticated}-${days}`, () =>
+    get(config.base + `/coins/solana/market_chart?vs_currency=usd&days=${days}`, {
       headers: config.headers as HeadersInit,
     }));
   const prices = object(response?.value).prices;
-  const points = Array.isArray(prices) ? prices.slice(-200).flatMap(row => {
+  const points = Array.isArray(prices) ? prices.slice(-800).flatMap(row => {
     if (!Array.isArray(row) || !Number.isSafeInteger(row[0]) || row[0] < 0) return [];
     const usd = normalizeDecimal(row[1]);
     return usd === null ? [] : [{ time: row[0] as number, usd }];
   }).sort((a, b) => a.time - b.time) : [];
-  return { fetchedAt: response?.fetchedAt ?? null, points, link: "https://www.coingecko.com/en/coins/solana" };
+  return { fetchedAt: response?.fetchedAt ?? null, stale: Boolean(response && Date.now() - response.fetchedAt > CACHE_MS), points, link: "https://www.coingecko.com/en/coins/solana" };
 }
 
 export function screenedPoolPath(scope: "recent" | "established") {

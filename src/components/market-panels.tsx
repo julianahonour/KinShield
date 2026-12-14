@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { MarketChart } from "./history";
 import { ArrowUpRight, Search, RefreshCw } from "lucide-react";
 import { formatUsd, stablecoinDeviation } from "../lib/assessment";
 import { HNT_MINT, TOKEN_2022, USDC_MINT, marketTime, type Asset, type AssetHistory, type Discovery, type Quote } from "../lib/market-types";
 import { AssetExposure, AssetSafety } from "./asset-safety";
 
-export function useQuote() {
+function useQuoteSource(enabled: boolean) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
   const refresh = useCallback(async () => {
@@ -24,13 +24,36 @@ export function useQuote() {
     }
   }, []);
 
-  useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
-    const timer = setInterval(() => { if (!document.hidden) void refresh(); }, 120_000);
-    return () => clearInterval(timer);
-  }, [refresh]);
+    if (!enabled) return;
+    void refresh();
+    const onVisible = () => { if (!document.hidden) void refresh(); };
+    const timer = setInterval(onVisible, 60_000);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [enabled, refresh]);
   return { quote, loading, refresh };
 }
+
+const PublicQuote = createContext<ReturnType<typeof useQuoteSource> | null>(null);
+
+export function PublicQuoteProvider({ children }: { children: ReactNode }) {
+  const quote = useQuoteSource(true);
+  return <PublicQuote.Provider value={quote}>{children}</PublicQuote.Provider>;
+}
+
+export function useQuote() {
+  const shared = useContext(PublicQuote);
+  const local = useQuoteSource(!shared);
+  return shared ?? local;
+}
+
+const compactUsd = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2,
+});
 
 export function Attribution({ quote }: { quote: Quote }) {
   return <a className="source-link" href={quote.link} target="_blank" rel="noreferrer">
@@ -67,9 +90,12 @@ export function SolMarketPanel() {
     <QuoteDetail quote={quote} />
     <div className="market-facts">
       <div><span>24-hour change</span><strong>{quote?.change24h ? `${quote.change24h}%` : "Unavailable"}</strong></div>
-      <div><span>24-hour volume</span><strong>{quote?.volume ? formatUsd(quote.volume) : "Unavailable"}</strong></div>
+      <div><span>24-hour volume</span>{quote?.volume ? <details className="volume-detail">
+        <summary aria-label={`Show exact 24-hour volume, ${compactUsd.format(Number(quote.volume))}`}><strong>{compactUsd.format(Number(quote.volume))}</strong></summary>
+        <small>{formatUsd(quote.volume)}</small>
+      </details> : <strong>Unavailable</strong>}</div>
     </div>
-    <MarketChart />
+    <MarketChart quote={quote} />
   </div>;
 }
 
