@@ -42,6 +42,7 @@ export type AssetEvidence = {
   fetchedAt: number | null;
   coinId: string | null;
   metadataConflict: boolean;
+  metadata: { name: string | null; symbol: string | null; decimals: number | null; warnings: string[] } | null;
   holdersAt: string | null;
   holders: Array<{ rank: number; address: string; label: string | null; percentage: string }>;
   holderHistory: Array<{ time: number; count: number }>;
@@ -62,11 +63,11 @@ export type MarketHistory = {
 export type Discovery = {
   fetchedAt: number | null;
   source: Quote["source"];
-  pools: { address: string; name: string; mint: string; created: string | null; reserve: string | null }[];
+  pools: { address: string; name: string; mint: string; created: string | null; reserve: string | null; volume?: string | null }[];
 };
 export type AssetHistory = {
   pool: string | null;
   source: Quote["source"];
   fetchedAt: number | null;
-  points: { time: number; usd: string }[];
+  points: { time: number; usd: string; open: string; high: string; low: string; volume: string }[];
 };

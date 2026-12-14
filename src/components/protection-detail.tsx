@@ -1,3 +1,5 @@
+import { MonitorObservations } from "./monitor-observations";
+import type { Session } from "./wallet";
 import type { MarketRules, Payment } from "../lib/chain";
 import { marketTime, type Quote } from "../lib/market-types";
 import { assessedValue, materialChange, usdMicros, usdText } from "../lib/protection";
@@ -17,8 +19,8 @@ export function SignedAssessment({ price, amount, marketAt }: { price: bigint; a
     <a href="https://www.coingecko.com/en/coins/solana" target="_blank" rel="noreferrer">CoinGecko</a>, {marketTime(marketAt * 1000)}.</p>;
 }
 
-export function MarketTimeline({ payment, now, rules, reference }: {
-  payment: Payment; now: number; rules?: MarketRules | null; reference?: Quote | null;
+export function MarketTimeline({ payment, now, rules, reference, session }: {
+  payment: Payment; now: number; rules?: MarketRules | null; reference?: Quote | null; session?: Session;
 }) {
   const market = payment.market;
   if (!market) return null;
@@ -36,5 +38,6 @@ export function MarketTimeline({ payment, now, rules, reference }: {
     {change && <p role="status">The displayed reference price moved enough to merit reassessment. Record fresh evidence before relying on the current review status.</p>}
     <p>CoinGecko supplies the price. KinShield signs the assessment. Solana records the result and decides whether the payment needs review.</p>
     <p className="address">Latest evidence digest {market.evidence}</p>
+    {active && session && <MonitorObservations key={payment.account.toBase58()} session={session} request={payment.account.toBase58()} amount={payment.amount} />}
   </details>;
 }

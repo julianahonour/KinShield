@@ -1,0 +1,630 @@
+{
+  "environment": "Live CoinGecko Pro REST and WebSocket",
+  "recordedAt": "2026-12-14T03:19:01.565Z",
+  "checks": [
+    {
+      "label": "Key usage and quota",
+      "endpoint": "/key",
+      "requestedAt": "2026-12-14T03:18:48.193Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:51 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "rateLimitPerMinute": 500,
+        "monthlyCredits": 500000,
+        "responseFields": [
+          "rate_limit_request_per_minute",
+          "monthly_call_credit",
+          "current_total_monthly_calls",
+          "current_remaining_monthly_calls"
+        ]
+      }
+    },
+    {
+      "label": "Native SOL reference value",
+      "endpoint": "/simple/price?ids=solana&vs_currencies=usd&include_last_updated_at=true&include_24hr_vol=true&include_24hr_change=true",
+      "requestedAt": "2026-12-14T03:18:49.525Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:51 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "referenceUsd": 57.67,
+        "updatesUnixSeconds": 1797218325,
+        "change24h": 0.028943294699846245,
+        "volume24hUsd": 1669836644.3227947
+      }
+    },
+    {
+      "label": "Solana canonical USDC by exact mint",
+      "endpoint": "/onchain/networks/solana/tokens/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "requestedAt": "2026-12-14T03:18:49.923Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:52 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "exactMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "decimals": 6,
+        "referenceUsd": "0.9989273205",
+        "reserveUsd": "296126057.720857109787637658017484274633193050438595341985154006052957415430527083178229441110508417581602277084",
+        "volume24hUsd": "331595377.098883",
+        "marketCapUsd": "69627000595.4597",
+        "providerPriceTimestampPresent": false,
+        "topPoolCount": 3
+      }
+    },
+    {
+      "label": "Solana HNT by exact mint",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+      "requestedAt": "2026-12-14T03:18:50.254Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:52 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "exactMint": "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+        "name": "Helium Network Token",
+        "symbol": "HNT",
+        "decimals": 8,
+        "referenceUsd": "0.1832605301",
+        "reserveUsd": "188695.12309301907707853811503164547886607574455636043084010255265977092649223912561360498149276",
+        "volume24hUsd": "41191.9063438393",
+        "marketCapUsd": "38063148.3897412",
+        "providerPriceTimestampPresent": false,
+        "topPoolCount": 3
+      }
+    },
+    {
+      "label": "HNT pool reserves and trading",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux/pools?page=1",
+      "requestedAt": "2026-12-14T03:18:50.568Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:53 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 20,
+        "pools": [
+          {
+            "name": "HNT / SOL",
+            "address": "91axdGmMoqQQg2MPUXKxT3bdqX4p2RMLXqZSQgXn2JpM",
+            "reserveUsd": "184202.4405",
+            "volume24hUsd": "25730.3148925047"
+          },
+          {
+            "name": "HNT / USDC",
+            "address": "Eqw3bZU92t5LbTFKbaA4MTBvHcvYZDBnW7dxi14wemCF",
+            "reserveUsd": "80293.6214",
+            "volume24hUsd": "13012.6220058466"
+          },
+          {
+            "name": "HNT / MOBILE",
+            "address": "45zpzzpZquaVv4BAdXfzNbuba7DAXV32d1sTrUh5wcnW",
+            "reserveUsd": "7101.0112",
+            "volume24hUsd": "960.5109960645"
+          }
+        ]
+      }
+    },
+    {
+      "label": "HNT metadata by exact mint",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux/info",
+      "requestedAt": "2026-12-14T03:18:50.978Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:53 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "mint": "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+        "name": "Helium Network Token",
+        "symbol": "HNT",
+        "coinId": "helium"
+      }
+    },
+    {
+      "label": "Solana new pool discovery",
+      "endpoint": "/onchain/networks/solana/new_pools?include=base_token,quote_token&page=1",
+      "requestedAt": "2026-12-14T03:18:51.285Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:54 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 20,
+        "samplePools": [
+          {
+            "address": "AvWvH1b4BexHELB2WqhAWuj5amWCUtpzKA1aMVTHr7cr",
+            "createdAt": "2026-12-14T03:18:44Z",
+            "poolReserveUsd": null,
+            "base": "solana_6vBZNEmWCLmvVrkaW2KTBGQXuyynQ5nByBLEv7hPpump",
+            "quote": "solana_So11111111111111111111111111111111111111112"
+          },
+          {
+            "address": "JCPBp6bYH5i8j65E74Bd4CwYVGwcqcouXYcJgBtanp1z",
+            "createdAt": "2026-12-14T03:18:44Z",
+            "poolReserveUsd": "1162.05775880248",
+            "base": "solana_3MqmFkscVSFttm4cyhuPCPNsykT5gevyyrGaN1Nxpump",
+            "quote": "solana_So11111111111111111111111111111111111111112"
+          },
+          {
+            "address": "3MApNwa5xMA4nDUA3s1FnipJB7SymSRutxF5LQYCmiat",
+            "createdAt": "2026-12-14T03:18:38Z",
+            "poolReserveUsd": "88297.1225",
+            "base": "solana_GhRJAnp4iVLLazP6RZBpQ1EC2rSavs7jV8hBFv27kRft",
+            "quote": "solana_So11111111111111111111111111111111111111112"
+          }
+        ],
+        "includedTokenCount": 21
+      }
+    },
+    {
+      "label": "Analyst Solana pool megafilter",
+      "endpoint": "/onchain/pools/megafilter?networks=solana&page=1",
+      "requestedAt": "2026-12-14T03:18:51.825Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:54 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 20,
+        "sampleNetworks": [
+          "solana"
+        ]
+      }
+    },
+    {
+      "label": "Seven-day SOL price history",
+      "endpoint": "/coins/solana/market_chart?vs_currency=usd&days=7",
+      "requestedAt": "2026-12-14T03:18:52.169Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:54 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "points": 169,
+        "first": [
+          1796612400000,
+          61.66574672578454
+        ],
+        "last": [
+          1797218260000,
+          57.66874132134793
+        ],
+        "initialPointSpacingMs": 3600000,
+        "marketCapPoints": 169,
+        "volumePoints": 169
+      }
+    },
+    {
+      "label": "HNT pool hourly OHLCV",
+      "endpoint": "/onchain/networks/solana/pools/91axdGmMoqQQg2MPUXKxT3bdqX4p2RMLXqZSQgXn2JpM/ohlcv/hour?aggregate=1&limit=24&currency=usd&token=hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux",
+      "requestedAt": "2026-12-14T03:18:52.494Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:55 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "observations": 24,
+        "firstReturned": [
+          1797217200,
+          0.18339476671265798,
+          0.18339476671265798,
+          0.18246625537595537,
+          0.18326053005178544,
+          41.60391945263852
+        ],
+        "lastReturned": [
+          1797134400,
+          0.18476661055040347,
+          0.1855953414436621,
+          0.18454494925627327,
+          0.1855953414436621,
+          37.55653498974391
+        ],
+        "pool": "91axdGmMoqQQg2MPUXKxT3bdqX4p2RMLXqZSQgXn2JpM"
+      }
+    },
+    {
+      "label": "HNT top pool detail",
+      "endpoint": "/onchain/networks/solana/pools/91axdGmMoqQQg2MPUXKxT3bdqX4p2RMLXqZSQgXn2JpM",
+      "requestedAt": "2026-12-14T03:18:52.844Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:55 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "base_token_price_usd",
+          "base_token_price_native_currency",
+          "quote_token_price_usd",
+          "quote_token_price_native_currency",
+          "base_token_price_quote_token",
+          "quote_token_price_base_token",
+          "address",
+          "name",
+          "pool_name",
+          "pool_fee_percentage",
+          "pool_created_at",
+          "fdv_usd",
+          "market_cap_usd",
+          "price_change_percentage",
+          "transactions",
+          "volume_usd",
+          "reserve_in_usd",
+          "locked_liquidity_percentage"
+        ],
+        "createdAt": "2023-04-22T17:40:01Z",
+        "reserveUsd": "184202.4405"
+      }
+    },
+    {
+      "label": "SOL reference currencies",
+      "endpoint": "/simple/price?ids=solana&vs_currencies=usd,ngn,gbp,eur&include_last_updated_at=true",
+      "requestedAt": "2026-12-14T03:18:53.195Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:55 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "usd",
+          "ngn",
+          "gbp",
+          "eur",
+          "last_updated_at"
+        ],
+        "updatedAt": 1797218325
+      }
+    },
+    {
+      "label": "Exact-mint onchain prices",
+      "endpoint": "/onchain/simple/networks/solana/token_price/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux,EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "requestedAt": "2026-12-14T03:18:53.467Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:56 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "token_prices"
+        ],
+        "pricedMints": [
+          "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux"
+        ]
+      }
+    },
+    {
+      "label": "HNT metadata and security field coverage",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux/info",
+      "requestedAt": "2026-12-14T03:18:53.753Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:56 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "address",
+          "name",
+          "symbol",
+          "decimals",
+          "image_url",
+          "image",
+          "banner_image_url",
+          "coingecko_coin_id",
+          "websites",
+          "discord_url",
+          "farcaster_url",
+          "zora_url",
+          "telegram_handle",
+          "twitter_handle",
+          "description",
+          "gt_score",
+          "gt_score_details",
+          "gt_verified",
+          "categories",
+          "gt_category_ids",
+          "holders",
+          "mint_authority",
+          "freeze_authority",
+          "is_honeypot",
+          "is_nsfw",
+          "developer_address",
+          "developer_holding_percentage"
+        ],
+        "scorePresent": true,
+        "securityFlags": [
+          "pool",
+          "transaction",
+          "creation",
+          "info",
+          "holders"
+        ]
+      }
+    },
+    {
+      "label": "HNT recent trades",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux/trades",
+      "requestedAt": "2026-12-14T03:18:53.931Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:57 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 300,
+        "fields": [
+          "pool_address",
+          "pool_dex",
+          "block_number",
+          "block_timestamp",
+          "tx_hash",
+          "tx_from_address",
+          "kind",
+          "from_token_address",
+          "to_token_address",
+          "from_token_amount",
+          "to_token_amount",
+          "price_from_in_usd",
+          "price_to_in_usd",
+          "price_from_in_currency_token",
+          "price_to_in_currency_token",
+          "volume_in_usd",
+          "is_anomalous"
+        ],
+        "latest": "2026-12-14T03:18:24Z"
+      }
+    },
+    {
+      "label": "HNT top holders",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux/top_holders?holders=10",
+      "requestedAt": "2026-12-14T03:18:54.901Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:57 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "sampled": 10,
+        "updatedAt": "2026-12-14T03:18:53.449Z",
+        "fields": [
+          "rank",
+          "address",
+          "label",
+          "amount",
+          "percentage",
+          "value"
+        ]
+      }
+    },
+    {
+      "label": "HNT holder-count history",
+      "endpoint": "/onchain/networks/solana/tokens/hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux/holders_chart?days=7",
+      "requestedAt": "2026-12-14T03:18:55.216Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:58 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 582,
+        "last": [
+          "2026-12-14T03:05:30.646Z",
+          536565
+        ]
+      }
+    },
+    {
+      "label": "Solana pool search",
+      "endpoint": "/onchain/search/pools?query=hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux&network=solana&page=1",
+      "requestedAt": "2026-12-14T03:18:55.529Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:58 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 20,
+        "fields": [
+          "base_token_price_usd",
+          "base_token_price_native_currency",
+          "quote_token_price_usd",
+          "quote_token_price_native_currency",
+          "base_token_price_quote_token",
+          "quote_token_price_base_token",
+          "address",
+          "name",
+          "pool_created_at",
+          "fdv_usd",
+          "market_cap_usd",
+          "price_change_percentage",
+          "transactions",
+          "volume_usd",
+          "reserve_in_usd"
+        ]
+      }
+    },
+    {
+      "label": "Wallet balances",
+      "endpoint": "/onchain/wallets/u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w/balances?networks=solana",
+      "requestedAt": "2026-12-14T03:18:55.923Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:18:59 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "wallet_address",
+          "total_value_usd",
+          "total_holdings",
+          "networks",
+          "balances"
+        ],
+        "returnedRows": 50,
+        "balanceFields": [
+          "network",
+          "address",
+          "token_type",
+          "name",
+          "symbol",
+          "decimals",
+          "coingecko_coin_id",
+          "balance_raw",
+          "balance",
+          "price_usd",
+          "value_usd",
+          "h24_price_change_percentage",
+          "total_reserve_in_usd"
+        ]
+      }
+    },
+    {
+      "label": "Wallet transfers",
+      "endpoint": "/onchain/networks/solana/wallets/u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w/transfers",
+      "requestedAt": "2026-12-14T03:18:56.654Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:19:00 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "block_number",
+          "tx_hash",
+          "direction",
+          "token_address",
+          "amount_raw",
+          "amount",
+          "block_timestamp",
+          "from_address",
+          "to_address",
+          "name",
+          "symbol",
+          "decimals"
+        ],
+        "returnedRows": 35,
+        "balanceFields": []
+      }
+    },
+    {
+      "label": "Wallet trades",
+      "endpoint": "/onchain/networks/solana/wallets/u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w/trades",
+      "requestedAt": "2026-12-14T03:18:57.246Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:19:00 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [],
+        "returnedRows": 0,
+        "balanceFields": []
+      }
+    },
+    {
+      "label": "Wallet PnL",
+      "endpoint": "/onchain/wallets/u6PJ8DtQuPFnfmwHbGFULQ4u4EgjDiyYKjVEsynXq2w/pnl?networks=solana",
+      "requestedAt": "2026-12-14T03:18:57.601Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:19:01 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "fields": [
+          "wallet_address",
+          "total_realized_pnl_usd",
+          "total_unrealized_pnl_usd",
+          "total_tokens",
+          "networks",
+          "token_stats"
+        ],
+        "balanceFields": []
+      }
+    },
+    {
+      "label": "Populated Solana trade sample",
+      "endpoint": "/onchain/networks/solana/wallets/BULLSyMj9r1nMMeGi4Zk4bV6Cnx3JS8hrBZFiSDypPFk/trades",
+      "requestedAt": "2026-12-14T03:18:58.181Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:19:01 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 100,
+        "fields": [
+          "pool_address",
+          "pool_dex",
+          "block_number",
+          "block_timestamp",
+          "tx_hash",
+          "tx_from_address",
+          "kind",
+          "from_token_address",
+          "to_token_address",
+          "from_token_amount",
+          "to_token_amount",
+          "price_from_in_usd",
+          "price_to_in_usd",
+          "price_from_in_currency_token",
+          "price_to_in_currency_token",
+          "volume_in_usd",
+          "is_anomalous"
+        ]
+      }
+    },
+    {
+      "label": "Market filter recent",
+      "endpoint": "/onchain/pools/megafilter?networks=solana&reserve_in_usd_min=10000&h24_volume_usd_min=1000&pool_created_hour_max=168&tx_count_min=10&tx_count_duration=24h&sort=reserve_in_usd_desc&page=1",
+      "requestedAt": "2026-12-14T03:18:58.726Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:19:02 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 20,
+        "fields": [
+          "base_token_price_usd",
+          "base_token_price_native_currency",
+          "quote_token_price_usd",
+          "quote_token_price_native_currency",
+          "base_token_price_quote_token",
+          "quote_token_price_base_token",
+          "address",
+          "name",
+          "pool_created_at",
+          "fdv_usd",
+          "market_cap_usd",
+          "price_change_percentage",
+          "transactions",
+          "volume_usd",
+          "reserve_in_usd"
+        ]
+      }
+    },
+    {
+      "label": "Market filter established",
+      "endpoint": "/onchain/pools/megafilter?networks=solana&reserve_in_usd_min=10000&h24_volume_usd_min=1000&pool_created_hour_min=168&tx_count_min=10&tx_count_duration=24h&sort=reserve_in_usd_desc&page=1",
+      "requestedAt": "2026-12-14T03:18:59.218Z",
+      "httpStatus": 200,
+      "providerDate": "Mon, 14 Dec 2026 03:19:02 GMT",
+      "observedRateHeaders": {},
+      "response": {
+        "count": 20,
+        "fields": [
+          "base_token_price_usd",
+          "base_token_price_native_currency",
+          "quote_token_price_usd",
+          "quote_token_price_native_currency",
+          "base_token_price_quote_token",
+          "quote_token_price_base_token",
+          "address",
+          "name",
+          "pool_created_at",
+          "fdv_usd",
+          "market_cap_usd",
+          "price_change_percentage",
+          "transactions",
+          "volume_usd",
+          "reserve_in_usd"
+        ]
+      }
+    }
+  ],
+  "streaming": {
+    "endpoint": "wss://stream.coingecko.com/v1",
+    "channel": "CGSimplePrice",
+    "opened": true,
+    "subscribed": true,
+    "fields": [
+      "c",
+      "cs",
+      "fdv",
+      "i",
+      "m",
+      "p",
+      "pp",
+      "pp1y",
+      "pp30d",
+      "pp60d",
+      "pp7d",
+      "t",
+      "v",
+      "vs"
+    ],
+    "observedPriceTimestamp": 1797218331
+  }
+}

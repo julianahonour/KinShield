@@ -89,13 +89,28 @@ function TokenHistory({ address }: { address: string }) {
   }
 
   const price = (value: string) => formatUsd(value) === "$0.00" && value !== "0" ? "$" + value : formatUsd(value);
+  const [hour, setHour] = useState(0);
   const first = data?.points[0];
   const last = data?.points.at(-1);
+  const selected = data?.points[Math.min(hour, data.points.length - 1)];
+  const missing = first && last && data ? ((last.time - first.time) / 3600_000) + 1 - data.points.length : 0;
+  const move = first && last ? (Number(last.usd) / Number(first.usd) - 1) * 100 : 0;
   return <details>
     <summary>Recent price history from the top pool</summary>
     <button type="button" className="button button-quiet" disabled={loading} onClick={() => void load()}>{loading ? "Loading price history…" : "Load hourly history"}</button>
     {data && (!first || !last ? <p role="status">Hourly history is currently unavailable.</p> : <>
-      <p>{data.points.length} hourly closing observations from one pool. Recorded prices moved from {price(first.usd)} to {price(last.usd)}.</p>
+      <p>{data.points.length} completed hourly observations from one pool. Recorded prices moved from {price(first.usd)} to {price(last.usd)}.</p>
+      {missing > 0 && <p>{missing} hourly intervals in this range have no reported observations.</p>}
+      {Math.abs(move) >= 10 && <p>Closing prices moved {Math.abs(move).toFixed(1)}% {move > 0 ? "up" : "down"} across this observed window.</p>}
+      {selected && <>
+        <label>Inspect a completed hour<input type="range" min={0} max={data.points.length - 1} value={Math.min(hour, data.points.length - 1)}
+          onChange={event => setHour(Number(event.target.value))} /></label>
+        <dl className="data-grid" aria-label={marketTime(selected.time)}>
+          <div><dt>Open</dt><dd>{price(selected.open)}</dd></div><div><dt>Close</dt><dd>{price(selected.usd)}</dd></div>
+          <div><dt>High</dt><dd>{price(selected.high)}</dd></div><div><dt>Low</dt><dd>{price(selected.low)}</dd></div>
+          <div><dt>Reported volume</dt><dd>{formatUsd(selected.volume)}</dd></div><div><dt>Hour beginning</dt><dd>{marketTime(selected.time)}</dd></div>
+        </dl>
+      </>}
       <p><small>{marketTime(first.time)} to {marketTime(last.time)}. Source {data.source}. Retrieved {marketTime(data.fetchedAt)}.</small></p>
       <p className="address"><small>Pool {data.pool}</small></p>
     </>)}
@@ -110,8 +125,13 @@ export function AssetInspector() {
   const [pending, setPending] = useState(false);
   const [discovery, setDiscovery] = useState<Discovery | null>(null);
   const [discovering, setDiscovering] = useState(false);
+  const [scope, setScope] = useState("");
   const [discoveryNotice, setDiscoveryNotice] = useState("");
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    const address = new URLSearchParams(window.location.search).get("mint");
+    if (address && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) setMint(address);
+    setReady(true);
+  }, []);
 
   async function inspect(address: string) {
     setMint(address);
@@ -140,8 +160,9 @@ export function AssetInspector() {
   async function discover() {
     setDiscovering(true);
     setDiscoveryNotice("");
+    setDiscovery(null);
     try {
-      const response = await fetch("/api/market?view=discovery", { signal: AbortSignal.timeout(13_000) });
+      const response = await fetch("/api/market?view=discovery" + (scope ? "&scope=" + scope : ""), { signal: AbortSignal.timeout(13_000) });
       if (!response.ok) throw new Error();
       const result = await response.json() as Discovery;
       setDiscovery(result);
@@ -174,11 +195,15 @@ export function AssetInspector() {
     <details className="discovery-panel">
       <summary>Discover recently tracked Solana pools</summary>
       <p>New listings can have limited liquidity. Select a mint to inspect its available information.</p>
-      <button className="button button-quiet" onClick={() => void discover()} disabled={!ready || discovering}>{discovering ? "Loading pools…" : "Load recently added pools"}</button>
+      <label>Pool coverage<select value={scope} onChange={event => { setScope(event.target.value); setDiscovery(null); }} disabled={discovering}>
+        <option value="">New pools</option><option value="recent">Active pools up to 7 days old</option><option value="established">Active pools at least 7 days old</option>
+      </select></label>
+      {scope && <p>CoinGecko filters for at least $10,000 in reserves, $1,000 in 24-hour volume and 10 trades in 24 hours. Listings matched by these filters still need exact-mint inspection.</p>}
+      <button className="button button-quiet" onClick={() => void discover()} disabled={!ready || discovering}>{discovering ? "Loading pools…" : scope ? "Find matching pools" : "Load recently added pools"}</button>
       {discoveryNotice && <p role="status">{discoveryNotice}</p>}
       {!!discovery?.pools.length && <>
         <ul className="lined-list">{discovery.pools.map(pool => <li key={pool.address}>
-          <div><strong>{pool.name}</strong><small>{pool.reserve ? formatUsd(pool.reserve) : "Unavailable"} tracked reserves</small></div>
+          <div><strong>{pool.name}</strong><small>{pool.reserve ? formatUsd(pool.reserve) : "Unavailable"} tracked reserves</small>{pool.volume && <small>{formatUsd(pool.volume)} volume in 24 hours</small>}{pool.created && Number.isFinite(Date.parse(pool.created)) && <small>Created {marketTime(Date.parse(pool.created))}</small>}</div>
           <button className="text-button" disabled={pending} onClick={() => void inspect(pool.mint)}>Inspect mint</button>
         </li>)}</ul>
         <p>Retrieved {marketTime(discovery.fetchedAt)}. <a href={discovery.source === "CoinGecko" ? "https://www.coingecko.com/en/api" : "https://www.geckoterminal.com/"}>Data provided by {discovery.source}</a></p>
@@ -226,7 +251,7 @@ export function AssetInspector() {
         <TokenHistory address={data.address} key={data.address} />
       </section>
       <AssetExposure key={`exposure-${data.address}`} asset={data} />
-      <AssetSafety key={`safety-${data.address}`} address={data.address} />
+      <AssetSafety key={`safety-${data.address}`} address={data.address} decimals={data.mint.decimals} />
     </div>}
   </>;
 }

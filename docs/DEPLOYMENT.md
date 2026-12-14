@@ -68,3 +68,19 @@ The hosted app uses a staged production-configured candidate with no domain assi
 For continuous observation, an existing always-on Linux machine with a private persistent volume can run the worker above without a new hosting subscription. The existing Next.js deployment has no provisioned persistent worker volume. Vercel's Daemons documentation describes external state storage because the daemon filesystem is not persistent. An externally hosted setup requires one supervised Node 24+ process, an indexed devnet RPC with stable outbound access, a private CoinGecko server key and durable storage. A private observation API needs wallet-bound authorization before journal entries are exposed to an owner or contact. Hosted alert delivery also needs a provisioned opt-in channel. [Vercel Daemons](https://vercel.com/daemons)
 
 An eligible Oracle Cloud Always Free VM and boot volume can run the same command at zero service cost within the documented quotas. Capacity depends on the home region and Oracle may reclaim idle instances, so verification on that host must include restart and recovery. No VM or paid service was provisioned. An existing always-on machine with a retained private volume avoids a new subscription. [Oracle Always Free limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+
+
+### Observation access and in-app alerts
+
+Run a single supervised Node 24+ process with a private writable volume and read-only devnet RPC connectivity. An existing always-on Linux host can provide this at no additional hosting fee. OCI Always Free compute is a possible alternative subject to account, capacity and idle-reclamation rules. No such host or volume currently serves KinShield. Vercel serves the web application and proxies bounded reads. [OCI Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
+
+Store these settings in the worker's private service environment:
+
+- `COINGECKO_PRO_API_KEY` and `KINSHIELD_MONITOR_RPC` for outbound market and finalized devnet reads.
+- `KINSHIELD_MONITOR_STATE=/var/lib/kinshield/pending.json` on the persistent volume, accessible only to the service account.
+- `KINSHIELD_MONITOR_HTTP_PORT=9916`, `KINSHIELD_MONITOR_APP_ORIGIN=https://kinshield-khaki.vercel.app` and `KINSHIELD_MONITOR_GATEWAY_SECRET` with at least 32 random characters.
+- Serve only `/challenge` and `/read` via an HTTPS reverse proxy to `127.0.0.1:9916`. Set the proxy URL as Vercel’s server-only `KINSHIELD_MONITOR_GATEWAY_URL` and configure the same gateway secret there.
+
+Install locked dependencies with `npm ci` and run `node --experimental-strip-types scripts/monitor-pending.ts` under the service supervisor. Use `--once` for a bounded discovery and persistence check. The worker needs no owner, contact, assessment or deployment key. The gateway reads finalized role and request state and returns only the authenticated payment's entries. The wallet challenge is purpose-, origin-, network-, program-, request- and wallet-bound, expires in 90 seconds and is consumed after valid use.
+
+Hosted acceptance still requires a live pending devnet request, browser closure during observation, restart against the same volume, induced stream interruption with REST fallback, and successful reads by the owner and eligible contact with rejection of an unrelated wallet. Confirm alert deduplication during that same run. The pending workspace displays alerts when a wallet explicitly requests updates. External push, email and SMS are unprovisioned.

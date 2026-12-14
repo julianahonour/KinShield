@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { Connection, PublicKey } from "@solana/web3.js";
+import { createObservationServer, type Observation, type ObservationStore } from "./monitor-access.ts";
 import bs58 from "bs58";
 import { MARKET_PAYMENT_SIZE, readPayment, readVault } from "../src/lib/chain.ts";
 import { protectionQuote } from "../src/lib/market.ts";
@@ -18,14 +19,11 @@ const pollSeconds = Number(process.env.KINSHIELD_MONITOR_INTERVAL_SECONDS ?? 60)
 if (!Number.isSafeInteger(pollSeconds) || pollSeconds < 20 || pollSeconds > 300) {
   throw new Error("Set the monitor interval between 20 and 300 seconds.");
 }
-const statuses = ["watching", "material-change", "market-unavailable", "policy-changed"] as const;
-type Observation = { status: typeof statuses[number]; checkedAt: number; generation: string; marketAt: number | null; source: string | null };
-type Store = { current: Record<string, Observation>; events: Array<Observation & { request: string }> };
 
 if (!key) throw new Error("Set COINGECKO_PRO_API_KEY in the private worker environment.");
 if (await rpc.getGenesisHash() !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw new Error("The monitor requires Solana devnet.");
 await mkdir(dirname(statePath), { recursive: true, mode: 0o700 });
-const state: Store = await readFile(statePath, "utf8").then(JSON.parse).catch(error => {
+const state: ObservationStore = await readFile(statePath, "utf8").then(JSON.parse).catch(error => {
   if (error.code !== "ENOENT") throw error;
   return { current: {}, events: [] };
 });
@@ -111,7 +109,7 @@ async function poll() {
   }
   const ref = pending.length ? await reference() : null;
   const price = ref ? usdMicros(ref.price, true) : null;
-  const current: Store["current"] = {};
+  const current: ObservationStore["current"] = {};
   for (const payment of pending) {
     if (!payment.market) continue;
     const id = payment.account.toBase58();
@@ -120,12 +118,14 @@ async function poll() {
     if (!vault?.market || vault.version !== payment.version) status = "policy-changed";
     else if (!ref || !price || ref.marketAt > now + 30 || now - ref.marketAt > vault.market.maxAge) status = "market-unavailable";
     else status = materialChange(vault.market, payment.market, price, payment.amount) ? "material-change" : "watching";
+    const assessmentExpired = payment.market.expires <= now;
     const observation = {
+      assessmentExpired, priceUsdMicros: price?.toString() ?? null,
       checkedAt: now, generation: payment.market.generation.toString(), marketAt: ref?.marketAt ?? null,
       source: ref?.source ?? null, status,
     };
     current[id] = observation;
-    if (state.current[id]?.status !== status || state.current[id]?.generation !== observation.generation) {
+    if (state.current[id]?.status !== status || state.current[id]?.generation !== observation.generation || state.current[id]?.assessmentExpired !== assessmentExpired) {
       state.events.push({ request: id, ...observation });
     }
   }
@@ -137,12 +137,21 @@ async function poll() {
   console.log(`Checked ${pending.length} pending devnet requests. Market source ${ref?.source ?? "unavailable or unneeded"}.`);
 }
 
+const port = process.env.KINSHIELD_MONITOR_HTTP_PORT;
+const gateway = !once && port ? createObservationServer({
+  origin: process.env.KINSHIELD_MONITOR_APP_ORIGIN ?? "",
+  secret: process.env.KINSHIELD_MONITOR_GATEWAY_SECRET ?? "", program, rpc, journal: () => state,
+}) : null;
+if (gateway && (!/^\d{1,5}$/.test(port!) || Number(port) < 1 || Number(port) > 65535)) throw new Error("Invalid observer port.");
+gateway?.listen(Number(port), "127.0.0.1");
+
 const shutdown = new AbortController();
 for (const event of ["SIGTERM", "SIGINT"] as const) process.on(event, () => {
   stopped = true;
   shutdown.abort();
   clearTimeout(streamTimer);
   closeStream();
+  gateway?.close();
 });
 if (!once) connectStream();
 do {

@@ -5,7 +5,16 @@ import { PublicKey } from "@solana/web3.js";
 import { marketTime } from "../lib/market-types";
 import { network, rpc } from "../lib/transactions";
 
-type Result = { available: boolean; count: number; recentAt: number | null };
+type Sample = { count: number; recentAt: number | null; assets: string[] };
+type Result = {
+  transfers: Sample | null;
+  trades: Sample | null;
+  holdings: { mint: string; symbol: string | null; quantity: string }[] | null;
+};
+
+function MintLink({ mint, children }: { mint: string; children: React.ReactNode }) {
+  return <a href={`/assets?mint=${encodeURIComponent(mint)}`} className="address">{children}</a>;
+}
 
 export function RecipientContext({ address, known }: { address: string; known: boolean }) {
   const [loading, setLoading] = useState(false);
@@ -31,9 +40,21 @@ export function RecipientContext({ address, known }: { address: string; known: b
     <button type="button" className="button button-quiet" onClick={() => void load()} disabled={loading}>{loading ? "Checking public activity…" : "Check public activity"}</button>
     {chain !== undefined && <p role="status">{chain === null ? "Solana activity unavailable." :
       `Solana ${network === "local" ? "local validator" : "devnet"} returned ${chain} recent records in a 10-record lookup.`}</p>}
-    {market !== undefined && <p>{market?.available
-      ? `CoinGecko returned ${market.count} mainnet transfers in its sample.${market.recentAt ? ` Latest at ${marketTime(market.recentAt)}.` : ""}`
-      : "CoinGecko mainnet transfer information is unavailable."}</p>}
+    {market !== undefined && <div>
+      <h3>CoinGecko mainnet sample</h3>
+      {(["transfers", "trades"] as const).map(kind => {
+        const sample = market?.[kind];
+        return <div key={kind}>
+          <p>{sample ? `CoinGecko returned ${sample.count} matching ${kind} in its sample.${sample.recentAt ? ` Latest at ${marketTime(sample.recentAt)}.` : ""}`
+            : `CoinGecko ${kind} unavailable.`}</p>
+          {!!sample?.assets.length && <ul>{sample.assets.map(mint => <li key={mint}><MintLink mint={mint}>Inspect {mint.slice(0, 8)}…{mint.slice(-5)}</MintLink></li>)}</ul>}
+        </div>;
+      })}
+      {market?.holdings ? <><p>{market.holdings.length ? "Reported SPL holdings from the sample" : "No identifiable SPL holdings in this sample."}</p>
+        <ul>{market.holdings.map(row => <li key={row.mint}>
+          {row.quantity} <MintLink mint={row.mint}>{row.symbol ?? row.mint.slice(0, 8)}</MintLink>
+        </li>)}</ul></> : <p>CoinGecko holdings unavailable.</p>}
+    </div>}
     <p>These results cover a limited sample. They cannot identify the recipient or establish the safety of a payment.</p>
   </details>;
 }

@@ -124,15 +124,23 @@ await check("HNT holder-count history", hntPath + "/holders_chart?days=7",
 await check("Solana pool search", `/onchain/search/pools?query=${hnt}&network=solana&page=1`,
   body => ({ count: entries(body).length, fields: Object.keys(entries(body)[0]?.attributes ?? {}) }));
 for (const [label, path] of [
-  ["Wallet balances", `/onchain/wallets/${sampleWallet}/balances`],
+  ["Wallet balances", `/onchain/wallets/${sampleWallet}/balances?networks=solana`],
   ["Wallet transfers", `/onchain/networks/solana/wallets/${sampleWallet}/transfers`],
   ["Wallet trades", `/onchain/networks/solana/wallets/${sampleWallet}/trades`],
-  ["Wallet PnL", `/onchain/wallets/${sampleWallet}/pnl`],
+  ["Wallet PnL", `/onchain/wallets/${sampleWallet}/pnl?networks=solana`],
 ]) {
   await check(label, path, body => ({
     fields: Object.keys(entries(body)[0]?.attributes ?? attributes(body)),
-    returnedRows: Array.isArray(body?.data) ? body.data.length : undefined,
+    returnedRows: Array.isArray(body?.data) ? body.data.length : attributes(body).balances?.length,
+    balanceFields: Object.keys(attributes(body).balances?.[0] ?? {}),
   }));
+}
+
+await check("Populated Solana trade sample", "/onchain/networks/solana/wallets/BULLSyMj9r1nMMeGi4Zk4bV6Cnx3JS8hrBZFiSDypPFk/trades",
+  body => ({ count: entries(body).length, fields: Object.keys(entries(body)[0]?.attributes ?? {}) }));
+for (const [group, age] of [["recent", "max"], ["established", "min"]]) {
+  await check(`Market filter ${group}`, `/onchain/pools/megafilter?networks=solana&reserve_in_usd_min=10000&h24_volume_usd_min=1000&pool_created_hour_${age}=168&tx_count_min=10&tx_count_duration=24h&sort=reserve_in_usd_desc&page=1`,
+    body => ({ count: entries(body).length, fields: Object.keys(entries(body)[0]?.attributes ?? {}) }));
 }
 
 const streaming = await (async () => {

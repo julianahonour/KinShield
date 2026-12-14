@@ -105,7 +105,7 @@ The original visual baseline is `94c0aea`, captured from its archived source in 
 | --- | --- | --- |
 | P0 | Signed hosted two-wallet acceptance | Completed against the staged app with 0.010405 devnet SOL from the existing balance and retained the same test identities across two browser sessions. Exact payment, active policy, separate consent, live assessment, pre-sign simulation, approval, applied cooling-off, fresh reassessment and settlement were verified. Decline and cancellation were signed, and missing-approval settlement was rejected in simulation. Prior public receipts cover recorded program rejections, and controlled runtime evidence covers stale approval, material reassessment and delayed recovery. |
 | P0 | Audible native speech confirmation | Browser speech controls and large text have regression coverage. Follow the manual device test above to confirm audible content, stop and replay. |
-| P1 | Hosted monitoring and authorized observations | The standalone worker polled three actual pending requests. The journal survived two REST-only invocations and a subsequent streaming run. An induced closure of the first upstream WebSocket produced a second connection and another genuine WebSocket-backed poll. Three unchanged observations produced three journal entries across the runs. There was no deployed alert delivery, hosted persistence or wallet-authorized journal view. [Observer operations](DEPLOYMENT.md#optional-pending-payment-observer) |
+| P1 | Hosted monitoring and authorized observations | The standalone worker polled three actual pending requests. The journal survived two REST-only invocations and a subsequent streaming run. An induced closure of the first upstream WebSocket produced a second connection and another genuine WebSocket-backed poll. Three unchanged observations produced three journal entries across the runs. This is historical observer evidence. See the completion checkpoint below for wallet authorization and hosted status. [Observer operations](DEPLOYMENT.md#optional-pending-payment-observer) |
 | P1 | Canonical USDC protected settlement | The original specification prioritizes canonical USDC. It remains inspection-only. Native test SOL is the sole verified custody and settlement asset. Eligible inspected mints can show read-only conversion estimates. |
 | P2 | Additional protected SPL assets | Beyond verified native SOL. Additional custody requires explicit mint and transfer validation. |
 
@@ -115,3 +115,28 @@ The dedicated payer held 0.0120987 devnet SOL before the hosted run and 0.001693
 All seven signed-out browser checks passed against the exact candidate across split runs. The HNT browser check passed on retry after one transient upstream failure. Chromium checked nine viewport widths from 320 to 1920 CSS pixels with no horizontal overflow. The initial staged hero sample reported desktop LCP 2.65 seconds with CLS 0.000 and mobile LCP 1.45 seconds with CLS 0.014. These are single browser observations. Both GitHub jobs passed for the deployed source. [Exact-commit GitHub Actions](https://github.com/julianahonour/KinShield/actions/runs/49163894935)
 
 [Finalized hosted adaptive receipts](../evidence/hosted-adaptive-restored.json) · [Exact settlement on Solana Explorer](https://explorer.solana.com/tx/3EKxVmSm37YpQq7dKNGCPG7hUvKEVQwwwDtbBoWYQmcFZj4tAJXUjwsw1yQtjoTw28WqXPcBpLuNL1sqmydKvZRh?cluster=devnet) · [Production HTTP and client verification](../evidence/hosted-restored-web.json)
+
+
+## Functionality completion checkpoint
+
+| Original feature | Status and evidence |
+| --- | --- |
+| Transaction explanations | Implemented in payment preparation and review. The hosted two-wallet evidence records the exact request, assessment and flow. |
+| Fake token and suspicious-asset indicators | Implemented with exact-mint and authority inspection, CoinGecko evidence and understandable limitations. The live HNT browser check and normalization tests cover the established path. |
+| Spending limits | Native SOL and optional USD limits are enforced by the program. Original and adaptive runtime tests cover boundary cases. |
+| Trusted contacts | Separate wallet consent and exact approval, decline and cancellation are verified in twelve hosted finalized receipts. |
+| Cooling-off | Verified in the hosted workflow and adaptive runtime; reassessment and renewed authorization are covered in controlled runtime evidence. |
+| Independent valuation | CoinGecko SOL/USD is used in signed assessments. NGN, GBP and EUR are display references. |
+| Pre-sign payment simulation | Verified with the exact hosted transaction path; missing approval was rejected in simulation. |
+| Large text and voice | Browser controls have automated coverage. Audible playback remains open pending a supported device with sound output. |
+
+| Adaptive and original outstanding requirement | Current status |
+| --- | --- |
+| Market-adaptive payment protection | Verified for native SOL and USD. The existing program binds the owner, recipient, amount, request, expiry, generation and policy. Prior hosted and public receipts and the unchanged runtime suites establish authorization. |
+| Purchasing power | Read-only market and Jupiter output/minimum comparison with exact units and recent USDC USD reference. Conversion availability varies by route. The SPL finding stays in asset inspection; native SOL uses its own protected workflow. |
+| Long-tail safety | Exact-mint metadata, holders, holder-count history, hourly OHLCV, recent trades, pool discovery and filtered discovery are integrated. Historical holder concentration is unavailable. |
+| Recipient intelligence | Bounded public devnet RPC remains separate from CoinGecko mainnet transfer, trade and holding samples. Inspectable mainnet mints are linked. Wallet PnL is capability-tested and has no runtime use. |
+| Pending observations and alerts | The standalone observer retains REST and WebSocket operation and a durable local journal. The access gateway verifies one-use Ed25519 challenges and the current finalized owner or eligible contact role. The pending UI can display request-scoped, deduplicated in-app alert history. Hosted worker, reverse proxy, persistent volume and deployed end-to-end verification remain open. |
+| Canonical USDC | P1 implementation remains open. The current program stores native SOL obligations and has no SPL custody flow. The official devnet USDC mint is `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`. A versioned extension needs exact-mint vault and recipient validation, base-unit policy and attestation binding, delayed owner return and separate runtime proof before a public upgrade is considered. [Circle USDC addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses) |
+
+[CoinGecko endpoint and entitlement matrix](API_CAPABILITIES.md#completion-checkpoint) · [Observer hosting configuration](DEPLOYMENT.md#observation-access-and-in-app-alerts) · [Finalized hosted receipts](../evidence/hosted-adaptive-restored.json)

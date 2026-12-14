@@ -313,6 +313,13 @@ export async function inspectAssetEvidence(address: string): Promise<AssetEviden
     fetchedAt: Math.max(...[info, largest, history, trading].flatMap(item => item ? [item.fetchedAt] : [])),
     coinId: metadata.address === address ? field(metadata.coingecko_coin_id) : null,
     metadataConflict: typeof metadata.address === "string" && metadata.address !== address,
+    metadata: metadata.address === address ? {
+      name: field(metadata.name), symbol: field(metadata.symbol),
+      decimals: typeof metadata.decimals === "number" && Number.isSafeInteger(metadata.decimals) && metadata.decimals >= 0 && metadata.decimals <= 255 ? metadata.decimals : null,
+      warnings: [
+        metadata.is_honeypot === true ? "CoinGecko returned a transferability warning for this mint." : null,
+      ].filter((item): item is string => item !== null),
+    } : null,
     holdersAt: holdersAt && Number.isFinite(Date.parse(holdersAt)) ? holdersAt : null,
     holders: Array.isArray(holder.holders) ? holder.holders.slice(0, 10).flatMap(raw => {
       const row = object(raw);
@@ -338,16 +345,48 @@ export async function inspectAssetEvidence(address: string): Promise<AssetEviden
 
 export async function recipientMarketContext(address: string) {
   const config = coinRoute();
-  if (!isMint(address) || config.base !== PRO_BASE) return { available: false, count: 0, recentAt: null };
-  const endpoint = config.base + `/onchain/networks/solana/wallets/${address}/transfers`;
-  const result = await cached(endpoint, () => get(endpoint, { headers: config.headers as HeadersInit }));
-  const rows = object(result?.value).data;
-  if (!Array.isArray(rows) || !result || Date.now() - result.fetchedAt > CACHE_MS) {
-    return { available: false, count: 0, recentAt: null };
+  if (!isMint(address) || config.base !== PRO_BASE) return { transfers: null, trades: null, holdings: null };
+  const onchain = config.base + "/onchain";
+  const wallet = `${onchain}/networks/solana/wallets/${address}`;
+  async function fresh(url: string) {
+    const response = await cached(url, () => get(url, { headers: config.headers as HeadersInit }));
+    return response && Date.now() - response.fetchedAt <= CACHE_MS ? object(response.value).data : null;
   }
-  const times = rows.slice(0, 100).map(row => Date.parse(field(object(object(row).attributes).block_timestamp) ?? ""))
-    .filter(Number.isFinite);
-  return { available: true, count: Math.min(100, rows.length), recentAt: times.length ? Math.max(...times) : null };
+  const [transfers, trades, balances] = await Promise.all([
+    fresh(wallet + "/transfers"), fresh(wallet + "/trades"),
+    fresh(`${onchain}/wallets/${address}/balances?networks=solana`),
+  ]);
+  return normalizeRecipientMarket(address, transfers, trades, balances);
+}
+
+export function normalizeRecipientMarket(address: string, transfers: unknown, trades: unknown, balances: unknown) {
+  const sample = (rows: unknown, kind: "transfers" | "trades") => {
+    if (!Array.isArray(rows)) return null;
+    const assets = new Set<string>();
+    let recentAt: number | null = null;
+    let count = 0;
+    for (const raw of rows.slice(0, 100)) {
+      const row = object(object(raw).attributes);
+      const related = kind === "transfers"
+        ? row.from_address === address || row.to_address === address : row.tx_from_address === address;
+      const time = Date.parse(field(row.block_timestamp) ?? "");
+      if (!related || !Number.isFinite(time)) continue;
+      count++;
+      recentAt = Math.max(recentAt ?? 0, time);
+      const mints = kind === "transfers" ? [row.token_address] : [row.from_token_address, row.to_token_address];
+      for (const mint of mints) if (typeof mint === "string" && isMint(mint)) assets.add(mint);
+    }
+    return { count, recentAt, assets: [...assets].slice(0, 3) };
+  };
+  const meta = object(object(balances).attributes);
+  const holdings = meta.wallet_address === address && Array.isArray(meta.balances)
+    ? meta.balances.slice(0, 100).flatMap(raw => {
+      const row = object(raw);
+      const quantity = normalizeDecimal(row.balance);
+      if (row.network !== "solana" || typeof row.address !== "string" || !isMint(row.address) || !quantity) return [];
+      return [{ mint: row.address, symbol: field(row.symbol)?.slice(0, 20) ?? null, quantity }];
+    }).slice(0, 3) : null;
+  return { transfers: sample(transfers, "transfers"), trades: sample(trades, "trades"), holdings };
 }
 
 export async function marketHistory() {
@@ -365,10 +404,19 @@ export async function marketHistory() {
   return { fetchedAt: response?.fetchedAt ?? null, points, link: "https://www.coingecko.com/en/coins/solana" };
 }
 
-export async function discoverPools() {
+export function screenedPoolPath(scope: "recent" | "established") {
+  const filter = scope === "recent" ? "pool_created_hour_max=168" : "pool_created_hour_min=168";
+  return "/pools/megafilter?networks=solana&reserve_in_usd_min=10000&h24_volume_usd_min=1000&"
+    + filter + "&tx_count_min=10&tx_count_duration=24h&sort=reserve_in_usd_desc&page=1";
+}
+
+export async function discoverPools(scope?: "recent" | "established") {
   const config = onchainRoute();
-  const response = await cached(`recent-pools-${config.base}`, () =>
-    get(config.base + "/networks/solana/new_pools?page=1", { headers: config.headers as HeadersInit }));
+  if (scope && config.source !== "CoinGecko") throw Error("Filtered discovery requires CoinGecko Pro.");
+  const path = scope ? screenedPoolPath(scope) : "/networks/solana/new_pools?page=1";
+  const response = await cached(`recent-pools-${config.base}-${path}`, () =>
+    get(config.base + path, { headers: config.headers as HeadersInit }));
+  if (scope && (!response || Date.now() - response.fetchedAt > CACHE_MS)) throw Error("Filtered discovery unavailable.");
   const pools = object(response?.value).data;
   const clean = Array.isArray(pools) ? pools.flatMap(pool => {
     const item = object(pool);
@@ -379,6 +427,7 @@ export async function discoverPools() {
     return [{
       address: attrs.address, mint, name: field(attrs.name) ?? "New Solana pool",
       created: field(attrs.pool_created_at), reserve: normalizeDecimal(attrs.reserve_in_usd),
+      volume: normalizeDecimal(object(attrs.volume_usd).h24),
     }];
   }).slice(0, 5) : [];
   return { fetchedAt: response?.fetchedAt ?? null, pools: clean, source: config.source };
@@ -389,14 +438,27 @@ export async function tokenHistory(address: string): Promise<AssetHistory> {
   const config = onchainRoute();
   const pool = asset.pools[0]?.address ?? null;
   if (!pool) return { pool, source: config.source, fetchedAt: null, points: [] };
-  const path = `/networks/solana/pools/${pool}/ohlcv/hour?aggregate=1&limit=24&currency=usd&token=${address}`;
+  const path = `/networks/solana/pools/${pool}/ohlcv/hour?aggregate=1&limit=25&currency=usd&token=${address}&include_empty_intervals=false`;
   const output = await cached(`token-history-${config.base}-${pool}-${address}`, () =>
     get(config.base + path, { headers: config.headers as HeadersInit }));
-  const rows = object(object(object(output?.value).data).attributes).ohlcv_list;
-  const points = Array.isArray(rows) ? rows.slice(0, 24).flatMap(row => {
-    if (!Array.isArray(row) || !Number.isSafeInteger(row[0]) || row[0] < 0) return [];
-    const usd = normalizeDecimal(row[4]);
-    return usd === null ? [] : [{ time: Number(row[0]) * 1000, usd }];
-  }).sort((a, b) => a.time - b.time) : [];
-  return { pool, source: config.source, fetchedAt: output?.fetchedAt ?? null, points };
+  return { pool, source: config.source, fetchedAt: output?.fetchedAt ?? null, points: normalizePoolHistory(output?.value, address) };
+}
+
+export function normalizePoolHistory(value: unknown, mint: string, now = Date.now()): AssetHistory["points"] {
+  const root = object(value);
+  const meta = object(root.meta);
+  if (![object(meta.base).address, object(meta.quote).address].includes(mint)) return [];
+  const rows = object(object(root.data).attributes).ohlcv_list;
+  if (!Array.isArray(rows)) return [];
+  const observations = new Map<number, AssetHistory["points"][number]>();
+  for (const row of rows.slice(0, 25)) {
+    if (!Array.isArray(row) || !Number.isSafeInteger(row[0]) || row[0] < 0 || row[0] % 3600 !== 0) continue;
+    const time = row[0] * 1000;
+    if (time + 3600_000 > now || observations.has(time)) continue;
+    const [open, high, low, close, volume] = row.slice(1, 6).map(normalizeDecimal);
+    if (!open || !high || !low || !close || !volume || Number(low) <= 0 ||
+        Number(low) > Math.min(Number(open), Number(close)) || Number(high) < Math.max(Number(open), Number(close))) continue;
+    observations.set(time, { time, open, high, low, usd: close, volume });
+  }
+  return [...observations.values()].sort((a, b) => a.time - b.time).slice(-24);
 }

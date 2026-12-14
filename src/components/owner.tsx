@@ -478,7 +478,7 @@ function Owner({ session, program }: { session: Session; program: PublicKey }) {
               <small className="address">{item.recipient.toBase58()}</small>
               <small>Request {String(item.id)}, created {marketTime(item.created * 1000)}</small>
               <MarketTimeline payment={item} now={estimatedNow ?? item.created}
-                rules={item.version === state.vault.version ? state.vault.market : null} reference={quote} />
+                rules={item.version === state.vault.version ? state.vault.market : null} reference={quote} session={session} />
               {(status === "Awaiting review" || status === "Cooling off") && <small className="request-time">
                 Earliest settlement {marketTime(item.executeAfter * 1000)}.
                 {estimatedNow != null && item.executeAfter > estimatedNow && <> Approximately {Math.ceil((item.executeAfter - estimatedNow) / 60)} min remaining.</>}

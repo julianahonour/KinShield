@@ -145,7 +145,7 @@ function Contact({ session, program }: { session: Session; program: PublicKey })
           <div><dt>Request and policy</dt><dd>{String(payment.id)} / version {String(payment.version)}</dd></div>
         </dl>
         <QuoteDetail quote={quote} amount={payment.amount} />
-        <MarketTimeline payment={payment} now={loaded.now} rules={payment.version === loaded.vault.version ? loaded.vault.market : null} reference={quote} />
+        <MarketTimeline payment={payment} now={loaded.now} rules={payment.version === loaded.vault.version ? loaded.vault.market : null} reference={quote} session={session} />
         <RecipientContext key={payment.recipient.toBase58()} address={payment.recipient.toBase58()} known={payment.recipient.equals(loaded.vault.policy.knownRecipient)} />
         {payment.version === loaded.vault.version && <>
           <h3>Why this needs review</h3><ul>{why.map(reason => <li key={reason}>{reason}</li>)}</ul>
