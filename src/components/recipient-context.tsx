@@ -10,6 +10,7 @@ type Result = {
   transfers: Sample | null;
   trades: Sample | null;
   holdings: { mint: string; symbol: string | null; quantity: string }[] | null;
+  freshness: Record<"transfers" | "trades" | "holdings", { status: "fresh" | "stale" | "unavailable"; retrievedAt: number | null }>;
 };
 
 function MintLink({ mint, children }: { mint: string; children: React.ReactNode }) {
@@ -45,12 +46,13 @@ export function RecipientContext({ address, known }: { address: string; known: b
       {(["transfers", "trades"] as const).map(kind => {
         const sample = market?.[kind];
         return <div key={kind}>
-          <p>{sample ? `CoinGecko returned ${sample.count} matching ${kind} in its sample.${sample.recentAt ? ` Latest at ${marketTime(sample.recentAt)}.` : ""}`
+          <p>CoinGecko sample {market?.freshness[kind].status === "unavailable" ? "unavailable" : `${market?.freshness[kind].status}; retrieved ${marketTime(market?.freshness[kind].retrievedAt ?? null)}`}.</p>
+          <p>{sample ? `CoinGecko returned ${sample.count} matching ${kind} in its sample.${sample.recentAt ? ` Latest observed at ${marketTime(sample.recentAt)}.` : ""}`
             : `CoinGecko ${kind} unavailable.`}</p>
           {!!sample?.assets.length && <ul>{sample.assets.map(mint => <li key={mint}><MintLink mint={mint}>Inspect {mint.slice(0, 8)}…{mint.slice(-5)}</MintLink></li>)}</ul>}
         </div>;
       })}
-      {market?.holdings ? <><p>{market.holdings.length ? "Reported SPL holdings from the sample" : "No identifiable SPL holdings in this sample."}</p>
+      {market?.holdings ? <><p>Holdings sample {market.freshness.holdings.status}; retrieved {marketTime(market.freshness.holdings.retrievedAt)}.</p><p>{market.holdings.length ? "Reported SPL holdings from the sample" : "No identifiable SPL holdings in this sample."}</p>
         <ul>{market.holdings.map(row => <li key={row.mint}>
           {row.quantity} <MintLink mint={row.mint}>{row.symbol ?? row.mint.slice(0, 8)}</MintLink>
         </li>)}</ul></> : <p>CoinGecko holdings unavailable.</p>}

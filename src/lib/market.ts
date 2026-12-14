@@ -355,18 +355,26 @@ export async function inspectAssetEvidence(address: string): Promise<AssetEviden
 
 export async function recipientMarketContext(address: string) {
   const config = coinRoute();
-  if (!isMint(address) || config.base !== PRO_BASE) return { transfers: null, trades: null, holdings: null };
+  const unavailable = { status: "unavailable" as const, retrievedAt: null };
+  if (!isMint(address) || config.base !== PRO_BASE) return {
+    transfers: null, trades: null, holdings: null,
+    freshness: { transfers: unavailable, trades: unavailable, holdings: unavailable },
+  };
   const onchain = config.base + "/onchain";
   const wallet = `${onchain}/networks/solana/wallets/${address}`;
   async function fresh(url: string) {
     const response = await cached(url, () => get(url, { headers: config.headers as HeadersInit }));
-    return response && Date.now() - response.fetchedAt <= CACHE_MS ? object(response.value).data : null;
+    const freshness = response?.value ? sourceFreshness(response.fetchedAt) : unavailable;
+    return { data: freshness.status === "fresh" ? object(response?.value).data : null, freshness };
   }
   const [transfers, trades, balances] = await Promise.all([
     fresh(wallet + "/transfers"), fresh(wallet + "/trades"),
     fresh(`${onchain}/wallets/${address}/balances?networks=solana`),
   ]);
-  return normalizeRecipientMarket(address, transfers, trades, balances);
+  return {
+    ...normalizeRecipientMarket(address, transfers.data, trades.data, balances.data),
+    freshness: { transfers: transfers.freshness, trades: trades.freshness, holdings: balances.freshness },
+  };
 }
 
 export function normalizeRecipientMarket(address: string, transfers: unknown, trades: unknown, balances: unknown) {
