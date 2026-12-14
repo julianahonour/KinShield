@@ -143,8 +143,11 @@ All seven signed-out browser checks passed against the exact candidate across sp
 
 ## Official demo release scope
 
-The production application uses source `3e4796d747dfe9e85b896853c172abfe0a097826` and Vercel deployment `dpl_6eq9LNojYCNvAPcTRHVxurdx1v62`. The technical documentation that records this release does not change the deployed application or program. The existing [main-branch verification](https://github.com/julianahonour/KinShield/actions/runs/49219704979) covers the deployed source.
+The production application uses source `c97ae7d921223278dce8e94c8eab338f9a6d595f` and Vercel deployment `dpl_63raZSqLbuo2u79YYR2n5ywfGTZi`. Both [application and program jobs](https://github.com/julianahonour/KinShield/actions/runs/49299129390) passed for the deployed source. The application retains the verified devnet program.
 
 The demo covers protected native SOL and historical devnet receipts. CoinGecko supplies independent prices and market context. KinShield signs the applicable assessment. Solana verifies the evidence and enforces the supported safeguards. Jupiter output is a read-only conversion estimate. The demo uses the fresh pre-settlement assessment path while the persistent worker and gateway remain unprovisioned. It uses a separate narrator and does not present that narrative audio as native product speech.
 
 Wallet PnL is deferred because it adds no necessary evidence to the payment decision. Tokenized-stock presentation is out of this release. [Original eight features and adaptive mechanisms](#functionality-completion-checkpoint) · [Endpoint evidence](API_CAPABILITIES.md#completion-checkpoint) · [Hosted monitoring requirements](DEPLOYMENT.md#observation-access-and-in-app-alerts)
+
+
+The clarity release explains who controls the money, which funds the account protects, and what to do when a payment needs review. The preview returned a live CoinGecko Pro quote and passed the WCAG smoke check. Browser checks covered 320–1440 CSS pixels. At 320–768 px, the receipt remained below the photograph. The 38 historical signed cases and 11 recorded rejections each have a single accessible counter value. The previously verified 12 hosted receipts are a separate evidence set. [Desktop homepage](../evidence/screenshots/restored/hero-desktop.webp) · [Mobile homepage](../evidence/screenshots/restored/hero-mobile.webp)
