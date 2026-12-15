@@ -1,3 +1,4 @@
+import { db, migrate, loadJournal, saveJournal } from "./monitor-db.ts";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
@@ -21,12 +22,31 @@ if (!Number.isSafeInteger(pollSeconds) || pollSeconds < 20 || pollSeconds > 300)
 }
 
 if (!key) throw new Error("Set COINGECKO_PRO_API_KEY in the private worker environment.");
-if (await rpc.getGenesisHash() !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw new Error("The monitor requires Solana devnet.");
-await mkdir(dirname(statePath), { recursive: true, mode: 0o700 });
-const state: ObservationStore = await readFile(statePath, "utf8").then(JSON.parse).catch(error => {
-  if (error.code !== "ENOENT") throw error;
-  return { current: {}, events: [] };
-});
+const scheduled = once && process.argv.includes("--postgres");
+let state: ObservationStore = { current: {}, events: [] };
+try {
+  if (scheduled) {
+    await migrate();
+    state = await loadJournal();
+    console.log("Loaded prior snapshot:", Object.keys(state.current).length, "requests,", state.events.length, "events");
+  } else {
+    await mkdir(dirname(statePath), { recursive: true, mode: 0o700 });
+    state = await readFile(statePath, "utf8").then(JSON.parse).catch(error => {
+      if (error.code !== "ENOENT") throw error;
+      return state;
+    });
+  }
+  if (await rpc.getGenesisHash() !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw Error();
+} catch (error) {
+  if (scheduled) await recordFailure();
+  console.error("Database or devnet initialization failed.", (error as NodeJS.ErrnoException).code?.match(/^[A-Z0-9_]{1,24}$/)?.[0] ?? "");
+  process.exit(1);
+}
+
+async function recordFailure() {
+  try { await db()`UPDATE kinshield_monitor SET failed=extract(epoch from now()) WHERE singleton`; }
+  catch { /* An unreachable database will independently fail health checks. */ }
+}
 
 type Tick = { price: string; marketAt: number; source: "CoinGecko WebSocket" | "CoinGecko REST" };
 let tick: Tick | null = null;
@@ -131,6 +151,13 @@ async function poll() {
   }
   state.current = current;
   state.events = state.events.filter(item => item.checkedAt > now - 7 * 86400).slice(-2000);
+  if (scheduled) {
+    const observed = Object.values(current).some(item => item.status === "watching" || item.status === "material-change");
+    await saveJournal(state, now, observed);
+    console.log("Finalized pending requests:", pending.length, "source:", ref?.source ?? "none", "events:", state.events.length);
+    if (Object.values(current).some(item => item.status === "market-unavailable")) throw Error();
+    return;
+  }
   const temporary = statePath + ".new";
   await writeFile(temporary, JSON.stringify(state) + "\n", { mode: 0o600 });
   await rename(temporary, statePath);
@@ -158,7 +185,10 @@ do {
   try { await poll(); }
   catch {
     console.error("Pending observation could not be completed. The previous durable snapshot remains available.");
+    if (scheduled) await recordFailure();
     if (once) process.exitCode = 1;
   }
   if (!once && !stopped) await delay(pollSeconds * 1000, undefined, { signal: shutdown.signal }).catch(() => {});
 } while (!once && !stopped);
+
+if (scheduled) await db().end();
