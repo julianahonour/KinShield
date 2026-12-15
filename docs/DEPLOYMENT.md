@@ -70,7 +70,19 @@ For continuous observation, an existing always-on Linux machine with a private p
 An eligible Oracle Cloud Always Free VM and boot volume can run the same command at zero service cost within the documented quotas. Capacity depends on the home region and Oracle may reclaim idle instances, so verification on that host must include restart and recovery. No VM or paid service was provisioned. An existing always-on machine with a retained private volume avoids a new subscription. [Oracle Always Free limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
 
 
+### Scheduled background monitoring
+
+The default branch runs [.github/workflows/monitor.yml](../.github/workflows/monitor.yml) at minutes 00, 15, 30 and 45 UTC. GitHub can delay or skip runs. Use Actions → Scheduled payment observations → Run workflow on main for diagnostics. Confirm automatic operation separately by filtering runs for the schedule event.
+
+Use the isolated KinShield Neon pooled DATABASE_URL in Actions secrets and Vercel Production. Actions also needs COINGECKO_PRO_API_KEY and optionally KINSHIELD_MONITOR_RPC for a dedicated devnet endpoint. No cron secret, unpooled connection, gateway, signing key or wallet key is needed by this job. The first pass creates kinshield_monitor and kinshield_nonce. Keep database access private. Node 24 runs one finalized devnet scan with a shared REST price and atomically replaces the current snapshot plus up to 2,000 transition events from the past seven days. No browser is required.
+
+Vercel reads Neon directly when DATABASE_URL is set. Check updates requests a one-use wallet signature, verifies the current finalized role and returns up to 15 events for that request. Alerts are read in-app. They never change authorization. Fresh evidence remains mandatory before protected market settlement.
+
+In /api/health, monitoring.lastRunAt and lastObservationAt are Unix seconds for the saved scan and latest usable market observation. An idle scan does not advance the latter. A scan older than 30 minutes is degraded. A recorded failure, missing initialization or unreadable database is unavailable. A healthy scan alone does not prove the GitHub scheduler fired.
+
 ### Observation access and in-app alerts
+
+The following gateway setup applies only to the alternative standalone WebSocket service when DATABASE_URL is absent.
 
 Run a single supervised Node 24+ process with a private writable volume and read-only devnet RPC connectivity. An existing always-on Linux host can provide this at no additional hosting fee. OCI Always Free compute is a possible alternative subject to account, capacity and idle-reclamation rules. No such host or volume currently serves KinShield. Vercel serves the web application and proxies bounded reads. [OCI Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
 
@@ -85,4 +97,4 @@ Install locked dependencies with `npm ci` and run `node --experimental-strip-typ
 
 Hosted acceptance still requires a live pending devnet request, browser closure during observation, restart against the same volume, induced stream interruption with REST fallback, and successful reads by the owner and eligible contact with rejection of an unrelated wallet. Confirm alert deduplication during that same run. The pending workspace displays alerts when a wallet explicitly requests updates. External push, email and SMS are unprovisioned.
 
-The observer gateway also exposes an authenticated `GET /health` with only readiness and the time of its latest recorded pending-request observation. The public `/api/health` endpoint uses this with a short timeout and caches the result; it does not expose the gateway URL or secret. No persistent worker or gateway is configured in the current Vercel production environment, so background monitoring is reported as unconfigured. Browser refresh and fresh pre-settlement evidence remain the active fallback.
+The observer gateway also exposes an authenticated `GET /health` with only readiness and the time of its latest recorded pending-request observation. The public `/api/health` endpoint uses this with a short timeout and caches the result; it does not expose the gateway URL or secret. Production uses the scheduled Neon path above. Browser refresh and fresh pre-settlement evidence remain the active fallback.
