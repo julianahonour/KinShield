@@ -72,7 +72,7 @@ An eligible Oracle Cloud Always Free VM and boot volume can run the same command
 
 ### Scheduled background monitoring
 
-The default branch runs [.github/workflows/monitor.yml](../.github/workflows/monitor.yml) at minutes 00, 15, 30 and 45 UTC. GitHub can delay or skip runs. Use Actions → Scheduled payment observations → Run workflow on main for diagnostics. Confirm automatic operation separately by filtering runs for the schedule event.
+The default branch schedules [.github/workflows/monitor.yml](../.github/workflows/monitor.yml) at minutes 07, 22, 37 and 52 UTC. GitHub can delay or skip runs. Use Actions → Scheduled payment observations → Run workflow on main for diagnostics. Confirm automatic operation separately by filtering runs for the schedule event.
 
 Use the isolated KinShield Neon pooled DATABASE_URL in Actions secrets and Vercel Production. Actions also needs COINGECKO_PRO_API_KEY and optionally KINSHIELD_MONITOR_RPC for a dedicated devnet endpoint. No cron secret, unpooled connection, gateway, signing key or wallet key is needed by this job. The first pass creates kinshield_monitor and kinshield_nonce. Keep database access private. Node 24 runs one finalized devnet scan with a shared REST price and atomically replaces the current snapshot plus up to 2,000 transition events from the past seven days. No browser is required.
 

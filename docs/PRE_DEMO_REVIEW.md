@@ -173,3 +173,20 @@ Canonical USDC protected custody remains deferred. Native SOL is the only protec
 Native audible speech was manually verified by the project owner on a physical device. Listen, stop, replay and large-text interaction all passed. Automated browser speech checks remain separate from this manual confirmation.
 
 [GitHub Actions run 49502213645](https://github.com/julianahonour/KinShield/actions/runs/49502213645) was triggered by the actual `schedule` event on default-branch commit `485ae8e`, and completed successfully. At 08:55:43 UTC it loaded three pending requests and four existing events from Neon. At 08:55:44 UTC it scanned three finalized devnet requests using CoinGecko REST and retained four events. Production `/api/health` subsequently reported `lastRunAt` and `lastObservationAt` as Unix second `1797324944`, matching that scheduled scan and confirming durable storage. This verifies one automatic execution and alert deduplication. At 09:32 UTC the health check marked monitoring degraded because no later run had refreshed the record within 30 minutes. Ongoing 15-minute delivery is therefore not established. GitHub can delay scheduled runs.
+
+### Scheduled monitoring follow-up · 15 December 2026
+
+All four GitHub Actions runs below succeeded with the `schedule` event under `*/15 * * * *`. Intervals use GitHub run start times, which precede the database writes.
+
+| Run | Start (UTC) | Since previous start | Scan completion log (UTC) |
+| --- | --- | --- | --- |
+| [49502213645](https://github.com/julianahonour/KinShield/actions/runs/49502213645) | 08:55:25 | — | 08:55:44 |
+| [49519021588](https://github.com/julianahonour/KinShield/actions/runs/49519021588) | 10:29:20 | 1h 33m 55s | 10:29:43 |
+| [49535018338](https://github.com/julianahonour/KinShield/actions/runs/49535018338) | 12:00:19 | 1h 30m 59s | 12:00:34 |
+| [49554534685](https://github.com/julianahonour/KinShield/actions/runs/49554534685) | 13:45:41 | 1h 45m 22s | 13:45:55 |
+
+The [second job](https://github.com/julianahonour/KinShield/actions/runs/49519021588/job/152453271552) loaded three requests and four events, then logged three finalized pending requests, CoinGecko REST and four events at 10:29:43.925 UTC. The [observer](../scripts/monitor-pending.ts) emits that line only after [saveJournal](../scripts/monitor-db.ts) receives a row from the Neon update. This confirms the write. Later scans replaced the singleton snapshot, so the second scan's exact stored timestamps could no longer be read back independently.
+
+At 14:23:14 UTC, [production health](https://kinshield-khaki.vercel.app/api/health) reported both `services.monitoring.lastRunAt` and `lastObservationAt` as `1797342355` (13:45:55 UTC), matching the fourth scan. Monitoring was degraded because the observation was 37m 19s old, beyond the 30-minute threshold.
+
+The revised schedule requests `7,22,37,52 * * * *` UTC. These runs predate the change. Consistent 15-minute delivery remains unverified. Applicable USD-protected payments still require a fresh pre-settlement assessment.
