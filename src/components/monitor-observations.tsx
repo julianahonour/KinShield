@@ -17,7 +17,7 @@ const findings = {
 
 export function MonitorObservations({ session, request, amount }: { session: Session; request: string; amount: bigint }) {
   const feature = (session.wallet.features as Partial<SolanaSignMessageFeature>)["solana:signMessage"];
-  const [result, setResult] = useState<{ current: Observation | null; events: Observation[] } | null>(null);
+  const [result, setResult] = useState<{ current: Observation | null; events: Observation[]; monitoring?: { detail: string; lastRunAt: number | null } } | null>(null);
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -63,11 +63,12 @@ export function MonitorObservations({ session, request, amount }: { session: Ses
   const alerts = result?.events.filter(event => event.status !== "watching" || event.assessmentExpired).reverse() ?? [];
   return <section>
     <h3>Background observations</h3>
-    <p>Use your wallet to read journal updates for this request. Observations leave the recorded payment and its authorization unchanged.</p>
+    <p>Use your wallet to read historical updates for this request. Observations leave the recorded payment and its authorization unchanged.</p>
     {feature ? <button type="button" className="button button-quiet" onClick={() => void load()} disabled={loading}>
       {loading ? "Checking access…" : "Check updates"}
     </button> : <small>This wallet does not support signing a read-only access message.</small>}
     {notice && <p role="status">{notice}</p>}
+    {result?.monitoring && <p role="status">{result.monitoring.detail} {result.monitoring.lastRunAt && <>Last scan {marketTime(result.monitoring.lastRunAt * 1000)}.</>}</p>}
     {result && !result.current && <p role="status">The worker has no current observation for this request.</p>}
     {result?.current && <div role="status">
       <p>{findings[result.current.status]} Last checked {marketTime(result.current.checkedAt * 1000)}.</p>

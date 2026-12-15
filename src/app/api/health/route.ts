@@ -1,3 +1,4 @@
+import { monitorHealth } from "../../../../scripts/monitor-db.ts";
 import { Keypair } from "@solana/web3.js";
 import { solQuote } from "../../../lib/market.ts";
 import { network, programId, rpc, verifyNetwork } from "../../../lib/transactions.ts";
@@ -45,7 +46,10 @@ async function snapshot(): Promise<object> {
     const gatewayUrl = process.env.KINSHIELD_MONITOR_GATEWAY_URL;
     const gatewaySecret = process.env.KINSHIELD_MONITOR_GATEWAY_SECRET;
     let monitoring: Check;
-    if (!gatewayUrl || !gatewaySecret || !gatewayUrl.startsWith("https://")) {
+    if (process.env.DATABASE_URL) {
+      try { monitoring = { checkedAt, ...await bounded(monitorHealth(), 6500) }; }
+      catch { monitoring = { status: "unavailable", checkedAt, detail: "Scheduled observations could not be checked." }; }
+    } else if (!gatewayUrl || !gatewaySecret || !gatewayUrl.startsWith("https://")) {
       monitoring = { status: "unconfigured", checkedAt, detail: "Hosted observation gateway is not configured." };
     } else {
       try {

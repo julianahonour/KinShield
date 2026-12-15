@@ -36,7 +36,7 @@ export function createObservationServer(options: {
   const secret = Buffer.from("Bearer " + options.secret);
   const challenges = new Map<string, Challenge>();
   let inFlight = 0;
-  const ed25519Prefix = Buffer.from("302a300506032b6570032100", "hex");
+
 
   return createServer({ requestTimeout: 8000, headersTimeout: 5000 }, async (req, res) => {
     function reply(status: number, body: unknown) {
@@ -74,21 +74,14 @@ export function createObservationServer(options: {
         if (!PublicKey.isOnCurve(wallet.toBytes())) return denied();
         const nonce = randomBytes(24).toString("hex");
         const expires = now + 90;
-        const message = [
-          "KinShield monitor observation access v1", options.origin, "Solana devnet",
-          options.program.toBase58(), request.toBase58(), wallet.toBase58(), nonce, String(expires),
-          "Read only. This request cannot approve, settle, or withdraw funds.",
-        ].join("\n");
+        const message = accessMessage(options.origin, options.program, request, wallet, nonce, expires);
         challenges.set(nonce, { message, wallet, request, expires });
         return reply(200, { nonce, message });
       }
 
       const challenge = challenges.get(input.nonce);
       if (!challenge || !/^[0-9a-f]{128}$/.test(input.signature)) return denied();
-      const publicKey = createPublicKey({
-        key: Buffer.concat([ed25519Prefix, challenge.wallet.toBuffer()]), format: "der", type: "spki",
-      });
-      if (!verify(null, Buffer.from(challenge.message), publicKey, Buffer.from(input.signature, "hex"))) return denied();
+      if (!validProof(challenge.wallet, challenge.message, input.signature)) return denied();
       challenges.delete(input.nonce);
 
       const info = await options.rpc.getAccountInfo(challenge.request, "finalized");
@@ -109,4 +102,20 @@ export function createObservationServer(options: {
       inFlight--;
     }
   });
+}
+
+export function accessMessage(origin: string, program: PublicKey, request: PublicKey, wallet: PublicKey, nonce: string, expires: number) {
+        return [
+          "KinShield monitor observation access v1", origin, "Solana devnet",
+          program.toBase58(), request.toBase58(), wallet.toBase58(), nonce, String(expires),
+          "Read only. This request cannot approve, settle, or withdraw funds.",
+        ].join("\n");
+}
+
+export function validProof(wallet: PublicKey, message: string, signature: string) {
+  const ed25519Prefix = Buffer.from("302a300506032b6570032100", "hex");
+      const publicKey = createPublicKey({
+        key: Buffer.concat([ed25519Prefix, wallet.toBuffer()]), format: "der", type: "spki",
+      });
+      return verify(null, Buffer.from(message), publicKey, Buffer.from(signature, "hex"));
 }

@@ -71,3 +71,11 @@ test("observer verifies an exact, one-use challenge and current on-chain role", 
     await new Promise<void>(resolve => { server.close(() => resolve()); });
   }
 });
+
+import { scheduledStatus } from "../scripts/monitor-db.ts";
+test("scheduled health separates missed intervals, no scan and failed scans", () => {
+  assert.equal(scheduledStatus(0, false, 2000), "unavailable");
+  assert.equal(scheduledStatus(1999, true, 2000), "unavailable");
+  assert.equal(scheduledStatus(1999, false, 2000), "healthy");
+  assert.equal(scheduledStatus(100, false, 2000), "degraded");
+});

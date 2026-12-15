@@ -36,6 +36,7 @@ try {
       return state;
     });
   }
+  console.log("Checking devnet network identity.");
   if (await rpc.getGenesisHash() !== "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG") throw Error();
 } catch (error) {
   if (scheduled) await recordFailure();

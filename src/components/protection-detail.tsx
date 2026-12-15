@@ -38,6 +38,6 @@ export function MarketTimeline({ payment, now, rules, reference, session }: {
     {change && <p role="status">The reference value changed enough to need a new assessment. Record the updated assessment before relying on the current review. A new review and waiting period may apply.</p>}
     <p>CoinGecko supplies the price. KinShield signs the assessment. Solana records the result and decides whether the payment needs review.</p>
     <p className="address">Latest evidence digest {market.evidence}</p>
-    {active && session && <MonitorObservations key={payment.account.toBase58()} session={session} request={payment.account.toBase58()} amount={payment.amount} />}
+    {active && session && <MonitorObservations key={payment.account.toBase58() + session.pubkey.toBase58()} session={session} request={payment.account.toBase58()} amount={payment.amount} />}
   </details>;
 }
